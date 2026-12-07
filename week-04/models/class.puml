@@ -1,0 +1,78 @@
+@startuml SmartCampus_DomainModel
+hide circle
+skinparam classAttributeIconSize 0
+
+class Student {
+  - studentId : String
+  + getBookings() : Booking[*]
+  + cancelBooking(booking : Booking) : void
+}
+
+class Room {
+  - roomId : String
+  - name : String
+  - blocked : Boolean = false
+  + isBlocked() : Boolean
+  + isAvailable(start : DateTime, end : DateTime) : Boolean
+  + block() : void
+  + unblock() : void
+  + getUsage(from : DateTime, to : DateTime) : Booking[*]
+}
+
+class Booking {
+  - bookingId : String
+  - start : DateTime
+  - duration : Duration
+  - /end : DateTime
+  - status : BookingStatus = ACTIVE
+  + isActive() : Boolean
+  + overlaps(start : DateTime, end : DateTime) : Boolean
+  + cancel() : void
+}
+
+class Confirmation {
+  - confirmationCode : String
+  - issuedAt : DateTime
+}
+
+enum BookingStatus {
+  ACTIVE
+  CANCELLED
+}
+
+Student "1" -- "0..*" Booking : makes >
+Room "1" -- "0..*" Booking : is reserved by >
+Booking "1" -- "1" Confirmation : produces >
+
+note right of Booking
+  R1: start > now at creation,
+      0 < duration <= 2 h
+  /end = start + duration
+  R2: no two ACTIVE bookings of the same
+      room overlap. Intervals are half-open
+      [start, end): a booking ending 12:00 and
+      one starting 12:00 do NOT overlap (A1).
+      CANCELLED bookings never count.
+end note
+
+note left of Room
+  R3: a new booking is rejected
+      while blocked = true.
+  block() keeps existing bookings (A2).
+  isAvailable(start, end) = not blocked (R3)
+    and no ACTIVE booking overlaps [start, end) (R2)
+  getUsage(from, to) = ACTIVE bookings of this
+    room overlapping [from, to) (A4)
+end note
+
+note right of Student
+  cancelBooking(b): pre b.student = this (US-03),
+  then calls b.cancel(), which sets
+  status = CANCELLED (b no longer counts for R2)
+end note
+
+note bottom of Confirmation
+  R4: created only for a
+  successful booking
+end note
+@enduml
