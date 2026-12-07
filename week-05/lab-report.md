@@ -236,8 +236,39 @@ Verdict: it meets AC1–AC5 and the contract, and I recommend no changes.
 
 Paste the **complete** terminal output. For Python: everything `python -m unittest -v` printed.
 
+Run from inside `week-05/code/` with Python 3.13.18:
+
 ```text
-(paste here)
+test_blocked_room_is_rejected (test_booking.BookingTests.test_blocked_room_is_rejected) ... ok
+test_clash_with_first_of_several_is_rejected (test_booking.BookingTests.test_clash_with_first_of_several_is_rejected) ... ok
+test_clash_with_last_of_several_is_rejected (test_booking.BookingTests.test_clash_with_last_of_several_is_rejected) ... ok
+test_contains_existing_is_rejected (test_booking.BookingTests.test_contains_existing_is_rejected) ... ok
+test_empty_existing_is_allowed (test_booking.BookingTests.test_empty_existing_is_allowed) ... ok
+test_ends_after_midnight_is_rejected (test_booking.BookingTests.test_ends_after_midnight_is_rejected) ... ok
+test_ends_at_midnight_is_allowed (test_booking.BookingTests.test_ends_at_midnight_is_allowed) ... ok
+test_exactly_two_hours_is_allowed (test_booking.BookingTests.test_exactly_two_hours_is_allowed) ... ok
+test_existing_is_not_changed_when_allowed (test_booking.BookingTests.test_existing_is_not_changed_when_allowed) ... ok
+test_existing_is_not_changed_when_rejected (test_booking.BookingTests.test_existing_is_not_changed_when_rejected) ... ok
+test_fits_gap_between_several (test_booking.BookingTests.test_fits_gap_between_several) ... ok
+test_inside_existing_is_rejected (test_booking.BookingTests.test_inside_existing_is_rejected) ... ok
+test_last_minute_of_day_is_allowed (test_booking.BookingTests.test_last_minute_of_day_is_allowed) ... ok
+test_one_minute_overlap_at_end_is_rejected (test_booking.BookingTests.test_one_minute_overlap_at_end_is_rejected) ... ok
+test_one_minute_overlap_at_start_is_rejected (test_booking.BookingTests.test_one_minute_overlap_at_start_is_rejected) ... ok
+test_over_two_hours_is_rejected (test_booking.BookingTests.test_over_two_hours_is_rejected) ... ok
+test_overlap_is_rejected (test_booking.BookingTests.test_overlap_is_rejected) ... ok
+test_reversed_is_rejected (test_booking.BookingTests.test_reversed_is_rejected) ... ok
+test_same_interval_is_rejected (test_booking.BookingTests.test_same_interval_is_rejected) ... ok
+test_starts_now_is_rejected (test_booking.BookingTests.test_starts_now_is_rejected) ... ok
+test_starts_one_minute_after_now_is_allowed (test_booking.BookingTests.test_starts_one_minute_after_now_is_allowed) ... ok
+test_string_time_is_not_handled (test_booking.BookingTests.test_string_time_is_not_handled) ... ok
+test_touching_end_is_allowed (test_booking.BookingTests.test_touching_end_is_allowed) ... ok
+test_touching_start_is_allowed (test_booking.BookingTests.test_touching_start_is_allowed) ... ok
+test_zero_length_is_rejected (test_booking.BookingTests.test_zero_length_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.001s
+
+OK
 ```
 
 ### 8.2 The checker, final run
@@ -246,7 +277,44 @@ Paste the **complete** output of `python tests/check_booking.py`. Paste it **las
 this file afterwards, run the checker again and paste again.
 
 ```text
-(paste here)
+Week 05 - can_book: the function, your tests, the evidence   (Path A)
+
+PASS   F1   the six cases from the task table           6 of 6 cases
+PASS   F2   AC1 time order and day bounds               5 of 5 cases
+PASS   F3   AC1 the start is in the future              5 of 5 cases
+PASS   F4   AC2 at most 120 minutes                     3 of 3 cases
+PASS   F5   AC3 a blocked room accepts nothing          2 of 2 cases
+PASS   F6   AC4 every kind of overlap is rejected       5 of 5 cases
+PASS   F7   AC4 touching endpoints are allowed          3 of 3 cases
+PASS   F8   AC4 every existing booking is checked       4 of 4 cases
+PASS   F9   AC5 the result is a real Boolean            3 of 3 cases
+PASS   F10  AC5 the inputs are left unchanged           2 of 2 cases
+PASS   O1   the assistant's first version is kept       v1 kept (37 lines)
+PASS   S1   your suite has at least 11 tests            25 tests
+PASS   S2   your suite is green on your own code        25 tests, OK
+PASS   M1   your tests catch a fault in AC1             caught by test_starts_now_is_rejected
+PASS   M2   your tests catch a fault in AC1             caught by test_ends_after_midnight_is_rejected
+PASS   M3   your tests catch a fault in AC1             caught by test_zero_length_is_rejected
+PASS   M4   your tests catch a fault in AC2             caught by test_ends_at_midnight_is_allowed, test_exactly_two_hours_is_allowed
+PASS   M5   your tests catch a fault in AC3             caught by test_blocked_room_is_rejected
+PASS   M6   your tests catch a fault in AC4             caught by test_existing_is_not_changed_when_allowed, test_fits_gap_between_several, test_touching_end_is_allowed and 1 more
+PASS   M7   your tests catch a fault in AC4             caught by test_clash_with_last_of_several_is_rejected, test_existing_is_not_changed_when_rejected
+PASS   M8   your tests catch a fault in AC4             caught by test_contains_existing_is_rejected
+PASS   M9   your tests catch a fault in AC5             caught by test_existing_is_not_changed_when_allowed
+PASS   M10  your tests catch a fault in AC5             caught by test_existing_is_not_changed_when_rejected
+PASS   L1   report 1: tool, model and language          tool, model and language recorded
+PASS   L2   report 2: the plan, and what you corrected  plan pasted, 26 row(s) on what you corrected or verified
+PASS   L3   report 3: v1 mapped to AC1-AC4              6 conditions mapped, AC1-AC4 all present
+PASS   L4   report 4: at least 11 of your tests listed  25 tests listed
+PASS   L5   report 5: debugging evidence                1 row(s) of input / expected / actual
+PASS   L6   report 6: the critique, each point judged   critique pasted, 5 points judged
+PASS   L7   report 7: change log                        1 change-log row(s)
+PASS   L8   report 8.1: real output of your suite       suite output pasted
+PASS   L9   report 10: conclusion of 120-180 words      179 words
+------------------------------------------------------------------------------
+v1 (code/original/booking_v1.py): passes F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 - fails nothing - identical to your final: yes
+SUMMARY pass=32 fail=0 error=0   (32 checks)
+Behaviour and shape are clean. This says nothing about the quality of your review.
 ```
 
 ### 8.3 Path B only — three faults I planted myself
