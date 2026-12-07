@@ -140,17 +140,33 @@ Base input for every row unless the row says otherwise: `now=540, blocked=False,
 
 | # | Test name | Request (start, end) | What differs from the base input | Expected | AC | Result on v1 | Result on final |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
-| 4 | | | | | | | |
-| 5 | | | | | | | |
-| 6 | | | | | | | |
-| 7 | | | | | | | |
-| 8 | | | | | | | |
-| 9 | | | | | | | |
-| 10 | | | | | | | |
-| 11 | | | | | | | |
+| 1 | `test_touching_end_is_allowed` | `(660, 720)` | — | True | AC4 (touching allowed) | pass | pass |
+| 2 | `test_overlap_is_rejected` | `(630, 690)` | — | False | AC4 | pass | pass |
+| 3 | `test_blocked_room_is_rejected` | `(660, 720)` | blocked=True | False | AC3 | pass | pass |
+| 4 | `test_exactly_two_hours_is_allowed` | `(720, 840)` | — | True | AC2 | pass | pass |
+| 5 | `test_over_two_hours_is_rejected` | `(720, 841)` | — | False | AC2 | pass | pass |
+| 6 | `test_starts_now_is_rejected` | `(540, 570)` | — | False | AC1 (start > now) | pass | pass |
+| 7 | `test_zero_length_is_rejected` | `(700, 700)` | — | False | AC1 (start < end) | pass | pass |
+| 8 | `test_reversed_is_rejected` | `(720, 700)` | — | False | AC1 (start < end) | pass | pass |
+| 9 | `test_ends_at_midnight_is_allowed` | `(1320, 1440)` | — | True | AC1 (end <= 1440) | pass | pass |
+| 10 | `test_ends_after_midnight_is_rejected` | `(1321, 1441)` | — | False | AC1 (end <= 1440) | pass | pass |
+| 11 | `test_starts_one_minute_after_now_is_allowed` | `(541, 571)` | — | True | AC1 (start > now) | pass | pass |
+| 12 | `test_touching_start_is_allowed` | `(560, 600)` | — | True | AC4 (touching allowed) | pass | pass |
+| 13 | `test_inside_existing_is_rejected` | `(615, 645)` | — | False | AC4 | pass | pass |
+| 14 | `test_contains_existing_is_rejected` | `(570, 690)` | — | False | AC4 | pass | pass |
+| 15 | `test_same_interval_is_rejected` | `(600, 660)` | — | False | AC4 | pass | pass |
+| 16 | `test_one_minute_overlap_at_end_is_rejected` | `(550, 601)` | — | False | AC4 | pass | pass |
+| 17 | `test_one_minute_overlap_at_start_is_rejected` | `(659, 700)` | — | False | AC4 | pass | pass |
+| 18 | `test_empty_existing_is_allowed` | `(630, 690)` | existing=[] | True | AC4, AC5 | pass | pass |
+| 19 | `test_fits_gap_between_several` | `(660, 720)` | existing=[(600, 660), (720, 780)] | True | AC4 | pass | pass |
+| 20 | `test_clash_with_last_of_several_is_rejected` | `(700, 760)` | existing=[(900, 960), (600, 660), (730, 790)] | False | AC4 (every booking checked) | pass | pass |
+| 21 | `test_clash_with_first_of_several_is_rejected` | `(700, 760)` | existing=[(730, 790), (900, 960), (600, 660)] | False | AC4 | pass | pass |
+| 22 | `test_existing_is_not_changed_when_allowed` | `(660, 720)` | existing=[(600, 660), (900, 960)]; list compared with a copy after the call | True, list unchanged | AC5 | pass | pass |
+| 23 | `test_existing_is_not_changed_when_rejected` | `(630, 690)` | existing=[(900, 960), (600, 660)]; list compared with a copy after the call | False, list unchanged | AC5 | pass | pass |
+| 24 | `test_last_minute_of_day_is_allowed` | `(1439, 1440)` | now=1438 | True | AC1 | pass | pass |
+| 25 | `test_string_time_is_not_handled` | `("600", 660)` | start is a string | TypeError raised (my §9.2 decision, not an AC) | outside the contract (§9.2) | pass | pass |
+
+The suite runs 25 tests. Every expected value was worked out from AC1–AC5 before running. Each rejecting input breaks exactly one rule: e.g. `(1321, 1441)` keeps the duration at 120 so only `end <= 1440` can reject it; `(570, 690)` is exactly 120 minutes so only AC4 can reject it; `(720, 700)` does not overlap `(600, 660)` and has duration −20 ≤ 120, so only `start < end` rejects it. v1 and the final file are identical, so both result columns are the same run.
 
 ---
 
@@ -178,13 +194,31 @@ Not used: nothing failed, so there was no failing test to send.
 **The assistant's critique, pasted unedited:**
 
 ```text
-(paste here)
+I checked this implementation against the contract and AC1–AC5 and found **no issues**. I'm not going to invent some to fill the five slots. Here is how each rule is met.
+
+| Criterion / contract line | Line | Verdict |
+|---|---|---|
+| AC1: `0 <= start < end <= 1440` | `if not (0 <= start < end <= MINUTES_PER_DAY):` | Correct. Rejects negative times, `start == end`, reversed intervals and `end > 1440`, and allows `end == 1440`. |
+| AC1: `start > now` | `if start <= now:` | Correct. This is the exact negation of `start > now`, so `start == now` is rejected. |
+| AC2: duration at most 120 | `if end - start > MAX_DURATION:` | Correct. 120 is allowed and 121 is rejected. The AC1 check above guarantees the duration is positive. |
+| AC3: room not blocked | `if blocked:` | Correct. The contract says `blocked` is a Boolean. |
+| AC4: no overlap, touching allowed, `[start, end)` intervals | `if start < booked_end and booked_start < end:` | Correct. This is the standard half-open overlap test. Partial, contained, covering and identical overlaps return `False`, and `end == booked_start` or `start == booked_end` pass. |
+| AC4: check every booking | `for booked_start, booked_end in existing:` with `return True` after the loop | Correct. It never returns `True` early, and it handles unsorted or empty lists. |
+| AC5 / contract: "Keep all inputs unchanged" | `for booked_start, booked_end in existing:` | Correct. `existing` is only iterated. Nothing sorts, appends, removes or reassigns it. |
+| AC5 / contract: return True or False | every `return` | Correct. Every path returns a literal `True` or `False`. |
+
+### Two notes that are not defects
+1. **It relies on the input guarantees.** `for booked_start, booked_end in existing:` would raise an error on a badly formed tuple, and `0 <= start < end` assumes integers. The contract rules out both ("valid (start, end) tuples", "Times are integer minutes"), so no extra validation is needed.
+2. **The tests are what will prove this.** Reading the code shows it matches the rules, but I haven't run it. The boundary cases from the plan would confirm it, especially start equal to `now`, 120 versus 121 minutes, `end == 1440`, touching bookings, an unsorted `existing`, and a check that `existing` is unchanged afterwards.
+
+Verdict: it meets AC1–AC5 and the contract, and I recommend no changes.
 ```
 
 | # | Suggestion | accept / reject | Reason — cite the AC or the contract line | Suite after the change |
 | --- | --- | --- | --- | --- |
-| 1 | | accept / reject | | |
-| 2 | | accept / reject | | |
+| 1 | "found **no issues** … I recommend no changes" (verdict on all eight rows of its table) | accept | I checked each row against my own §3 AC map and the checker: F1–F10 all PASS on this code, and every M fault is caught by a test that follows the contract. Nothing in AC1–AC5 is unimplemented or implemented wrong. | 25 tests, OK (no change) |
+| 2 | Note 1: "It relies on the input guarantees … no extra validation is needed." (implicitly: do not add type or tuple validation) | accept | Contract: "Times are integer minutes", "existing contains valid (start, end) tuples". Adding validation or raising would add a rule the contract does not ask for, and AC5 says the function returns True or False. Decision recorded in §9.2. | 25 tests, OK (no change) |
+| 3 | Note 2: "The tests are what will prove this … a check that `existing` is unchanged afterwards." | accept | AC5 "never alter existing" — already covered by `test_existing_is_not_changed_when_allowed` and `..._when_rejected`; the other cases it lists are tests 6, 4/5, 9, 1/12, 20 in §4. | 25 tests, OK (no change) |
 
 ---
 
@@ -192,7 +226,7 @@ Not used: nothing failed, so there was no failing test to send.
 
 | # | What changed (the line, before → after) | Why | Evidence: the test or check that moved |
 | --- | --- | --- | --- |
-| 1 | | | |
+| 1 | No change: `code/booking.py` is byte-identical to `code/original/booking_v1.py`. | v1 passed all 25 of my tests and F1–F10 (checker: "v1 … passes F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 - fails nothing - identical to your final: yes"). The critique (§6) found no issue. Changing a correct line would only risk breaking an AC. | Before: 6 table tests green, M2 M3 M7 M8 M9 M10 survived (holes in my suite, not in the code). After adding 19 tests: all 10 M faults caught, code unchanged. Part 4 edge case `test_last_minute_of_day_is_allowed`: expected True, actual True. |
 
 ---
 
