@@ -1,0 +1,69 @@
+@startuml SmartCampus_UseCases
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Student" as Student
+actor "Administrator" as Admin
+
+rectangle "Smart Campus Study Room Booking System" {
+  usecase "View room availability" as UC_View
+  usecase "Book room"              as UC_Book
+  usecase "Cancel own booking"     as UC_Cancel
+  usecase "Block room"             as UC_Block
+  usecase "Unblock room"           as UC_Unblock
+  usecase "Review room usage"      as UC_Review
+}
+
+' Student goals (US-02, US-01, US-03)
+Student --> UC_View
+Student --> UC_Book
+Student --> UC_Cancel
+
+' Administrator goals (US-04, US-05, US-06)
+Admin --> UC_Block
+Admin --> UC_Unblock
+Admin --> UC_Review
+
+note right of UC_View
+  US-02
+  Shows free rooms only; not a
+  required step of Book room
+end note
+
+note right of UC_Book
+  US-01
+  R1: future start, 0 < duration <= 2 h
+  R2: no overlap with ACTIVE bookings;
+      touching slots (12:00 end, 12:00 start)
+      do NOT overlap (assumption A1)
+  R3: room must not be blocked
+  R4: confirmation is the outcome of a
+      successful booking, not a use case
+end note
+
+note right of UC_Cancel
+  US-03
+  Only the student's own bookings.
+  A cancelled booking is no longer
+  ACTIVE, so it no longer counts for R2.
+end note
+
+note right of UC_Block
+  US-04
+  R3: blocked room accepts no new bookings.
+  Existing bookings are kept (assumption A2).
+end note
+
+note right of UC_Unblock
+  US-05
+  R3 no longer applies; the room
+  accepts new bookings again.
+end note
+
+note right of UC_Review
+  US-06
+  Usage = the room's bookings
+  over a period
+end note
+
+@enduml
