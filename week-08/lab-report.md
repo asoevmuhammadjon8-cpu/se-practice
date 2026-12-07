@@ -821,12 +821,17 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | The final checker run is clean (31 PASS). Earlier runs showed B6 FAIL only because my local working copy had `app/node_modules/` from `npm install`. It is in `.gitignore` and was never committed, and I deleted it before the final run. |
 
 ### 9.2 One limitation of AI-assisted debugging
 
 <!-- Use something that actually happened in sections 5-8. 20 words or more. -->
--
+- An assistant can name the right root cause and still propose a test that proves nothing. The no-skill answer
+  correctly found BUG-B (`bookings.push`), but its own AC5 regression test ("an accepted request leaves bookings
+  unchanged", 660–720) **passed on the buggy code** when I ran it. That request touches B1, BUG-A rejects it
+  first, and the push never runs. Neither answer ran anything: the skill answer called BUG-B "confirmed" from
+  reading alone. Only running the proposed tests against the buggy code and the half-fixed code showed which
+  tests could see which bug. A diagnosis is a hypothesis until a test that fails for the right reason backs it.
 
 ---
 
@@ -841,3 +846,11 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      visible after the BUG-A patch: the AC5 test had been failing for the wrong reason." -->
 
 <!-- Write your conclusion below this line -->
+
+The skill helped a little, and not where I expected. Both answers found the same root causes, BUG-A on the
+inclusive comparison and BUG-B on the `push`, and proposed the same two-line patch. The difference was in
+the "Reproducible test" row of section 7. The no-skill AC5 test passed on the buggy code, because its touching
+request let BUG-A hide BUG-B. The skill answer's repeat-call test (T04) still failed after the BUG-A fix, so it
+isolated BUG-B. It also marked `start > now` as a hypothesis, as step 4 asks. My tests proved that touching
+requests are Available and that the bookings are unchanged for the cases I wrote. They did not prove the page
+(AC6), nor every possible input.
