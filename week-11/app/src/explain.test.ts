@@ -124,3 +124,28 @@ describe('Explain availability - E1-E9', () => {
     expect(input.isAvailable).toBe(true);
   });
 });
+
+describe('Review fixes', () => {
+  const contradicting = (text: string): ExplainAdapter => ({
+    name: 'fake-contradicting',
+    explain: async () => ({ explanation: text }),
+  });
+
+  test('V1 F2: an answer saying "unavailable" for an available slot gets the fallback', async () => {
+    const req = { ...base, start: '11:00', end: '12:00' };
+    const r = await explainAvailability(inputFor(req), contradicting('Room 301 is unavailable from 11:00-12:00.'), 500);
+    expect(r.source).toBe('fallback');
+    expect(r.explanation).toMatch(/^Available:/);
+  });
+
+  test('V1 F2: an answer saying "is available" for an overlapping slot gets the fallback', async () => {
+    const req = { ...base, start: '10:30', end: '11:30' };
+    const r = await explainAvailability(
+      inputFor(req),
+      contradicting('Room 301 is available from 10:30-11:30, though not available earlier.'),
+      500,
+    );
+    expect(r.source).toBe('fallback');
+    expect(r.explanation).toMatch(/^Unavailable:/);
+  });
+});

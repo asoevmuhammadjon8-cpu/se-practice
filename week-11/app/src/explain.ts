@@ -65,10 +65,13 @@ export function validateExplanation(text: unknown, input: ExplainInput): string 
   if (text.length > MAX_EXPLANATION) return `explanation longer than ${MAX_EXPLANATION} characters`;
   const sentences = text.split(/[.!?]+/).filter((s) => s.trim().length > 0);
   if (sentences.length > MAX_SENTENCES) return 'more than two sentences';
+  // "unavailable" and "not available" both contain "available": test the negative claim first,
+  // and treat a positive claim as "available" not preceded by "un" or "not ".
   const lower = text.toLowerCase();
-  if (input.isAvailable && !lower.includes('available')) return 'does not say available';
-  if (!input.isAvailable && !lower.includes('unavailable') && !lower.includes('not available'))
-    return 'does not say unavailable';
+  const saysUnavailable = /\b(unavailable|not available)\b/.test(lower);
+  const saysAvailable = /(?<!\bnot )\bavailable\b/.test(lower);
+  if (input.isAvailable && (!saysAvailable || saysUnavailable)) return 'contradicts the decision: not available';
+  if (!input.isAvailable && (!saysUnavailable || saysAvailable)) return 'contradicts the decision: available';
   const times = text.match(/\b\d{1,2}:\d{2}\b/g) ?? [];
   for (const t of times) {
     if (t !== input.start && t !== input.end) return `invents the time ${t}`;
