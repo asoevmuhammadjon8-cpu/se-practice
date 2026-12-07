@@ -110,21 +110,27 @@ row saying which lines of the plan you checked against which AC.
 
 ## 3. Task 2 — the first version (v1), read before it was run
 
-v1 is saved as `code/original/booking_v1.<ext>`, exactly as the assistant returned it: yes / no
+v1 is saved as `code/original/booking_v1.<ext>`, exactly as the assistant returned it: yes
 
 **AC map.** One row per condition in v1. Quote the line.
 
 | # | Line in v1 | AC it implements | Correct as written? If not, why |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
+| 1 | `if not (0 <= start < end <= MINUTES_PER_DAY): return False` | AC1 (day bounds and `start < end`) | Yes. `0 <=` rejects negative starts, `start < end` rejects zero-length and reversed, `<= 1440` lets a booking end at midnight. `MINUTES_PER_DAY = 1440`. |
+| 2 | `if start <= now: return False` | AC1 (`start > now`) | Yes. It is the exact negation of `start > now`, so starting at `now` is rejected. |
+| 3 | `if end - start > MAX_DURATION: return False` | AC2 (at most 120 minutes) | Yes. `MAX_DURATION = 120`; `>` lets exactly 120 through and rejects 121. |
+| 4 | `if blocked: return False` | AC3 (room not blocked) | Yes. `blocked` is a Boolean by contract. |
+| 5 | `for booked_start, booked_end in existing: if start < booked_end and booked_start < end: return False` | AC4 (no overlap, touching allowed) | Yes. Half-open overlap test; strict `<` on both sides lets `end == booked_start` and `start == booked_end` through. Every booking is examined before `True`; the list is only iterated. |
+| 6 | `return True` | AC5 (True only when AC1–AC4 hold) | Yes. Reached only after all four checks pass; returns the Boolean `True`, and `existing` is never written. |
+
+**Prediction before running:** I expect v1 to pass all six table cases and every F check. The places
+I would watch are the `<=` in row 2 (Starts now) and the `>` in row 3 (exactly 2 hours), and both
+are written the right way round.
 
 **Anything in v1 that no AC asks for** (extra validation, a buffer between bookings, logging,
 saving the booking, a different return type):
 
--
+- Nothing. Two named constants (`MINUTES_PER_DAY`, `MAX_DURATION`) and a docstring, which change no behaviour. No type validation, no buffer, no saving, no sorting.
 
 ---
 
