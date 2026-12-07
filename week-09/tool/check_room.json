@@ -1,9 +1,15 @@
 {
-  "name": "",
-  "description": "",
+  "name": "check_room",
+  "description": "Checks whether the room can be booked for one requested time slot today. Every time is a whole number of minutes since midnight, from 0 to 1440 (10:00 = 600, 24:00 = 1440). It only answers Available or Unavailable; it does not save, create or change a booking.",
   "inputSchema": {
     "type": "object",
-    "properties": {},
-    "required": []
+    "properties": {
+      "start": { "type": "integer" },
+      "end": { "type": "integer" },
+      "now": { "type": "integer" },
+      "blocked": { "type": "boolean" },
+      "bookings": { "type": "array" }
+    },
+    "required": ["start", "end", "now", "blocked", "bookings"]
   }
 }
