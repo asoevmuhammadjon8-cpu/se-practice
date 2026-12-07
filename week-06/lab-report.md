@@ -118,7 +118,7 @@ log a justified cleanup that preserves behaviour. Save a screenshot of each as
 | 2 | Functional: the base of all nine cases cannot be set up. No room has the single booking 10:00–11:00, and a room cannot be blocked or unblocked; only Room 310 is hard-coded as blocked (AC3, AC4; T1–T5, T8, T9) | Choose Room 101, request 11:00–12:00 → expected: a room whose only booking is 10:00–11:00, so T1 tests touching endpoints, plus a way to block that same room for T3 → observed: **Available**, but Room 101's bookings are 09:00–10:30 and 14:00–15:00, so nothing touches. There is no block control (`issue-2.jpg`) | High | Fix |
 | 3 | Usability / code quality: the decision panel in `App.tsx`. The time inputs show the browser's 12-hour AM/PM format, while the messages and room list use 24-hour time. `hasInput` and `showResult` hold the same value (AC6) | Request 12:00 PM–11:00 AM on Room 101 → expected: the feedback reads in the same format as the inputs and is understandable → observed: **Unavailable**, "The end time must be after the start time." That message is correct, but elsewhere the page mixes "12:00 PM" in the inputs with "11:00–13:00" in the list. `const showResult = hasInput;` is a duplicate variable (`issue-3.jpg`) | Low | Defer. Prompt 3 was spent on issue 4, a visible defect that a fix introduced. Bolt's daily limit ran out after prompt 4. The AM/PM format comes from the browser's locale, not from Bolt's code. |
 | 4 | Usability: a regression caused by fix 2. The "Check a time slot" heading appears **twice**; the Block room change added a second `<h2>` and left the old one (AC6) | After prompt 2 (Bolt version 3), load the page → expected: one section heading, with the Block room button → observed: "CHECK A TIME SLOT" twice, one above the other (`issue-4.jpg`) | Medium | Fix (cleanup prompt 3) |
-| 5 | Scope / code quality: `package.json` lists `@supabase/supabase-js`, a backend/database client that no file imports; it was already in v1. The checker flags it as "backend or database" (scope rule: no backend or database) | `python tests/check_prototype.py` on the version 4 export → expected: P3 PASS, nothing out of scope → observed: P3 FAIL, `prototype/package.json:14` "backend or database". The same line is in `original/package.json:14` (`issue-5.png`) | Medium | Fix (cleanup prompt 4) |
+| 5 | Scope / code quality: `package.json` lists `@supabase/supabase-js`, a backend/database client that no file imports; it was already in v1. The checker flags it as "backend or database" (scope rule: no backend or database) | `python tests/check_prototype.py` on the version 4 export → expected: P3 PASS, nothing out of scope → observed: P3 FAIL, `prototype/package.json:14` "backend or database". The same line is in `original/package.json:14` (`issue-5.jpg`) | Medium | Fix (cleanup prompt 4) |
 
 ---
 
@@ -288,7 +288,7 @@ The same IDs as `known_fails` in `submission.yml`. Write `none` if the run is cl
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | The last checker run is 27 PASS · 0 FAIL · 0 ERROR. One thing a reader should know: P3 passes only because I left Bolt's generated `dist/` build folder out of `prototype/` (see the hand-edit note under §7). With `dist/` included, P3 fails on minified React/Vite code, not on our source. |
 
 ### 9.2 The end of the day
 
@@ -296,14 +296,16 @@ AC1 allows `end ≤ 1440` — a booking may end at 24:00. Can a user of your fin
 23:00–24:00? How — and if not, why is that acceptable or not? (This is the value you declare in
 `submission.yml` under `assumptions.end_of_day`.)
 
--
+- **No, 24:00 cannot be entered: `not-expressible`.** The final page uses `<input type="time">`, which stops at 11:59 PM (23:59). Bolt's `toMinutes()` in `src/lib/rooms.ts` also returns `null` for any hour above 23. So the latest slot a user can ask for ends at 23:59, e.g. 22:00–23:59, and 23:00–24:00 cannot be requested. `checkBooking` itself would accept `end = 1440` (it rejects only `end > 1440`); the limit is in the input and its conversion, not in the rules.
+- Is that acceptable? For this prototype, yes, as a declared limitation. It never gives a wrong decision; it just cannot express one valid request, and it loses one minute at the end of the day. A real page should add an explicit "until end of day (24:00)" option that maps to 1440. I would have sent that as a fix prompt for AC1, but Bolt's free daily token limit ran out right after prompt 3b (see §6).
 
 ### 9.3 Which "now"?
 
 AC1 says "after the supplied current time". What did **v1** use as the current time, and what did
 that mean for testing case T6?
 
--
+- v1 did not use a supplied time at all. `App.tsx` set `now` once from the computer's clock (`new Date()`, hours × 60 + minutes) when the page loaded, and the only control was −30m / +30m. I loaded it at 17:27, so the reachable values were 17:27 ± k·30 min: 09:27 and 08:57, never 09:00.
+- For T6, the start had to equal the current time, so T6 could not be set up: **Not testable**. Worse, the nearest try (now = 08:57, request 09:00–09:30) gave **Available**. The answer depended on the minute the page happened to be opened. Run at 09:00 sharp, the same page would say Unavailable, so a test result would not be repeatable. Fix 1 made "now" a typed input (still defaulting to the clock on load). After that, T6 reliably gives Unavailable: "The start time must be after the current time of 09:00."
 
 ---
 
@@ -320,3 +322,9 @@ that mean for testing case T6?
      booking data." -->
 
 <!-- Write your conclusion below this line -->
+
+My first prediction was right, and in a worse way than I expected. v1 took "now" from the computer clock and moved it only in 30-minute steps, so T6 was Not testable. It also had no room with the 10:00–11:00 booking and no way to block a room, so only T3 and T7 could run: v1 matched 2 of 9. My second prediction was wrong. `overlaps()` already used strict `<`, so touching was correct; it just could not be shown.
+
+I rejected every suggestion chip Bolt offered, such as "Add manual booking form" and "Add favorite rooms". The booking form would turn a checker into a booking tool and change the booking data, against AC5 and the scope. Bolt's own fix 2 also added a duplicate heading, which I had to clean up.
+
+v1 looked finished: a neat page, green and red panels, clear messages. But T6 at now = 08:57 said "Available" for 09:00–09:30. It looked right, yet it was unverifiable against AC1 until the current time could be supplied.
