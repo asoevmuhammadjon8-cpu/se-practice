@@ -114,6 +114,12 @@ class BookingTests(unittest.TestCase):
         self.assertIs(can_book(630, 690, NOW, False, existing), False)
         self.assertEqual(existing, snapshot)
 
+    # ---- new edge case added in Part 4 (v1 passed everything) -----------
+
+    def test_last_minute_of_day_is_allowed(self):
+        # now = 1438 (valid), [1439, 1440) is one minute, ends at midnight
+        self.assertIs(can_book(1439, 1440, 1438, False, list(BASE)), True)
+
     # ---- outside the contract (lab-report 9.2) --------------------------
     # The contract guarantees integer times. My decision is not-handled:
     # can_book adds no type check, so a string time raises TypeError from the
