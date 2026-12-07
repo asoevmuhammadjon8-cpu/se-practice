@@ -64,7 +64,94 @@ You copied the whole `canBook` function from `buggy/booking.ts` (or `.js`) over 
 nothing else. This is the real output:
 
 ```text
-(paste here)
+
+ RUN  v2.1.9 /home/claude/se-practice/week-08/app
+
+ × src/booking.test.ts > T01 AC4: a request that starts when B1 ends (11:00-12:00) is Available
+   → expected false to be true // Object.is equality
+ × src/booking.test.ts > T02 AC4: a request that ends when B2 starts (12:00-13:00) is Available
+   → expected false to be true // Object.is equality
+ ✓ src/booking.test.ts > T03 AC1: start equal to end is Unavailable
+ ✓ src/booking.test.ts > T04 AC1: a reversed interval is Unavailable
+ ✓ src/booking.test.ts > T05 AC1: a request in the past (07:00-07:30) is Unavailable
+ ✓ src/booking.test.ts > T06 AC1: a request that starts exactly now is Unavailable
+ ✓ src/booking.test.ts > T07 AC2: exactly 120 minutes (15:00-17:00) is Available
+ ✓ src/booking.test.ts > T08 AC2: 121 minutes is Unavailable
+ ✓ src/booking.test.ts > T09 AC4: a request inside B1 (10:10-10:50) is Unavailable
+ ✓ src/booking.test.ts > T10 AC4: a request covering B1 (09:50-11:10) is Unavailable
+ ✓ src/booking.test.ts > T11 AC4: a request overlapping the start of B1 (09:30-10:10) is Unavailable
+ ✓ src/booking.test.ts > T12 AC4: a request identical to B1 is Unavailable
+ ✓ src/booking.test.ts > T13 AC3: a blocked room is Unavailable even for a free slot
+ ✓ src/booking.test.ts > T14 AC4: a free slot away from every booking (15:00-16:00) is Available
+ ✓ src/booking.test.ts > X1 AC1: a request that ends after midnight (23:20-24:01) is Unavailable
+ ✓ src/booking.test.ts > X2 AC1: a request that ends exactly at midnight (23:00-24:00) is Available
+ × src/booking.test.ts > AC5: an Available check (11:00-12:00) leaves the bookings unchanged
+   → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/booking.test.ts > T01 AC4: a request that starts when B1 ends (11:00-12:00) is Available
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/booking.test.ts:13:34
+     11| 
+     12| test('T01 AC4: a request that starts when B1 ends (11:00-12:00) is Ava…
+     13|   expect(canBook(req(660, 720))).toBe(true);
+       |                                  ^
+     14| });
+     15| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/booking.test.ts > T02 AC4: a request that ends when B2 starts (12:00-13:00) is Available
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/booking.test.ts:17:34
+     15| 
+     16| test('T02 AC4: a request that ends when B2 starts (12:00-13:00) is Ava…
+     17|   expect(canBook(req(720, 780))).toBe(true);
+       |                                  ^
+     18| });
+     19| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/booking.test.ts > AC5: an Available check (11:00-12:00) leaves the bookings unchanged
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/booking.test.ts:79:81
+     77|   const bookings = fresh();
+     78|   const before = structuredClone(bookings);
+     79|   expect(canBook({ start: 660, end: 720, now: NOW, blocked: false, boo…
+       |                                                                                 ^
+     80|   expect(bookings).toEqual(before);
+     81| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 14 passed (17)
+   Start at  16:52:18
+   Duration  264ms (transform 39ms, setup 0ms, collect 35ms, tests 11ms, environment 0ms, prepare 64ms)
+
 ```
 
 ### 2.3 One failing test per bug

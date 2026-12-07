@@ -24,16 +24,18 @@ export function canBook({ start, end, now, blocked, bookings }: {
   end: number;
   now: number;
   blocked: boolean;
-  bookings: readonly Interval[];
+  bookings: { start: number; end: number }[];
 }): boolean {
-  if (!(0 <= start && start < end && end <= DAY_END)) return false; // AC1: a real interval inside the day
-  if (!(start > now)) return false; // AC1: not in the past
-  if (end - start > MAX_DURATION) return false; // AC2
-  if (blocked) return false; // AC3
+  if (!(0 <= start && start < end && end <= 1440)) return false;
+  if (!(start > now)) return false;
+  if (end - start > 120) return false;
+  if (blocked) return false;
   for (const b of bookings) {
-    if (start < b.end && end > b.start) return false; // AC4: touching endpoints are not an overlap
+    if (start <= b.end && end >= b.start) return false;
   }
-  return true; // AC5: nothing above changes bookings
+  // keep the room's list current with the slot that was just found free
+  bookings.push({ start, end });
+  return true;
 }
 
 export function message(available: boolean, start: number, end: number): string {
