@@ -422,25 +422,95 @@ Paste the **real terminal output** of both runs. A table with nothing behind it 
 
 ```
 $ python tests/check_requirements.py
-(paste)
+PASS   US-1  user-stories.md         no placeholders left
+PASS   US-2  user-stories.md         7 stories, IDs US-01…US-07
+PASS   US-3  user-stories.md         every story has the required sentence shape
+PASS   US-4  user-stories.md         every story has a priority
+PASS   US-5  user-stories.md         every story declares an assumption
+PASS   US-6  user-stories.md         only Student and Administrator appear as roles
+PASS   US-7  user-stories.md         nothing from the out-of-scope list appears
+PASS   AC-1  acceptance-criteria.md  no placeholders left
+PASS   AC-2  acceptance-criteria.md  three sections, all naming real stories: US-02, US-03, US-05
+PASS   AC-3  acceptance-criteria.md  every section has 3 to 5 uniquely numbered criteria
+PASS   AC-4  acceptance-criteria.md  all 15 criteria are complete Given/When/Then
+PASS   AC-5  acceptance-criteria.md  every section covers an invalid or boundary case
+PASS   AC-6  acceptance-criteria.md  8 assumptions listed before the criteria
+PASS   AC-7  acceptance-criteria.md  both open questions are settled in the assumptions
+PASS   PU-1  use-cases.puml          valid PlantUML block, no placeholders
+PASS   PU-2  use-cases.puml          exactly two actors: Student, Administrator
+PASS   PU-3  use-cases.puml          all six use cases present
+PASS   PU-4  use-cases.puml          system boundary present
+PASS   PU-5  use-cases.puml          no screens, databases or internal components
+PASS   PU-6  use-cases.puml          no unjustified actor associations found
+PASS   TR-1  traceability.md         all six use cases have a row
+PASS   TR-2  traceability.md         every ID in the table resolves
+PASS   TR-3  traceability.md         every story appears in the table
+------------------------------------------------------------------------
+23 PASS · 0 FAIL · 0 ERROR   (23 checks)
+Shape is clean. This says nothing about whether the requirements are good.
 ```
 
 ```
 $ python tests/validate_submission.py
-(paste)
+submission.yml — submission.yml
+------------------------------------------------------------------------
+PASS   schema                                    1
+PASS   week                                      03
+PASS   student.name                              Asoev Muhammadjon
+PASS   student.student_id                        25B032394
+PASS   student.github                            asoevmuhammadjon8-cpu
+PASS   assistant.tool                            Claude
+PASS   assistant.model                           claude-opus-5-5 (Claude Opus 5.5)
+PASS   counts.user_stories                       7
+PASS   counts.acceptance_criteria_sets           3
+PASS   checker                                   23 PASS · 0 FAIL · 0 ERROR
+NOTE   checker                                   you are claiming a clean run — it will be re-run at your commit, so make sure it is true
+PASS   checker.commit                            0827032
+PASS   assumptions.overlap_touching_bookings     allowed
+PASS   assumptions.exactly_two_hours             allowed
+PASS   traceability.use_cases_not_covered        []
+PASS   traceability.stories_not_traced           []
+NOTE   traceability                              you are claiming full coverage in both directions — that is rare on a first pass, and it is checked
+PASS   review_findings                           7 findings
+PASS   review_findings[1]                        US-04 and US-07 assumptions named reminders, check-in and at…
+PASS   review_findings[2]                        US-07 Review usage was untestable (in demand / under-used); …
+PASS   review_findings[3]                        All seven stories US-01 to US-07 used Must/Should/Could inst…
+PASS   review_findings[4]                        AC-05 added: the AI decided touching bookings are allowed un…
+PASS   review_findings[5]                        AC-14 rewritten: the AI's 'user logged in with the Student r…
+PASS   review_findings[6]                        UC-06 Send confirmation has a story (US-04) but no criterion…
+PASS   review_findings[7]                        Diagram alias Admin made every Administrator association to …
+FAIL   honesty.can_explain_everything_submitted  answer yes or no
+PASS   honesty.ai_usage_disclosed                yes
+------------------------------------------------------------------------
+24 PASS · 1 FAIL · 0 ERROR · 2 note
+Fix the FAIL and ERROR lines above, then run this again before you push.
 ```
 
 | | PASS | FAIL | ERROR |
 | --- | --- | --- | --- |
-| `check_requirements.py` | | | |
+| `check_requirements.py` | 23 | 0 | 0 |
 
-Commit these numbers were produced at (`git rev-parse --short HEAD`):
+Commit these numbers were produced at (`git rev-parse --short HEAD`): `0827032`. No file under
+`requirements/` changes after that commit, so a re-run at any later commit on this branch gives the same
+numbers. Both runs used Python 3 from inside `week-03/`.
 
 **Every FAIL, one line each: what it is and what you decided to do about it.** A FAIL you report and
 explain costs you nothing.
 
-**Did you run the checks by hand instead of with Python?** Say so here — it costs nothing, but it
-has to be said.
+- `check_requirements.py`: no FAIL.
+- `validate_submission.py` — `honesty.can_explain_everything_submitted`: left empty on purpose. The
+  whole lab was carried out by a Claude agent at my request (see `AI_USAGE.md`), so only I can say
+  whether I can explain everything; I answer it after reading the submission, and if the answer
+  changes this line, the validator run above is re-run and re-pasted.
+- Two NOTE lines, not failures: the clean checker run (it is true at `0827032`), and full coverage in
+  both directions. Full coverage is true *by stories* — every use case has a story and every story a
+  use case. It is **not** true by criteria: UC-01, UC-05, UC-06 and the unblock half of UC-04 have no
+  criteria (§8, `traceability.md`). The YAML fields only ask about stories, so they stay empty.
+- Before the review, the same checker run on the AI's own stories gave US-4 FAIL (Must/Should/Could
+  priorities) and US-7 FAIL (attendance, check-in, maintenance, payment, reminder, waiting list — the
+  last four from its own "Scope check" paragraph). Both are fixed and explained in §3.
+
+**Did you run the checks by hand instead of with Python?** No, both ran with Python.
 
 ---
 
@@ -456,3 +526,20 @@ Answer all three:
 
 Be specific. "The AI was useful" is worth nothing; "UC-06 had no story behind it until I wrote
 US-07, and the checker is what told me" is worth everything.
+
+*Drafted by the Claude agent that carried out the lab (see `AI_USAGE.md`).*
+
+1. The most wrong part was the acceptance criteria's boundaries. The AI decided in its own
+assumptions that touching bookings are allowed, then never tested it, and it tested R2 at 2 h 30 min
+instead of 2 h 01 min. The checker passed all of that. I caught it without the checker by asking, for
+each rule, "what is the smallest input that breaks it?" and finding no criterion for that input (AC-03,
+AC-05, AC-08 now).
+
+2. It got coverage right fast: seven stories that already mapped onto all six use cases, and a diagram
+with no actor on UC-06 Send confirmation and only the Administrator on UC-05 Review usage. Working out
+those associations by hand, and spotting the existing-bookings question for US-05, would have taken
+noticeably longer.
+
+3. I would rewrite US-04 first. UC-06 is the only function no person starts, and nothing tests it: no
+criterion says a confirmation is sent, sent once, or not sent for a refused booking. A developer would
+have to guess, and the AI's "student sees a confirmation" made the gap look covered.
