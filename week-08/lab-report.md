@@ -623,8 +623,130 @@ Rerun the test that was failing, then the full suite.
 The change as a diff (`git diff`, or the old and the new line), then the real run:
 
 ```text
-(paste here)
+$ git diff app/src/booking.ts
+diff --git a/week-08/app/src/booking.ts b/week-08/app/src/booking.ts
+index b889c6a..70113dd 100644
+--- a/week-08/app/src/booking.ts
++++ b/week-08/app/src/booking.ts
+@@ -31,7 +31,7 @@ export function canBook({ start, end, now, blocked, bookings }: {
+   if (end - start > 120) return false;
+   if (blocked) return false;
+   for (const b of bookings) {
+-    if (start <= b.end && end >= b.start) return false;
++    if (start < b.end && end > b.start) return false;
+   }
+   // keep the room's list current with the slot that was just found free
+   bookings.push({ start, end });
+
+$ npx vitest run -t "BUG-A"
+
+ RUN  v2.1.9 /home/claude/se-practice/week-08/app
+
+ ✓ src/booking.test.ts > BUG-A AC4: a request touching B1 and B2 on both sides (11:00-13:00) is Available
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 18 skipped (19)
+   Start at  16:55:22
+   Duration  243ms (transform 61ms, setup 0ms, collect 43ms, tests 2ms, environment 0ms, prepare 49ms)
+
+$ npx vitest run
+
+ RUN  v2.1.9 /home/claude/se-practice/week-08/app
+
+ ✓ src/booking.test.ts > T01 AC4: a request that starts when B1 ends (11:00-12:00) is Available
+ ✓ src/booking.test.ts > T02 AC4: a request that ends when B2 starts (12:00-13:00) is Available
+ ✓ src/booking.test.ts > T03 AC1: start equal to end is Unavailable
+ ✓ src/booking.test.ts > T04 AC1: a reversed interval is Unavailable
+ ✓ src/booking.test.ts > T05 AC1: a request in the past (07:00-07:30) is Unavailable
+ ✓ src/booking.test.ts > T06 AC1: a request that starts exactly now is Unavailable
+ ✓ src/booking.test.ts > T07 AC2: exactly 120 minutes (15:00-17:00) is Available
+ ✓ src/booking.test.ts > T08 AC2: 121 minutes is Unavailable
+ ✓ src/booking.test.ts > T09 AC4: a request inside B1 (10:10-10:50) is Unavailable
+ ✓ src/booking.test.ts > T10 AC4: a request covering B1 (09:50-11:10) is Unavailable
+ ✓ src/booking.test.ts > T11 AC4: a request overlapping the start of B1 (09:30-10:10) is Unavailable
+ ✓ src/booking.test.ts > T12 AC4: a request identical to B1 is Unavailable
+ ✓ src/booking.test.ts > T13 AC3: a blocked room is Unavailable even for a free slot
+ ✓ src/booking.test.ts > T14 AC4: a free slot away from every booking (15:00-16:00) is Available
+ ✓ src/booking.test.ts > X1 AC1: a request that ends after midnight (23:20-24:01) is Unavailable
+ ✓ src/booking.test.ts > X2 AC1: a request that ends exactly at midnight (23:00-24:00) is Available
+ × src/booking.test.ts > AC5: an Available check (11:00-12:00) leaves the bookings unchanged
+   → expected [ { start: 600, end: 660 }, …(2) ] to deeply equal [ { start: 600, end: 660 }, …(1) ]
+ ✓ src/booking.test.ts > BUG-A AC4: a request touching B1 and B2 on both sides (11:00-13:00) is Available
+ × src/booking.test.ts > BUG-B AC5: an Available request that touches nothing (18:00-19:00) leaves the bookings unchanged
+   → expected [ { start: 600, end: 660 }, …(2) ] to deeply equal [ { start: 600, end: 660 }, …(1) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/booking.test.ts > AC5: an Available check (11:00-12:00) leaves the bookings unchanged
+AssertionError: expected [ { start: 600, end: 660 }, …(2) ] to deeply equal [ { start: 600, end: 660 }, …(1) ]
+
+- Expected
++ Received
+
+  Array [
+    Object {
+      "end": 660,
+      "start": 600,
+    },
+    Object {
+      "end": 840,
+      "start": 780,
+    },
++   Object {
++     "end": 720,
++     "start": 660,
++   },
+  ]
+
+ ❯ src/booking.test.ts:80:20
+     78|   const before = structuredClone(bookings);
+     79|   expect(canBook({ start: 660, end: 720, now: NOW, blocked: false, boo…
+     80|   expect(bookings).toEqual(before);
+       |                    ^
+     81| });
+     82| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/booking.test.ts > BUG-B AC5: an Available request that touches nothing (18:00-19:00) leaves the bookings unchanged
+AssertionError: expected [ { start: 600, end: 660 }, …(2) ] to deeply equal [ { start: 600, end: 660 }, …(1) ]
+
+- Expected
++ Received
+
+  Array [
+    Object {
+      "end": 660,
+      "start": 600,
+    },
+    Object {
+      "end": 840,
+      "start": 780,
+    },
++   Object {
++     "end": 1140,
++     "start": 1080,
++   },
+  ]
+
+ ❯ src/booking.test.ts:91:20
+     89|   const before = structuredClone(bookings);
+     90|   expect(canBook({ start: 1080, end: 1140, now: NOW, blocked: false, b…
+     91|   expect(bookings).toEqual(before);
+       |                    ^
+     92| });
+     93| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 17 passed (19)
+   Start at  16:55:23
+   Duration  267ms (transform 61ms, setup 0ms, collect 40ms, tests 17ms, environment 0ms, prepare 57ms)
+
 ```
+
+The BUG-A test and T01/T02 now pass, and T09–T12 still reject real overlaps. Two tests still fail, as expected: `BUG-B`, and the Week 07 AC5 test. AC5 now fails on `toEqual(before)` (BUG-B), not on `toBe(true)` (BUG-A), which confirms the masking hypothesis in §3.
 
 ### 8.2 The BUG-B patch and the final run
 
