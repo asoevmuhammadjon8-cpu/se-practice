@@ -12,7 +12,8 @@ export default function App() {
   const [now, setNow] = useState('09:00');
   const [roomBlocked, setRoomBlocked] = useState(false);
   const [simulateFailure, setSimulateFailure] = useState(false);
-  const [result, setResult] = useState<ExplainResult | null>(null);
+  // The explanation is kept with the request it explains, so it cannot outlive that request (V2).
+  const [result, setResult] = useState<{ key: string; value: ExplainResult } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -20,15 +21,19 @@ export default function App() {
   // The deterministic checker decides. Nothing below changes these two values.
   const available = canBook(request);
   const reasonCode = availabilityReason(request);
+  const requestKey = JSON.stringify([start, end, now, roomBlocked]);
+  const shown = result && result.key === requestKey ? result.value : null;
 
   async function onExplain() {
     setLoading(true);
     setError(null);
     try {
       const adapter = simulateFailure ? failingMockAdapter : mockAdapter;
-      setResult(
-        await explainAvailability({ roomLabel: ROOM_LABEL, start, end, isAvailable: available, reasonCode }, adapter),
+      const value = await explainAvailability(
+        { roomLabel: ROOM_LABEL, start, end, isAvailable: available, reasonCode },
+        adapter,
       );
+      setResult({ key: requestKey, value });
     } catch (err) {
       setResult(null);
       setError((err as Error).message);
@@ -76,14 +81,14 @@ export default function App() {
 
       {error && <p className="status no">Cannot explain: {error}</p>}
 
-      {result && (
+      {shown && (
         <section className="explain" aria-live="polite" data-testid="explanation">
           <p className="tag">
-            {result.source === 'adapter'
+            {shown.source === 'adapter'
               ? 'Generated explanation (mock), not a booking decision'
               : 'Fallback explanation - the model was unavailable; generated text not shown'}
           </p>
-          <p className={result.source === 'fallback' ? 'fallback' : undefined}>{result.explanation}</p>
+          <p className={shown.source === 'fallback' ? 'fallback' : undefined}>{shown.explanation}</p>
         </section>
       )}
     </main>
