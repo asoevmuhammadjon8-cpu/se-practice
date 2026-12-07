@@ -1,0 +1,48 @@
+@startuml SmartCampus_BookRoom
+autonumber
+skinparam sequenceMessageAlign center
+
+actor "Student" as Student
+participant "BookingService" as Service
+database "BookingRepository" as Repo
+
+Student -> Service : bookRoom(studentId, roomId, start, duration)
+activate Service
+
+' ---- R1: validate the requested slot (no data needed) ----
+Service -> Service : validateSlot(start, duration)\n[R1: start > now, 0 < duration <= 2 h]
+
+break R1 violated
+  Service --> Student : bookingRejected("invalid time slot")
+end
+
+Service -> Service : end = start + duration
+
+' ---- R3: is the room blocked? ----
+Service -> Repo : findRoom(roomId)
+activate Repo
+Repo --> Service : room
+deactivate Repo
+
+' ---- R2: does an active booking overlap? ----
+Service -> Repo : hasActiveOverlap(roomId, start, end)
+activate Repo
+Repo --> Service : overlap : Boolean
+deactivate Repo
+
+alt room.blocked = false and overlap = false
+  ' ---- attempt the reservation ----
+  Service -> Repo : save(new Booking(studentId, roomId, start, duration, ACTIVE))
+  activate Repo
+  Repo --> Service : savedBooking
+  deactivate Repo
+
+  ' ---- R4: confirmation ----
+  Service -> Service : createConfirmation(savedBooking)\n[R4]
+  Service --> Student : bookingConfirmed(confirmation)
+else room.blocked = true (R3) or overlap = true (R2)
+  Service --> Student : roomUnavailable(reason)
+end
+
+deactivate Service
+@enduml
