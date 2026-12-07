@@ -227,8 +227,11 @@ requests* · *mocked booking function*, or your own) and the AC that decides it.
 
 | # | Test or part of the suite | What is weak or wrong | Decision: accept / revise / reject | AC or reason |
 | --- | --- | --- | --- | --- |
-| 1 | | | accept / revise / reject | |
-| 2 | | | accept / revise / reject | |
+| 1 | The AC5 test, `it('returns Available for a valid request and does not change bookings')` | Own kind — *untraceable case*: the title carries no ID. "AC5" is only in the `describe` text, so the test cannot be matched to the plan row and a reader of the run output sees no AC5 at all. The check itself is good: an **Available** call (660–720, `.toBe(true)`) and `toStrictEqual` against a `structuredClone` taken before. | revise — rename to `AC5 AC5: an Available request leaves bookings unchanged`; keep the body | AC5 (data must not change) and the plan's rule "the ID in its title" |
+| 2 | T01–T14 expected values | Checked against my §3 plan line by line **before** running: every `.toBe(...)` equals the plan's Expected (from AC1–AC4), on the plan's inputs. No *expected = current output* and no *no exception occurred* weakness: each test asserts the exact boolean. | accept | AC1–AC4 (§3) |
+| 3 | `makeRequest()` defaults `start: 660, end: 720` | Own kind — *hidden default*: the default request is itself a valid, Available request (it is T01). A test that forgot to override `start`/`end` would silently test T01 and could pass for the wrong reason. Here every test passes both numbers explicitly, so nothing is wrong yet. | revise — make the helper take `start` and `end` as required arguments so each test must state its interval | AC4 / T01: a default must not stand in for a case |
+| 4 | Imports, isolation, skips | `import { canBook } from './booking'` is the real module the page imports; no `vi.mock`, no `.skip`/`.only`, no `it.each`, no `Date`. A fresh object comes from `makeRequest()` in every test, so no shared array. Not *mocked booking function*. | accept | rule: "import the function used by the UI" |
+| 5 | Missing boundaries (only valid requests?) | Not *only valid requests* — 10 of 17 tests expect `false`. But two boundaries the plan leaves open are missing: the first minute after `now` (start = 541) and a rejected request's data (AC5 is only checked on an Available call). | revise — add `start = now + 1` as an extra test (AC1); leave the rejected-data check as a limitation (§9.2) | AC1, AC5 |
 
 ---
 
@@ -241,7 +244,15 @@ The **real** terminal output of the first run of the first suite, pasted unedite
 is not a run.
 
 ```text
-(paste here)
+
+ RUN  v2.1.9 /home/claude/se-practice/week-07/app
+
+ ✓ src/booking.test.ts (17 tests) 4ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  16:58:03
+   Duration  177ms (transform 33ms, setup 0ms, collect 32ms, tests 4ms, environment 0ms, prepare 36ms)
 ```
 
 **Each failure, diagnosed** (the deck's table: import/runner error · assertion mismatch · result
@@ -249,7 +260,7 @@ changing per run · no tests discovered). Write `none` in the first row if nothi
 
 | Failing test | Observed failure | First check | Test repair or implementation fix? | Action taken |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| none | nothing failed: 17 passed (17), no import or runner error, 17 tests discovered | I still compared each expected value with §3 (review row 2): all match AC1–AC4, so the green run is not a copied-output green | neither — no implementation fix was needed; `booking.ts` was not changed | the suite was improved for coverage instead (§6.2): ID in the AC5 title, required `start`/`end`, B1, B2, B4, two-booking AC5, B5 |
 
 ### 6.2 The improvement prompt
 
@@ -257,8 +268,276 @@ The deck's improvement prompt exactly as sent, followed by the actual output fro
 paste the assistant's answer, unedited:
 
 ```text
-(paste here)
+Review this test suite against AC1–AC6 and our case table. Identify incorrect expectations, weak assertions, duplicated cases, and missing boundaries.
+
+For each proposed change, explain the requirement and the defect it could detect. Improve the tests without changing correct expectations to match buggy behavior.
+
+Use the actual failure output below. Separate test repairs from implementation fixes.
+
+Actual output of `npx vitest run` (first suite, unchanged):
+
+
+ RUN  v2.1.9 /home/claude/se-practice/week-07/app
+
+ ✓ src/booking.test.ts (17 tests) 4ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  16:58:03
+   Duration  177ms (transform 33ms, setup 0ms, collect 32ms, tests 4ms, environment 0ms, prepare 36ms)
+
+AC1: Accept a candidate interval only when 0 ≤ start < end ≤ 1440 and start is after the supplied current time.
+AC2: Reject a booking longer than 120 minutes.
+AC3: Reject the request when the selected room is blocked.
+AC4: Reject any interval that overlaps an existing booking; touching endpoints are allowed.
+AC5: Show a clear Available / Unavailable decision without changing the existing booking data.
+AC6: The page remains usable at desktop and narrow/mobile width and gives understandable validation feedback.
+
+Case table (default fixture: now = 540, blocked = false, bookings = [{ start: 600, end: 660 }]):
+
+| ID | Candidate / changed input | Expected | AC | Reason (in your words) |
+| --- | --- | --- | --- | --- |
+| T01 | 660–720 (touching after) | true | AC4 | The request starts at 660, exactly where the 600–660 booking ends. End times are exclusive, so the two only touch at 11:00, which AC4 explicitly allows; 660 > 540 and 60 minutes is fine. |
+| T02 | 540–570 (starts now) | false | AC1 | start = 540 is equal to now, not after it. AC1 needs start strictly after the current time, so a booking that begins this very minute is rejected. |
+| T03 | 720–720 (zero duration) | false | AC1 | start = end = 720 means 0 minutes. AC1 needs start < end, and 720 < 720 is false. |
+| T04 | 750–720 (reversed) | false | AC1 | start 750 is after end 720, so the interval goes backwards; start < end fails (AC1). |
+| T05 | 1380–1441 (past day end) | false | AC1 | end = 1441 is one minute past 24:00, and AC1 caps end at 1440. Everything else (start after now, 61 min) would be fine, so only the day limit rejects it. |
+| T06 | 720–840 (120 minutes) | true | AC2 | 840 − 720 = 120 minutes. AC2 rejects only bookings *longer* than 120, so exactly 120 is the largest allowed length; no overlap (starts after 11:00). |
+| T07 | 720–841 (121 minutes) | false | AC2 | 841 − 720 = 121 minutes, one minute longer than 120, so AC2 rejects it. Same start as T06, so only the length differs. |
+| T08 | 570–600 (touching before) | true | AC4 | The request ends at 600, exactly where the booking starts; they touch at 10:00 and do not share a minute, which AC4 allows. 570 > 540, 30 minutes. |
+| T09 | 630–690 (partial overlap) | false | AC4 | 630–690 shares 630–660 with the booking (it starts inside it and ends after it). Any shared minute is an overlap under AC4. |
+| T10 | 570–690 (contains booking) | false | AC4 | 570–690 covers the whole 600–660 booking (and is exactly 120 min, so AC2 is not the reason); the shared hour 600–660 is an overlap (AC4). |
+| T11 | 615–645 (inside booking) | false | AC4 | 615–645 lies completely inside 600–660, so every minute of it is already booked (AC4). |
+| T12 | 600–660 (identical interval) | false | AC4 | 600–660 is the same interval as the booking, the most obvious overlap (AC4). A check that only looks at strict inclusion could miss it. |
+| T13 | 660–720, blocked = true | false | AC3 | Same valid, touching 660–720 request as T01, which is Available, but the room is blocked, so AC3 alone makes it Unavailable. |
+| T14 | 630–690, bookings = [] | true | AC4 | 630–690 overlaps the default booking (T09), but here bookings = [] so there is nothing to overlap; all of AC1–AC3 hold, so it is Available. It shows the result depends on the data, not on the times alone. |
+| AC5 | an Available request — the bookings after the call equal the bookings before | true, data unchanged | AC5 | A valid request (660–720 with the default booking) must say Available, and afterwards the bookings array must equal a copy taken before the call: checking must not add, remove or change bookings. |
+| X1 | 1380–1440 (ends exactly at 24:00, 60 min) | true | AC1 | AC1 allows end ≤ 1440, so the last valid end of the day is 1440 itself. T05 only shows 1441 is rejected; this is the other side of that boundary and catches a `< 1440` mistake. |
+| X2 | 660–720, bookings = [{600, 660}, {720, 780}] | true | AC4 | The request touches one booking at its start and another at its end, with no shared minute. AC4 allows touching endpoints, so it is Available. T01–T14 never have two bookings; this catches a loop that compares with only the first booking, or `<=` on either side. |
+
+Rules for the final suite: one test per case with the ID in its title (e.g. 'T05 AC1: ...'); no test.each, .skip, .only or vi.mock; exact .toBe(true) / .toBe(false); now is a number, no Date; an AC5 test that compares bookings before and after an Available call.
+
+The suite, src/booking.test.ts:
+
+'''ts
+import { describe, it, expect } from 'vitest';
+import { canBook, type BookingRequest } from './booking';
+
+// Fresh fixture on every call: default now = 540, blocked = false,
+// bookings = [{ start: 600, end: 660 }]. Each call builds new objects, so no state is shared.
+function makeRequest(overrides: Partial<BookingRequest> = {}): BookingRequest {
+  return {
+    start: 660,
+    end: 720,
+    now: 540,
+    blocked: false,
+    bookings: [{ start: 600, end: 660 }],
+    ...overrides,
+  };
+}
+
+describe('AC1: interval must satisfy 0 <= start < end <= 1440 and start > now', () => {
+  it('T02 (AC1): rejects a start equal to the current time', () => {
+    expect(canBook(makeRequest({ start: 540, end: 570 }))).toBe(false);
+  });
+
+  it('T03 (AC1): rejects zero duration', () => {
+    expect(canBook(makeRequest({ start: 720, end: 720 }))).toBe(false);
+  });
+
+  it('T04 (AC1): rejects a reversed interval', () => {
+    expect(canBook(makeRequest({ start: 750, end: 720 }))).toBe(false);
+  });
+
+  it('T05 (AC1): rejects an end past 1440', () => {
+    expect(canBook(makeRequest({ start: 1380, end: 1441 }))).toBe(false);
+  });
+
+  it('X1 (AC1): accepts an end exactly at 1440', () => {
+    expect(canBook(makeRequest({ start: 1380, end: 1440 }))).toBe(true);
+  });
+});
+
+describe('AC2: bookings longer than 120 minutes are rejected', () => {
+  it('T06 (AC2): accepts exactly 120 minutes', () => {
+    expect(canBook(makeRequest({ start: 720, end: 840 }))).toBe(true);
+  });
+
+  it('T07 (AC2): rejects 121 minutes', () => {
+    expect(canBook(makeRequest({ start: 720, end: 841 }))).toBe(false);
+  });
+});
+
+describe('AC3: a blocked room is rejected', () => {
+  it('T13 (AC3): rejects a valid touching request when the room is blocked', () => {
+    expect(canBook(makeRequest({ start: 660, end: 720, blocked: true }))).toBe(false);
+  });
+});
+
+describe('AC4: overlapping bookings are rejected; touching endpoints are allowed', () => {
+  it('T01 (AC4): accepts a request that starts where a booking ends', () => {
+    expect(canBook(makeRequest({ start: 660, end: 720 }))).toBe(true);
+  });
+
+  it('T08 (AC4): accepts a request that ends where a booking starts', () => {
+    expect(canBook(makeRequest({ start: 570, end: 600 }))).toBe(true);
+  });
+
+  it('T09 (AC4): rejects a partial overlap at the start of a booking', () => {
+    expect(canBook(makeRequest({ start: 630, end: 690 }))).toBe(false);
+  });
+
+  it('T10 (AC4): rejects a request that contains a booking', () => {
+    expect(canBook(makeRequest({ start: 570, end: 690 }))).toBe(false);
+  });
+
+  it('T11 (AC4): rejects a request inside a booking', () => {
+    expect(canBook(makeRequest({ start: 615, end: 645 }))).toBe(false);
+  });
+
+  it('T12 (AC4): rejects an identical interval', () => {
+    expect(canBook(makeRequest({ start: 600, end: 660 }))).toBe(false);
+  });
+
+  it('T14 (AC4): accepts an overlapping request when there are no bookings', () => {
+    expect(canBook(makeRequest({ start: 630, end: 690, bookings: [] }))).toBe(true);
+  });
+
+  it('X2 (AC4): accepts a request touching two bookings at both ends', () => {
+    expect(
+      canBook(
+        makeRequest({
+          start: 660,
+          end: 720,
+          bookings: [
+            { start: 600, end: 660 },
+            { start: 720, end: 780 },
+          ],
+        }),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('AC5: an Available decision leaves the booking data unchanged', () => {
+  it('returns Available for a valid request and does not change bookings', () => {
+    const request = makeRequest({ start: 660, end: 720 });
+    const before = structuredClone(request.bookings);
+
+    expect(canBook(request)).toBe(true);
+    expect(request.bookings).toStrictEqual(before);
+  });
+});
+'''
+
+The function under test, src/booking.ts:
+
+'''ts
+// The availability decision, moved out of App.tsx unchanged (Practice #07, Task 1).
+// All times are minutes after midnight on the same day (600 = 10:00, 1440 = 24:00).
+
+export type Interval = { start: number; end: number };
+
+export type BookingRequest = {
+  start: number;
+  end: number;
+  now: number;
+  blocked: boolean;
+  bookings: Interval[];
+};
+
+/** true = Available, false = Unavailable. Never changes `bookings`. */
+export function canBook({ start, end, now, blocked, bookings }: BookingRequest): boolean {
+  const s = start;
+  const e = end;
+  const n = now;
+
+  let ok = true;
+  if (!(0 <= s && s < e && e <= 1440)) ok = false;
+  else if (!(s > n)) ok = false;
+  else if (e - s > 120) ok = false;
+  else if (blocked) ok = false;
+  else {
+    for (const b of bookings) {
+      if (s < b.end && e > b.start) {
+        ok = false;
+        break;
+      }
+    }
+  }
+  return ok;
+}
+'''
+
+===== ANSWER (Claude Haiku 5.5, fresh read-only sub-agent, unedited) =====
+
+## Review of src/booking.test.ts against AC1-AC6 and the case table
+
+### Verification done
+- I read `src/booking.test.ts` and `src/booking.ts` on disk. They match the text you pasted. The file has 17 `it` blocks (AC1: 5, AC2: 2, AC3: 1, AC4: 8, AC5: 1), which matches the 17 passing tests in the output.
+- I did not run vitest, because this review is read-only. I hand-traced every row (T01-T14, X1, X2, AC5) through `canBook`. Each expectation matches the implementation, and each matches the AC wording.
+- The output shows no failures, so there is no failure to diagnose. The problems below are coverage and rationale gaps that a passing suite does not show.
+
+### 1. Incorrect expectations
+None. All 17 expectations are consistent with AC1-AC5 under the stated semantics (end-exclusive, touching allowed, 120 inclusive, end <= 1440, start > now).
+
+One incorrect rationale in the case table: **X2**. Its reason says it "catches a loop that compares with only the first booking." It does not. X2 has no overlap at all, so a first-booking-only loop also returns true and passes. X2 only catches `<=` on either side. Remove that claim, and add B4 below for the real first-only-check defect.
+
+### 2. Missing boundaries and surviving mutants
+I traced these mutants by hand against the current suite. Each survives, meaning no test fails.
+
+- **B1 (AC1), start = now + 1 accepted.** Request now=540, start=541, end=590, bookings default. Expected true. Catches `s > n + 1` (an off-by-one that requires two minutes of lead time). T02 only covers start = now.
+- **B2 (AC1), 1-minute duration accepted.** Request 720-721. Expected true. Catches a minimum-duration bug such as `s + 1 < e`. T03 only covers zero duration.
+- **B3 (AC1), lower bound of 0.** Needs `now` below 0, which AC1 does not forbid. (a) now=-60, start=-1, end=59, expected false. Catches a missing `0 <= s` check. (b) now=-1, start=0, end=60, expected true. Catches `0 < s`. Confirm with the spec owner that a negative `now` is a valid fixture; if the product never produces one, this check is unreachable.
+- **B4 (AC4), overlap with the second booking only.** bookings=[{600,660},{720,780}], request 700-740, expected false. Catches a loop that checks only `bookings[0]`. This is the real gap that X2's rationale wrongly claimed to cover.
+
+Mutants that the current suite does catch, for reference: `s<e` to `<=` (T03), `e<=1440` to `<1440` (X1), `s>n` to `>=n` (T02), `e-s>120` to `>=120` (T06), removing the length check (T07), removing the blocked check (T13), and one-sided or containment-only overlap checks (T01, T08, T09). Always-true and always-false mutants are also caught.
+
+### 3. Weak assertions
+- **AC5 uses one booking.** A mutation that sorts or reorders `bookings` is invisible with a single element. Proposed replacement: bookings=[{720,780},{600,660}], request 660-720, expected true, then compare the full array (content and order) with a clone taken before the call. A sort-in-place mutant fails this.
+- **AC5 checks only the Available path.** AC5 says the decision happens "without changing the existing booking data," which is not limited to Available. Add an AC5 row for an Unavailable request: same bookings, request 630-690, expected false, bookings unchanged.
+- **Title format.** The AC5 `it` title has no case ID. The rule says every case needs its ID in the title. The existing `T05 (AC1):` style differs from the rule's example `T05 AC1:`. Pick one and apply it everywhere; this is cosmetic.
+
+### 4. Duplicates
+No true duplicates. T01 and T13 are a deliberate contrast (same request, blocked flag changed) and should stay. X2 shares the touch-at-660 property with T01 but adds a second booking, so it is not redundant.
+
+Each invalid case violates exactly one rule, so each `false` expectation is attributable to its own AC. Keep that property when adding cases.
+
+### 5. AC6 has no coverage
+No test or table row covers AC6 (responsive layout and understandable validation feedback). This cannot be a unit test in this file. It needs a separate UI or E2E suite, for example Playwright at roughly 1280px and 375px width, checking for no horizontal overflow and visible, field-linked validation messages. I did not write one.
+
+### Proposed test repairs (no implementation change)
+1. Fix the X2 rationale in the table.
+2. Add B1, B2, B3 (a and b, subject to the negative-`now` confirmation), and B4.
+3. Strengthen AC5 with two unsorted bookings and add an Unavailable-path AC5 row.
+4. Add the case ID to the AC5 title and make the title format consistent.
+5. Keep AC6 out of this file and track it in a UI or E2E suite.
+
+### Implementation issues (separate, do not change tests to match)
+- **I-1 (AC6 feedback).** `canBook` returns only a boolean, so the UI cannot say why a request was rejected. AC6 requires understandable validation feedback. A reason-returning function is needed, for example a `{ available, reason }` result, with `canBook` kept as a boolean wrapper so the existing expectations stay valid. This is a design decision for the owner.
+- **I-2 (AC5 display).** The "Available / Unavailable" label is rendered in App.tsx, outside this unit. A component test is needed for it.
+- **I-3 (open question, not an AC violation).** AC does not say whether times must be integers. `NaN` is rejected only because the comparisons are false. Fractional minutes such as 600.5 are accepted. Ask the spec owner whether that is intended.
+- No case in the table exposes a bug in `canBook` against AC1-AC5. The surviving mutants are gaps in the tests.
+
+### Critical files for implementation
+- /home/claude/se-practice/week-07/app/src/booking.test.ts
+- /home/claude/se-practice/week-07/app/src/booking.ts
+- /home/claude/se-practice/week-07/app/src/App.tsx (AC5 display label and AC6 feedback, not read in this review)
 ```
+
+**What I took from the answer** (test repairs only; `booking.ts` unchanged):
+
+| Proposal | Decision | Why |
+| --- | --- | --- |
+| ID in the AC5 title, `T05 AC1:` title style everywhere | accepted | the plan's rule; same as my review row 1 |
+| B1 start = now + 1 (541–600), B2 one minute (720–721) | accepted | AC1 boundaries next to T02 and T03; they catch `s > n + 1` and a minimum-length bug |
+| B4 overlap with the second booking only (700–740) | accepted | AC4; X2 cannot catch a "first booking only" loop because X2 has no overlap — **the assistant was right that my X2 reason in §3 overstated it**. I leave §3 as I wrote it before generation and record the correction here. |
+| AC5 with two unsorted bookings | accepted | catches an in-place sort, invisible with one booking |
+| AC5 on an Unavailable request | accepted as **B5** | AC5 is not limited to Available; the plan's AC5 row stays the Available one |
+| B3 negative `now` (−60, −1) | rejected | `now` is "minutes after midnight on the same day" (§3 interface), so it is never negative; the page cannot produce it |
+| I-1 a `{ available, reason }` result | rejected | changes the fixed interface `canBook(...): boolean`; the page already gives its own messages |
+| I-3 fractional minutes accepted | not changed — kept as a limitation (§9.2) | no AC says minutes are integers; the page only produces whole minutes |
+| My own review row 3: `start`, `end` required in the helper | applied | no test can fall back to the default T01 interval |
 
 ### 6.3 The final run
 
