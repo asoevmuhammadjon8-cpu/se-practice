@@ -89,17 +89,132 @@ five columns.
 `Vitest`, followed by the case table from section 3:
 
 ```text
-(paste here)
+Generate tests for the existing booking function using Vitest. Use AC1–AC6 and the reviewed case table below.
+
+Import the real function used by the page. Keep its code unchanged. Use fixed time and fresh fixtures. Assert exact decisions and unchanged booking data.
+
+Return the test file, run command, and AC mapping. Flag unclear requirements. We will run the tests ourselves.
+
+Acceptance criteria:
+AC1: Accept a candidate interval only when 0 ≤ start < end ≤ 1440 and start is after the supplied current time.
+AC2: Reject a booking longer than 120 minutes.
+AC3: Reject the request when the selected room is blocked.
+AC4: Reject any interval that overlaps an existing booking; touching endpoints are allowed.
+AC5: Show a clear Available / Unavailable decision without changing the existing booking data.
+AC6: The page remains usable at desktop and narrow/mobile width and gives understandable validation feedback.
+
+Default fixture: now = 540, blocked = false, bookings = [{ start: 600, end: 660 }], fresh for every test.
+
+| ID | Candidate / changed input | Expected | AC | Reason (in your words) |
+| --- | --- | --- | --- | --- |
+| T01 | 660–720 (touching after) | true | AC4 | The request starts at 660, exactly where the 600–660 booking ends. End times are exclusive, so the two only touch at 11:00, which AC4 explicitly allows; 660 > 540 and 60 minutes is fine. |
+| T02 | 540–570 (starts now) | false | AC1 | start = 540 is equal to now, not after it. AC1 needs start strictly after the current time, so a booking that begins this very minute is rejected. |
+| T03 | 720–720 (zero duration) | false | AC1 | start = end = 720 means 0 minutes. AC1 needs start < end, and 720 < 720 is false. |
+| T04 | 750–720 (reversed) | false | AC1 | start 750 is after end 720, so the interval goes backwards; start < end fails (AC1). |
+| T05 | 1380–1441 (past day end) | false | AC1 | end = 1441 is one minute past 24:00, and AC1 caps end at 1440. Everything else (start after now, 61 min) would be fine, so only the day limit rejects it. |
+| T06 | 720–840 (120 minutes) | true | AC2 | 840 − 720 = 120 minutes. AC2 rejects only bookings *longer* than 120, so exactly 120 is the largest allowed length; no overlap (starts after 11:00). |
+| T07 | 720–841 (121 minutes) | false | AC2 | 841 − 720 = 121 minutes, one minute longer than 120, so AC2 rejects it. Same start as T06, so only the length differs. |
+| T08 | 570–600 (touching before) | true | AC4 | The request ends at 600, exactly where the booking starts; they touch at 10:00 and do not share a minute, which AC4 allows. 570 > 540, 30 minutes. |
+| T09 | 630–690 (partial overlap) | false | AC4 | 630–690 shares 630–660 with the booking (it starts inside it and ends after it). Any shared minute is an overlap under AC4. |
+| T10 | 570–690 (contains booking) | false | AC4 | 570–690 covers the whole 600–660 booking (and is exactly 120 min, so AC2 is not the reason); the shared hour 600–660 is an overlap (AC4). |
+| T11 | 615–645 (inside booking) | false | AC4 | 615–645 lies completely inside 600–660, so every minute of it is already booked (AC4). |
+| T12 | 600–660 (identical interval) | false | AC4 | 600–660 is the same interval as the booking, the most obvious overlap (AC4). A check that only looks at strict inclusion could miss it. |
+| T13 | 660–720, blocked = true | false | AC3 | Same valid, touching 660–720 request as T01, which is Available, but the room is blocked, so AC3 alone makes it Unavailable. |
+| T14 | 630–690, bookings = [] | true | AC4 | 630–690 overlaps the default booking (T09), but here bookings = [] so there is nothing to overlap; all of AC1–AC3 hold, so it is Available. It shows the result depends on the data, not on the times alone. |
+| AC5 | an Available request — the bookings after the call equal the bookings before | true, data unchanged | AC5 | A valid request (660–720 with the default booking) must say Available, and afterwards the bookings array must equal a copy taken before the call: checking must not add, remove or change bookings. |
+| X1 | 1380–1440 (ends exactly at 24:00, 60 min) | true | AC1 | AC1 allows end ≤ 1440, so the last valid end of the day is 1440 itself. T05 only shows 1441 is rejected; this is the other side of that boundary and catches a `< 1440` mistake. |
+| X2 | 660–720, bookings = [{600, 660}, {720, 780}] | true | AC4 | The request touches one booking at its start and another at its end, with no shared minute. AC4 allows touching endpoints, so it is Available. T01–T14 never have two bookings; this catches a loop that compares with only the first booking, or `<=` on either side. |
+
+The function, src/booking.ts (the page src/App.tsx imports it with `import { canBook } from './booking'`):
+
+'''ts
+// The availability decision, moved out of App.tsx unchanged (Practice #07, Task 1).
+// All times are minutes after midnight on the same day (600 = 10:00, 1440 = 24:00).
+
+export type Interval = { start: number; end: number };
+
+export type BookingRequest = {
+  start: number;
+  end: number;
+  now: number;
+  blocked: boolean;
+  bookings: Interval[];
+};
+
+/** true = Available, false = Unavailable. Never changes `bookings`. */
+export function canBook({ start, end, now, blocked, bookings }: BookingRequest): boolean {
+  const s = start;
+  const e = end;
+  const n = now;
+
+  let ok = true;
+  if (!(0 <= s && s < e && e <= 1440)) ok = false;
+  else if (!(s > n)) ok = false;
+  else if (e - s > 120) ok = false;
+  else if (blocked) ok = false;
+  else {
+    for (const b of bookings) {
+      if (s < b.end && e > b.start) {
+        ok = false;
+        break;
+      }
+    }
+  }
+  return ok;
+}
+'''
 ```
 
 **The assistant's answer: run command, AC mapping and any unclear requirements it flagged,
 pasted unedited.** Its test file goes to `suites/first/` and is not pasted here:
 
 ```text
-(paste here)
+## Result: Vitest suite for canBook (not run, per your request)
+
+I did not write any file, since this run is read-only. The test file below is ready to save. The README (lines 210-213) asks for the first suite at `suites/first/booking.test.ts` and a copy at `app/src/booking.test.ts`, so the file belongs at `app/src/booking.test.ts`.
+
+I checked the inputs first. `app/src/booking.ts` exports `canBook` unchanged, and `app/src/App.tsx` line 2 imports it with `import { canBook, type Interval } from './booking'`. `app/package.json` already has `"test": "vitest run"` and vitest `^2.1.9`, which the lock file pins to 2.1.9. I also traced every row of your case table against the function by hand. All 14 expected values, X1, X2 and AC5 are correct. I found no wrong expectations.
+
+### Test file: `app/src/booking.test.ts`
+
+[the test file — saved unedited as suites/first/booking.test.ts, not pasted here]
+
+This file has 17 tests: T01 to T14, X1, X2 and AC5. Each test has its own fresh fixture, and each asserts an exact `true` or `false`. There are no `it.each` tables, skips or mocks, and no clock or randomness is involved, because `now` is passed in explicitly.
+
+### Run command
+
+'''
+cd app && npx vitest run src/booking.test.ts
+'''
+
+Or run the full project suite with `cd app && npm test`. Both need `app/node_modules` present, which it already is.
+
+### AC mapping
+
+| AC | Covered by | Note |
+| --- | --- | --- |
+| AC1 | T02, T03, T04, T05, X1 | Boundaries of start, end, zero duration and the 1440 cap |
+| AC2 | T06, T07 | 120 accepted, 121 rejected |
+| AC3 | T13 | Only the `blocked` flag is tested, not the room mapping in App.tsx |
+| AC4 | T01, T08, T09, T10, T11, T12, T14, X2 | Touching endpoints, partial, contained, identical, empty list, two bookings |
+| AC5 | AC5 test | Covers the data-unchanged part and the Available decision only |
+| AC6 | Not covered | See flags |
+
+### Flags: unclear or untestable requirements
+
+1. **AC6 is not testable with this file.** The page's responsiveness at desktop and mobile width and the quality of its validation text need a browser test (for example Playwright at about 1280px and 375px) or a manual check. `canBook` returns only a boolean and has no messages.
+2. **AC5 "clear Available / Unavailable decision" is partly a UI requirement.** The function returns a boolean; the labels are rendered in `App.tsx`. This file checks only that the data is unchanged and the result is exact.
+3. **AC3 "selected room is blocked" depends on App.tsx.** `ROOMS` in `App.tsx` sets `blocked` per room, and the function only sees the boolean. Testing the room selection needs a UI test.
+4. **Lower boundary of AC1 (`start = 0`) is not in the table.** With `now = 540` it cannot be reached without changing `now`, which the fixture does not allow. Tell me if you want a case with a different `now`.
+5. **Page behaviour I noticed, not tested here.** In `App.tsx`, `check()` shows the "end must be after start" message when `s >= e`, but it still calls `canBook` and stores its result. The result is Unavailable in that case, so the user sees both an error and an Unavailable result. Whether this is intended is for you to decide.
+6. **Test count and placement.** The README asks for 17 or more named tests in `app/src/booking.test.ts` and an unedited copy in `suites/first/booking.test.ts`. The file above meets both points.
+
+I did not run the tests, so no pass or fail results are reported here.
 ```
 
-The first suite was saved to `suites/first/` **before** I changed anything in it: yes / no
+The first suite was saved to `suites/first/` **before** I changed anything in it: yes
+
+Sent on 7 December 2026 to **Claude Haiku 5.5** (`claude-haiku-5-5`) as a fresh Claude Code sub-agent with no edit tools and no earlier conversation. Besides the case table and `booking.ts` I added the text of AC1–AC6 and the default fixture, because a fresh assistant does not know them. Inside the prompt, the ``` fences around the code are shown here as ''' so this block stays one block.
 
 ---
 
