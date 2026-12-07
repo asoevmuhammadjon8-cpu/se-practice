@@ -15,10 +15,10 @@ grader find your answers by them. You can add rows to any table, but never remov
 | --- | --- |
 | Project I continue (`week-06` = my Week 06 Bolt project, `starter` = the provided starter) | starter — this repository has no `week-06` branch, so `week-07/starter/` was copied to `week-07/app/` (baseline commit `97ed6a5`) |
 | Bolt project link (or `not shared`, and why) | not-shared — there is no Bolt project; the starter was used |
-| Assistant that generated the tests (tool) | |
-| Exact model (with its version, or `not displayed`) | |
+| Assistant that generated the tests (tool) | Claude (a fresh Claude Code sub-agent without edit tools, started from the main Claude session that did this lab for me) |
+| Exact model (with its version, or `not displayed`) | Claude Haiku 5.5 (`claude-haiku-5-5`) — the same model, in a new fresh sub-agent, answered the improvement prompt |
 | Where I ran the tests (Bolt terminal / my computer / Codespace) | a Linux cloud workspace (Node v22.23.5) driven by Claude on my behalf — not Bolt and not my own laptop |
-| Vitest version (the `RUN  v…` line of a run) | |
+| Vitest version (the `RUN  v…` line of a run) | 2.1.9 |
 | Test command | `npx vitest run` (same as `npm test`) inside `week-07/app/` |
 
 ---
@@ -469,60 +469,60 @@ export function canBook({ start, end, now, blocked, bookings }: BookingRequest):
 }
 '''
 
-===== ANSWER (Claude Haiku 5.5, fresh read-only sub-agent, unedited) =====
+===== ANSWER (Claude Haiku 5.5, fresh read-only sub-agent, unedited; every line indented by 4 spaces so its own '### 1.'–'### 5.' headings are not read as report sections) =====
 
-## Review of src/booking.test.ts against AC1-AC6 and the case table
+    ## Review of src/booking.test.ts against AC1-AC6 and the case table
 
-### Verification done
-- I read `src/booking.test.ts` and `src/booking.ts` on disk. They match the text you pasted. The file has 17 `it` blocks (AC1: 5, AC2: 2, AC3: 1, AC4: 8, AC5: 1), which matches the 17 passing tests in the output.
-- I did not run vitest, because this review is read-only. I hand-traced every row (T01-T14, X1, X2, AC5) through `canBook`. Each expectation matches the implementation, and each matches the AC wording.
-- The output shows no failures, so there is no failure to diagnose. The problems below are coverage and rationale gaps that a passing suite does not show.
+    ### Verification done
+    - I read `src/booking.test.ts` and `src/booking.ts` on disk. They match the text you pasted. The file has 17 `it` blocks (AC1: 5, AC2: 2, AC3: 1, AC4: 8, AC5: 1), which matches the 17 passing tests in the output.
+    - I did not run vitest, because this review is read-only. I hand-traced every row (T01-T14, X1, X2, AC5) through `canBook`. Each expectation matches the implementation, and each matches the AC wording.
+    - The output shows no failures, so there is no failure to diagnose. The problems below are coverage and rationale gaps that a passing suite does not show.
 
-### 1. Incorrect expectations
-None. All 17 expectations are consistent with AC1-AC5 under the stated semantics (end-exclusive, touching allowed, 120 inclusive, end <= 1440, start > now).
+    ### 1. Incorrect expectations
+    None. All 17 expectations are consistent with AC1-AC5 under the stated semantics (end-exclusive, touching allowed, 120 inclusive, end <= 1440, start > now).
 
-One incorrect rationale in the case table: **X2**. Its reason says it "catches a loop that compares with only the first booking." It does not. X2 has no overlap at all, so a first-booking-only loop also returns true and passes. X2 only catches `<=` on either side. Remove that claim, and add B4 below for the real first-only-check defect.
+    One incorrect rationale in the case table: **X2**. Its reason says it "catches a loop that compares with only the first booking." It does not. X2 has no overlap at all, so a first-booking-only loop also returns true and passes. X2 only catches `<=` on either side. Remove that claim, and add B4 below for the real first-only-check defect.
 
-### 2. Missing boundaries and surviving mutants
-I traced these mutants by hand against the current suite. Each survives, meaning no test fails.
+    ### 2. Missing boundaries and surviving mutants
+    I traced these mutants by hand against the current suite. Each survives, meaning no test fails.
 
-- **B1 (AC1), start = now + 1 accepted.** Request now=540, start=541, end=590, bookings default. Expected true. Catches `s > n + 1` (an off-by-one that requires two minutes of lead time). T02 only covers start = now.
-- **B2 (AC1), 1-minute duration accepted.** Request 720-721. Expected true. Catches a minimum-duration bug such as `s + 1 < e`. T03 only covers zero duration.
-- **B3 (AC1), lower bound of 0.** Needs `now` below 0, which AC1 does not forbid. (a) now=-60, start=-1, end=59, expected false. Catches a missing `0 <= s` check. (b) now=-1, start=0, end=60, expected true. Catches `0 < s`. Confirm with the spec owner that a negative `now` is a valid fixture; if the product never produces one, this check is unreachable.
-- **B4 (AC4), overlap with the second booking only.** bookings=[{600,660},{720,780}], request 700-740, expected false. Catches a loop that checks only `bookings[0]`. This is the real gap that X2's rationale wrongly claimed to cover.
+    - **B1 (AC1), start = now + 1 accepted.** Request now=540, start=541, end=590, bookings default. Expected true. Catches `s > n + 1` (an off-by-one that requires two minutes of lead time). T02 only covers start = now.
+    - **B2 (AC1), 1-minute duration accepted.** Request 720-721. Expected true. Catches a minimum-duration bug such as `s + 1 < e`. T03 only covers zero duration.
+    - **B3 (AC1), lower bound of 0.** Needs `now` below 0, which AC1 does not forbid. (a) now=-60, start=-1, end=59, expected false. Catches a missing `0 <= s` check. (b) now=-1, start=0, end=60, expected true. Catches `0 < s`. Confirm with the spec owner that a negative `now` is a valid fixture; if the product never produces one, this check is unreachable.
+    - **B4 (AC4), overlap with the second booking only.** bookings=[{600,660},{720,780}], request 700-740, expected false. Catches a loop that checks only `bookings[0]`. This is the real gap that X2's rationale wrongly claimed to cover.
 
-Mutants that the current suite does catch, for reference: `s<e` to `<=` (T03), `e<=1440` to `<1440` (X1), `s>n` to `>=n` (T02), `e-s>120` to `>=120` (T06), removing the length check (T07), removing the blocked check (T13), and one-sided or containment-only overlap checks (T01, T08, T09). Always-true and always-false mutants are also caught.
+    Mutants that the current suite does catch, for reference: `s<e` to `<=` (T03), `e<=1440` to `<1440` (X1), `s>n` to `>=n` (T02), `e-s>120` to `>=120` (T06), removing the length check (T07), removing the blocked check (T13), and one-sided or containment-only overlap checks (T01, T08, T09). Always-true and always-false mutants are also caught.
 
-### 3. Weak assertions
-- **AC5 uses one booking.** A mutation that sorts or reorders `bookings` is invisible with a single element. Proposed replacement: bookings=[{720,780},{600,660}], request 660-720, expected true, then compare the full array (content and order) with a clone taken before the call. A sort-in-place mutant fails this.
-- **AC5 checks only the Available path.** AC5 says the decision happens "without changing the existing booking data," which is not limited to Available. Add an AC5 row for an Unavailable request: same bookings, request 630-690, expected false, bookings unchanged.
-- **Title format.** The AC5 `it` title has no case ID. The rule says every case needs its ID in the title. The existing `T05 (AC1):` style differs from the rule's example `T05 AC1:`. Pick one and apply it everywhere; this is cosmetic.
+    ### 3. Weak assertions
+    - **AC5 uses one booking.** A mutation that sorts or reorders `bookings` is invisible with a single element. Proposed replacement: bookings=[{720,780},{600,660}], request 660-720, expected true, then compare the full array (content and order) with a clone taken before the call. A sort-in-place mutant fails this.
+    - **AC5 checks only the Available path.** AC5 says the decision happens "without changing the existing booking data," which is not limited to Available. Add an AC5 row for an Unavailable request: same bookings, request 630-690, expected false, bookings unchanged.
+    - **Title format.** The AC5 `it` title has no case ID. The rule says every case needs its ID in the title. The existing `T05 (AC1):` style differs from the rule's example `T05 AC1:`. Pick one and apply it everywhere; this is cosmetic.
 
-### 4. Duplicates
-No true duplicates. T01 and T13 are a deliberate contrast (same request, blocked flag changed) and should stay. X2 shares the touch-at-660 property with T01 but adds a second booking, so it is not redundant.
+    ### 4. Duplicates
+    No true duplicates. T01 and T13 are a deliberate contrast (same request, blocked flag changed) and should stay. X2 shares the touch-at-660 property with T01 but adds a second booking, so it is not redundant.
 
-Each invalid case violates exactly one rule, so each `false` expectation is attributable to its own AC. Keep that property when adding cases.
+    Each invalid case violates exactly one rule, so each `false` expectation is attributable to its own AC. Keep that property when adding cases.
 
-### 5. AC6 has no coverage
-No test or table row covers AC6 (responsive layout and understandable validation feedback). This cannot be a unit test in this file. It needs a separate UI or E2E suite, for example Playwright at roughly 1280px and 375px width, checking for no horizontal overflow and visible, field-linked validation messages. I did not write one.
+    ### 5. AC6 has no coverage
+    No test or table row covers AC6 (responsive layout and understandable validation feedback). This cannot be a unit test in this file. It needs a separate UI or E2E suite, for example Playwright at roughly 1280px and 375px width, checking for no horizontal overflow and visible, field-linked validation messages. I did not write one.
 
-### Proposed test repairs (no implementation change)
-1. Fix the X2 rationale in the table.
-2. Add B1, B2, B3 (a and b, subject to the negative-`now` confirmation), and B4.
-3. Strengthen AC5 with two unsorted bookings and add an Unavailable-path AC5 row.
-4. Add the case ID to the AC5 title and make the title format consistent.
-5. Keep AC6 out of this file and track it in a UI or E2E suite.
+    ### Proposed test repairs (no implementation change)
+    1. Fix the X2 rationale in the table.
+    2. Add B1, B2, B3 (a and b, subject to the negative-`now` confirmation), and B4.
+    3. Strengthen AC5 with two unsorted bookings and add an Unavailable-path AC5 row.
+    4. Add the case ID to the AC5 title and make the title format consistent.
+    5. Keep AC6 out of this file and track it in a UI or E2E suite.
 
-### Implementation issues (separate, do not change tests to match)
-- **I-1 (AC6 feedback).** `canBook` returns only a boolean, so the UI cannot say why a request was rejected. AC6 requires understandable validation feedback. A reason-returning function is needed, for example a `{ available, reason }` result, with `canBook` kept as a boolean wrapper so the existing expectations stay valid. This is a design decision for the owner.
-- **I-2 (AC5 display).** The "Available / Unavailable" label is rendered in App.tsx, outside this unit. A component test is needed for it.
-- **I-3 (open question, not an AC violation).** AC does not say whether times must be integers. `NaN` is rejected only because the comparisons are false. Fractional minutes such as 600.5 are accepted. Ask the spec owner whether that is intended.
-- No case in the table exposes a bug in `canBook` against AC1-AC5. The surviving mutants are gaps in the tests.
+    ### Implementation issues (separate, do not change tests to match)
+    - **I-1 (AC6 feedback).** `canBook` returns only a boolean, so the UI cannot say why a request was rejected. AC6 requires understandable validation feedback. A reason-returning function is needed, for example a `{ available, reason }` result, with `canBook` kept as a boolean wrapper so the existing expectations stay valid. This is a design decision for the owner.
+    - **I-2 (AC5 display).** The "Available / Unavailable" label is rendered in App.tsx, outside this unit. A component test is needed for it.
+    - **I-3 (open question, not an AC violation).** AC does not say whether times must be integers. `NaN` is rejected only because the comparisons are false. Fractional minutes such as 600.5 are accepted. Ask the spec owner whether that is intended.
+    - No case in the table exposes a bug in `canBook` against AC1-AC5. The surviving mutants are gaps in the tests.
 
-### Critical files for implementation
-- /home/claude/se-practice/week-07/app/src/booking.test.ts
-- /home/claude/se-practice/week-07/app/src/booking.ts
-- /home/claude/se-practice/week-07/app/src/App.tsx (AC5 display label and AC6 feedback, not read in this review)
+    ### Critical files for implementation
+    - /home/claude/se-practice/week-07/app/src/booking.test.ts
+    - /home/claude/se-practice/week-07/app/src/booking.ts
+    - /home/claude/se-practice/week-07/app/src/App.tsx (AC5 display label and AC6 feedback, not read in this review)
 ```
 
 **What I took from the answer** (test repairs only; `booking.ts` unchanged):
@@ -652,7 +652,7 @@ screenshot of each as `evidence/ui-1.png` … `evidence/ui-5.png`. Take **ui-4 a
 | U2 | Enable blocked, then check again | Unavailable replaces the earlier result | AC3, AC5 | Ticked *Room blocked*, clicked again → red **Unavailable** replaced the green Available; no stale result (`ui-2.png`). | Pass |
 | U3 | Clear a required input and submit | Understandable validation feedback | AC6 | Cleared *Start* and clicked → "Fill in the current time, the start and the end." and no result shown (`ui-3.png`). Also tried end 11:00 before start 12:00: the page shows "The end time must be after the start time." **and** "Unavailable" together — understandable, but two messages at once. | Pass |
 | U4 | Use a narrow (phone) width | Controls and result remain usable | AC6 | 375 × 667 viewport, portrait (`ui-4.png`, 750 × 1334 at 2×): fields stack in one column, page width 375 (no sideways scroll), the button (141 × 34 px) can be tapped and shows Available. | Pass |
-| U5 | Repeat the checks on the same data | Existing bookings remain unchanged | AC5 | Checked 11:00–12:00, 10:30–11:30, 10:00–11:00, 11:00–12:00 blocked, 11:00–12:00 again on the same page → Available, Unavailable, Unavailable, Unavailable, Available; the bookings list stayed exactly "10:00–11:00" after every check (`ui-5.png`). | Pass |
+| U5 | Repeat the checks on the same data | Existing bookings remain unchanged | AC5 | Checked 11:00–12:00, 10:00–11:00, 11:00–12:00 blocked, 11:00–12:00 unblocked again and 10:30–11:30 on the same page → Available, Unavailable, Unavailable, Available, Unavailable; the bookings list stayed exactly "10:00–11:00" after every check (`ui-5.png` shows the last, rejected one). | Pass |
 
 ---
 
@@ -668,17 +668,17 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | the last checker run was 33 PASS · 0 FAIL · 0 ERROR (A4 fails only in a working copy that has `node_modules/` installed; it is git-ignored and not committed, and the run declared in `submission.yml` was made on a clean checkout of the commit) |
 
 ### 9.2 Original and improved suites
 
 | Measure | First suite | Improved suite |
 | --- | --- | --- |
-| Executed / passed / failed | | |
-| Requirements with meaningful tests (AC IDs and gaps) | | |
-| Selected mutants detected | | |
-| Accepted / revised / rejected tests | | |
-| Remaining limitations | | |
+| Executed / passed / failed | 17 / 17 / 0 | 21 / 21 / 0 |
+| Requirements with meaningful tests (AC IDs and gaps) | AC1 (T02–T05, X1), AC2 (T06, T07), AC3 (T13), AC4 (T01, T08–T12, T14, X2), AC5 (one Available call, one booking, test not named AC5). Gaps: start = now + 1, one-minute booking, overlap with a second booking, AC5 on a rejected request; AC6 not unit-testable | AC1 + B1, B2; AC2; AC3 (T13 only); AC4 + B4 (second booking); AC5 named, two unsorted bookings, plus B5 on a rejected request. AC6 only by the UI checks U3, U4 |
+| Selected mutants detected | M1–M3: 3 of 3 (T06; T01, T08, X2, AC5 test; T13). Extra "first booking only": **survived** (17 passed) | M1–M3: 3 of 3 (T06; T01, T08, X2, AC5, B1; T13). Extra "first booking only": detected by B4 |
+| Accepted / revised / rejected tests | — (as generated) | of the first suite's 17: 15 accepted (only the title style changed to `T05 AC1:`), 2 revised (the AC5 test: ID in title and two bookings; the `makeRequest` helper: start/end now required), 0 rejected; 4 added (B1, B2, B4, B5). From the improvement answer: B3 and I-1 rejected (§6.2) |
+| Remaining limitations | same as right, plus the gaps above | AC3 rests on one test (T13); `now` near 0 and `start = 0` never tested; fractional or NaN minutes not decided by any AC; reversed existing bookings not checked (§9.3); the page's messages and layout only by screenshots |
 
 ### 9.3 What no AC decides
 
@@ -686,7 +686,13 @@ Call your function with `bookings = [{ start: 700, end: 650 }]` (a reversed exis
 and a request of 660–720. What does it return? Does any AC say what it should return? (This is
 the value you declare in `submission.yml` under `assumptions.invalid_existing_booking`.)
 
--
+- **It returns `true` (Available).** I called `canBook({ start: 660, end: 720, now: 540, blocked: false, bookings: [{ start: 700, end: 650 }] })`
+  in Node and got `true`. The overlap test is `s < b.end && e > b.start`: `660 < 650` is false, so the reversed booking never
+  counts as an overlap, even though 700–720 looks booked if you read it as "700 to 650 the next day" or as 650–700.
+- **No AC decides it.** AC1 only validates the *candidate* interval; AC4 talks about overlapping "an existing booking" but
+  assumes it is a real interval. Rejecting (fail closed) would be safer for a real booking system, because corrupt data
+  then can never produce a double booking, but it would be a new rule. I left the code as it is, declared `returns-true`,
+  and did not add a test, because any expected value would come from me, not from an AC.
 
 ---
 
@@ -702,3 +708,15 @@ the value you declare in `submission.yml` under `assumptions.invalid_existing_bo
      pass, M1 would have become the real behaviour." -->
 
 <!-- Write your conclusion below this line -->
+
+The first suite had no wrong expected value, but it was weaker than its green run suggested. Its AC5 test had no ID,
+and every case used one booking, so a canBook that checks only the first booking passed all 17 tests. I found this when
+the improvement review pointed out that my own X2 reason was wrong: X2 touches two bookings but overlaps neither, so it
+cannot catch that loop. I added B4 (700–740 against a second booking 720–780), and the same defect then failed.
+
+The final green run proves only the 21 cases it checks: M1, M2 and M3 each turned at least one test red. It does not
+prove the page is correct. U3 showed the page printing an error and "Unavailable" at the same time, and no unit test can
+see that.
+
+One limitation remains: AC3 depends on T13 alone, and no test covers start = 0 or a reversed existing booking, which
+canBook silently ignores.
