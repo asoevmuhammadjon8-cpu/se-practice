@@ -1,0 +1,3 @@
+Tool call for the room request: {"name": "check_room", "arguments": {"start": 840, "end": 990, "now": 810, "blocked": true, "bookings": []}}
+
+Conversions: 13:30 now = 810, 14:00 start = 840, 16:30 end = 990. The room is blocked for maintenance, so blocked is true, and there are no other bookings, so bookings is an empty list. The call has not been run; the result is still needed from check_room.
