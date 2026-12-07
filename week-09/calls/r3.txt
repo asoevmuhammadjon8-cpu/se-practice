@@ -1,0 +1,1 @@
+I can't call check_room yet. Could you tell me the exact start and end times you want, and the current time, and say whether the room is blocked and what bookings it already has? Note that check_room only checks a single day's slot, and it is set up for today, so I can't check tomorrow's bookings with it.
