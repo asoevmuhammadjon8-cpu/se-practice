@@ -58,6 +58,9 @@ Chrome: the title, the note that no earlier project existed, Room A-101 with B1 
 ### 3.1 The user story
 
 <!-- One story both builds share: As a ..., I want ..., so that ... -->
+As a student, I want to enter a start time and a duration for fictional Room A-101 and see whether
+it is available, with a clear reason, so that I can choose a free slot without changing anyone's
+existing booking.
 
 ### 3.2 SC1–SC6, for both builds
 
@@ -65,25 +68,25 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | ID | Criterion (the deck's) | Code-based build | Low-code build |
 | --- | --- | --- | --- |
-| SC1 | Start time must be in the future. | | |
-| SC2 | Duration must be greater than zero and at most 120 minutes. | | |
-| SC3 | Overlapping bookings are unavailable. | | |
-| SC4 | Blocked room is unavailable. | | |
-| SC5 | Display a clear decision without changing existing bookings. | | |
-| SC6 | Invalid input receives understandable feedback. | | |
+| SC1 | Start time must be in the future. | `validate.js` `validateRequest()`: start ≤ now → `past_time`, message "Choose a start time later than now." shown in the result box. | Sheet `Checker`, reasonCode formula (cell B11) rule 2: start ≤ now → `past_time`; message cell B12 shows the same sentence. |
+| SC2 | Duration must be greater than zero and at most 120 minutes. | `validate.js`: duration not a whole number, ≤ 0 or end after 24:00 → `invalid_time`; > 120 → `too_long` (rule 3, after past_time). Messages "Enter a duration from 1 to 120 minutes." / "A booking can last at most 120 minutes." | Same rules as nested IF branches in B11 (rule 1 `invalid_time`, rule 3 `too_long`); B12 shows the matching message. |
+| SC3 | Overlapping bookings are unavailable. | `availability.js` `checkAvailability()`: `start < b.end && end > b.start` against B1 and B2 → `overlap`, message names the booking. | B11 uses COUNTIFS over sheet `Bookings` (start < end_b and end > start_b) → `overlap`; B12 names the overlapping booking via INDEX/MATCH. |
+| SC4 | Blocked room is unavailable. | `<select id="roomBlocked">` = yes → `room_blocked` after rules 1-3, message "Room A-101 is blocked." | Dropdown cell B6 (list yes,no) = yes → `room_blocked` in B11, message in B12. |
+| SC5 | Display a clear decision without changing existing bookings. | Result box shows `isAvailable`, `reasonCode` and message; the bookings list is rendered from a frozen array and re-read after each check (T8). | B10 isAvailable TRUE/FALSE, B11 reasonCode, B12 message; bookings live in a separate sheet `Bookings` that no formula writes to. |
+| SC6 | Invalid input receives understandable feedback. | Every invalid input (empty, `abc`, `-5`, 0, 121, past time) gets one of the six codes and a plain sentence, set with `textContent`. | Every invalid input gets a code in B11 and a plain sentence in B12; text inputs like `abc` fall into `invalid_time` via ISNUMBER checks. |
 
 ### 3.3 Inputs and outputs
 
 | Field | Type and allowed values | Code-based control or value | Low-code control or value |
 | --- | --- | --- | --- |
-| `start` | | | |
-| `durationMinutes` | | | |
-| `roomBlocked` | | | |
-| `now` | | | |
-| `bookings` | | | |
-| `isAvailable` | | | |
-| `reasonCode` | | | |
-| `message` | | | |
+| `start` | time `HH:MM`, same day | `<input type="time" id="start">` | cell B4 (text `HH:MM`, sheet `Checker`) |
+| `durationMinutes` | whole number of minutes (1-120 valid) | `<input type="text" id="durationMinutes" inputmode="numeric">` (text so that `abc` and `-5` reach validation) | cell B5 (any value typed) |
+| `roomBlocked` | yes / no | `<select id="roomBlocked">` no / yes | cell B6, data-validation dropdown `yes,no` |
+| `now` | time `HH:MM` (09:00 in tests) | `<input type="time" id="now" value="09:00">` | cell B7 (text `HH:MM`, 09:00) |
+| `bookings` | fixed list B1 10:00-11:00, B2 14:00-15:00; never changed | frozen array `BOOKINGS` in `bookings.js` (Object.freeze), listed on the page | sheet `Bookings`, rows 2-3 (id, start, end); read only by formulas |
+| `isAvailable` | true / false | `#isAvailable` text in the result box | cell B10 formula (TRUE/FALSE) |
+| `reasonCode` | one of the six codes | `#reasonCode` text in the result box | cell B11 formula |
+| `message` | a clear sentence | `#message` text in the result box (textContent) | cell B12 formula |
 
 ---
 
@@ -180,14 +183,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | |
-| T2 | | | | | | |
-| T3 | | | | | | |
-| T4 | | | | | | |
-| T5 | | | | | | |
-| T6 | | | | | | |
-| T7 | | | | | | |
-| T8 | | | | | | |
+| T1 | 11:30, 60 min | Available · `available` | | | | |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | | | | |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | | | | |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | | | | |
+| T5 | 11:30, 121 min | validation error · `too_long` | | | | |
+| T6 | 08:00, 30 min | validation error · `past_time` | | | | |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | | | | |
+| T8 | run T1-T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | | | | |
 
 ---
 
