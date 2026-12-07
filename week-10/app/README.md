@@ -15,6 +15,7 @@ npm run build    # type check + production bundle
 ## Files
 
 - `src/booking.ts` — `canBook(room, start, end, now)`: the booking rules (AC1–AC5).
+- `src/availability.ts` — the pure availability module (`checkAvailability`) behind `canBook`, with strict `HH:MM` parsing (R2).
 - `src/data.ts` — the fictional room and its bookings.
 - `src/App.tsx` — the page: the form and the Available / Unavailable message (AC6).
 - `src/booking.test.ts` — the acceptance tests.
