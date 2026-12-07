@@ -274,21 +274,22 @@ The same IDs as `known_fails` in `submission.yml`. Write `none` if the run is cl
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | The final run is clean: 32 PASS, 0 FAIL, 0 ERROR (§8.2). |
 
 ### 9.2 Outside the contract
 
 The contract says times are integers. It does not say what `can_book` does when one is not —
 `600.5`, or the string `"600"`. What does **your** function do, and why is that the right call?
 
--
+- Decision: **not-handled**. `can_book` adds no type check. A float like `600.5` is compared like any number (`can_book(600.5, 660, 540, False, [])` returns `True`, because every AC comparison holds); a string like `"600"` makes `0 <= start` raise `TypeError`, which `test_string_time_is_not_handled` documents.
+- Why: the contract says "Times are integer minutes", so a non-integer is the caller's bug, not a booking request. AC5 says the function returns True or False, so raising my own error would be a new rule; returning `False` would silently hide the caller's bug as if the room were busy. Adding validation is also what the critique (§6, note 1) said the contract makes unnecessary.
 
 ### 9.3 A bound that never decides
 
 One of the bounds written in AC1 can never be the *only* reason a request is rejected. Which one,
 and why?
 
--
+- `0 <= start`. The contract says `now` is 0–1439 and AC1 also requires `start > now`, so any `start` that passes `start > now` is at least 1. A negative `start` (or `start = 0`) is therefore always rejected by `start > now` as well, so removing `0 <=` never changes a result. That is why my suite has no negative-start test that could catch a fault in that bound alone, and why the plan's case 7 needed `now = 0` and still fails on `start > now`.
 
 ---
 
@@ -305,3 +306,9 @@ and why?
      side, so a booking that ends exactly when another begins was rejected." -->
 
 <!-- Write your conclusion below this line -->
+
+The overlap check is `start < booked_end and booked_start < end`: with half-open intervals, two bookings share a minute only when each starts before the other ends. Both comparisons are strict: for the touching request (660, 720) against (600, 660), `660 < 660` is false, so the clash test fails and the booking is allowed, as AC4 says.
+
+v1 had no defect: it passed F1–F10 and all 25 of my tests. After the six table cases, six faults survived: M2, M3 (AC1), M7, M8 (AC4), M9, M10 (AC5). All six were caught by the same next batch, so none outlasted the others. What the missing tests had in common: the table cases all use one booking, a mid-day request and never look at `existing` after the call. The catching tests changed the data: a list of several bookings, `end` past 1440, a zero-length request, and a copy of the list compared after the call.
+
+What I had to decide myself was the non-integer case (§9.2): not-handled, because the contract guarantees integers and AC5 allows only True or False.
