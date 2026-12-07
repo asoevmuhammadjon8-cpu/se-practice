@@ -1,15 +1,46 @@
 {
   "name": "check_room",
-  "description": "Checks whether the room can be booked for one requested time slot today. Every time is a whole number of minutes since midnight, from 0 to 1440 (10:00 = 600, 24:00 = 1440). It only answers Available or Unavailable; it does not save, create or change a booking.",
+  "description": "Checks whether the room can be booked for one requested time slot today. Every time is a whole number of minutes since midnight, from 0 to 1440 (10:00 = 600, 24:00 = 1440). Convert clock times to minutes before calling. It only answers Available or Unavailable; it does not save, create or change a booking. Call it even when the room is blocked: deciding is the tool's job.",
   "inputSchema": {
     "type": "object",
     "properties": {
-      "start": { "type": "integer" },
-      "end": { "type": "integer" },
-      "now": { "type": "integer" },
-      "blocked": { "type": "boolean" },
-      "bookings": { "type": "array" }
+      "start": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1440,
+        "description": "Requested start, whole minutes since midnight (10:00 = 600)."
+      },
+      "end": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1440,
+        "description": "Requested end, whole minutes since midnight (24:00 = 1440)."
+      },
+      "now": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1440,
+        "description": "The current time, whole minutes since midnight. Do not guess it."
+      },
+      "blocked": {
+        "type": "boolean",
+        "description": "true if the room is blocked (for example for maintenance), otherwise false."
+      },
+      "bookings": {
+        "type": "array",
+        "description": "Existing bookings for the room today; an empty list if there are none.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "start": { "type": "integer", "minimum": 0, "maximum": 1440 },
+            "end": { "type": "integer", "minimum": 0, "maximum": 1440 }
+          },
+          "required": ["start", "end"],
+          "additionalProperties": false
+        }
+      }
     },
-    "required": ["start", "end", "now", "blocked", "bookings"]
+    "required": ["start", "end", "now", "blocked", "bookings"],
+    "additionalProperties": false
   }
 }
