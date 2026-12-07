@@ -29,10 +29,10 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Current version (commit hash) | |
-| The availability function (file and name) | |
-| The booking data the page holds now | |
-| The behaviour I expect, in one sentence | |
+| Current version (commit hash) | 111105f (starting point `new`: the repository had only week-01, no week-08/10/11 app) |
+| The availability function (file and name) | none yet: `app/index.html` is a static starting page with no availability function |
+| The booking data the page holds now | Room A-101 (fictional), B1 10:00-11:00 shown as text only; no B2, no inputs |
+| The behaviour I expect, in one sentence | The page only displays the room and B1; it cannot check any request because no rules exist yet. |
 
 ### 2.2 The existing checks
 
@@ -40,12 +40,16 @@ The command you ran and its **real** output, before any change. A project with n
 `none:` and why, in the block.
 
 ```text
-(paste here)
+none: this is a new project (starting point `new`); there was no earlier Smart Campus app in the
+repository, so no test suite or checks existed before the Week 12 build. Checks are added in Part 3.
 ```
 
 ### 2.3 The baseline screenshot
 
 <!-- What evidence/baseline.png shows. Write below this line -->
+`evidence/baseline.png` shows the static starting page `app/index.html` at 1280 px width in headless
+Chrome: the title, the note that no earlier project existed, Room A-101 with B1 10:00-11:00, and the line
+"No availability rules are implemented yet". No form, no B2, no result area.
 
 ---
 
