@@ -1,10 +1,9 @@
 import { useState } from 'react';
+import { canBook, type Interval } from './booking';
 
-// Starter for students with no Week 06 project. The availability decision lives INSIDE this
-// component on purpose: Task 1 of Practice #07 is to extract it into src/booking.ts as
-// canBook({ start, end, now, blocked, bookings }) without changing what the page does.
+// The availability decision now lives in src/booking.ts (canBook). The page keeps the HH:MM
+// conversion and the validation messages, and calls canBook for the decision itself.
 
-type Interval = { start: number; end: number };
 type Room = { id: string; name: string; blocked: boolean; bookings: Interval[] };
 
 const ROOMS: Room[] = [
@@ -45,19 +44,7 @@ export default function App() {
       setError('');
     }
 
-    let ok = true;
-    if (!(0 <= s && s < e && e <= 1440)) ok = false;
-    else if (!(s > n)) ok = false;
-    else if (e - s > 120) ok = false;
-    else if (blocked) ok = false;
-    else {
-      for (const b of room.bookings) {
-        if (s < b.end && e > b.start) {
-          ok = false;
-          break;
-        }
-      }
-    }
+    const ok = canBook({ start: s, end: e, now: n, blocked, bookings: room.bookings });
     setResult(ok);
   }
 
