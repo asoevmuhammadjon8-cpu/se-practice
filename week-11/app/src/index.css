@@ -1,0 +1,15 @@
+body { font-family: system-ui, sans-serif; background: #f4f5f7; margin: 0; padding: 32px; color: #1d2330; }
+.card { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 24px 28px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.muted { color: #667; margin: 0 0 16px; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 20px; margin-bottom: 16px; }
+label { display: flex; flex-direction: column; font-size: 14px; gap: 4px; }
+label.check { flex-direction: row; align-items: center; gap: 8px; }
+input { font-size: 15px; padding: 6px 8px; border: 1px solid #ccd; border-radius: 6px; }
+.status { font-size: 18px; font-weight: 600; padding: 10px 14px; border-radius: 8px; }
+.status.ok { background: #e6f6ec; color: #17683a; }
+.status.no { background: #fdeaea; color: #a12525; }
+button { font-size: 15px; padding: 8px 14px; border-radius: 6px; border: 1px solid #3355cc; background: #3355cc; color: #fff; cursor: pointer; }
+.explain { margin-top: 14px; border: 1px dashed #99a; border-radius: 8px; padding: 10px 14px; background: #fafbff; }
+.explain .tag { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #556; margin: 0 0 4px; }
+.explain .fallback { color: #8a5a00; }
