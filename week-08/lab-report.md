@@ -161,7 +161,148 @@ Run them **on the buggy code**. Both must fail here. That is the evidence that e
 its bug.
 
 ```text
-(paste here)
+
+ RUN  v2.1.9 /home/claude/se-practice/week-08/app
+
+ × src/booking.test.ts > T01 AC4: a request that starts when B1 ends (11:00-12:00) is Available
+   → expected false to be true // Object.is equality
+ × src/booking.test.ts > T02 AC4: a request that ends when B2 starts (12:00-13:00) is Available
+   → expected false to be true // Object.is equality
+ ✓ src/booking.test.ts > T03 AC1: start equal to end is Unavailable
+ ✓ src/booking.test.ts > T04 AC1: a reversed interval is Unavailable
+ ✓ src/booking.test.ts > T05 AC1: a request in the past (07:00-07:30) is Unavailable
+ ✓ src/booking.test.ts > T06 AC1: a request that starts exactly now is Unavailable
+ ✓ src/booking.test.ts > T07 AC2: exactly 120 minutes (15:00-17:00) is Available
+ ✓ src/booking.test.ts > T08 AC2: 121 minutes is Unavailable
+ ✓ src/booking.test.ts > T09 AC4: a request inside B1 (10:10-10:50) is Unavailable
+ ✓ src/booking.test.ts > T10 AC4: a request covering B1 (09:50-11:10) is Unavailable
+ ✓ src/booking.test.ts > T11 AC4: a request overlapping the start of B1 (09:30-10:10) is Unavailable
+ ✓ src/booking.test.ts > T12 AC4: a request identical to B1 is Unavailable
+ ✓ src/booking.test.ts > T13 AC3: a blocked room is Unavailable even for a free slot
+ ✓ src/booking.test.ts > T14 AC4: a free slot away from every booking (15:00-16:00) is Available
+ ✓ src/booking.test.ts > X1 AC1: a request that ends after midnight (23:20-24:01) is Unavailable
+ ✓ src/booking.test.ts > X2 AC1: a request that ends exactly at midnight (23:00-24:00) is Available
+ × src/booking.test.ts > AC5: an Available check (11:00-12:00) leaves the bookings unchanged
+   → expected false to be true // Object.is equality
+ × src/booking.test.ts > BUG-A AC4: a request touching B1 and B2 on both sides (11:00-13:00) is Available
+   → expected false to be true // Object.is equality
+ × src/booking.test.ts > BUG-B AC5: an Available request that touches nothing (18:00-19:00) leaves the bookings unchanged
+   → expected [ { start: 600, end: 660 }, …(2) ] to deeply equal [ { start: 600, end: 660 }, …(1) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/booking.test.ts > T01 AC4: a request that starts when B1 ends (11:00-12:00) is Available
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/booking.test.ts:13:34
+     11| 
+     12| test('T01 AC4: a request that starts when B1 ends (11:00-12:00) is Ava…
+     13|   expect(canBook(req(660, 720))).toBe(true);
+       |                                  ^
+     14| });
+     15| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/booking.test.ts > T02 AC4: a request that ends when B2 starts (12:00-13:00) is Available
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/booking.test.ts:17:34
+     15| 
+     16| test('T02 AC4: a request that ends when B2 starts (12:00-13:00) is Ava…
+     17|   expect(canBook(req(720, 780))).toBe(true);
+       |                                  ^
+     18| });
+     19| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/booking.test.ts > AC5: an Available check (11:00-12:00) leaves the bookings unchanged
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/booking.test.ts:79:81
+     77|   const bookings = fresh();
+     78|   const before = structuredClone(bookings);
+     79|   expect(canBook({ start: 660, end: 720, now: NOW, blocked: false, boo…
+       |                                                                                 ^
+     80|   expect(bookings).toEqual(before);
+     81| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/booking.test.ts > BUG-A AC4: a request touching B1 and B2 on both sides (11:00-13:00) is Available
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/booking.test.ts:84:34
+     82| 
+     83| test('BUG-A AC4: a request touching B1 and B2 on both sides (11:00-13:…
+     84|   expect(canBook(req(660, 780))).toBe(true);
+       |                                  ^
+     85| });
+     86| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/booking.test.ts > BUG-B AC5: an Available request that touches nothing (18:00-19:00) leaves the bookings unchanged
+AssertionError: expected [ { start: 600, end: 660 }, …(2) ] to deeply equal [ { start: 600, end: 660 }, …(1) ]
+
+- Expected
++ Received
+
+  Array [
+    Object {
+      "end": 660,
+      "start": 600,
+    },
+    Object {
+      "end": 840,
+      "start": 780,
+    },
++   Object {
++     "end": 1140,
++     "start": 1080,
++   },
+  ]
+
+ ❯ src/booking.test.ts:91:20
+     89|   const before = structuredClone(bookings);
+     90|   expect(canBook({ start: 1080, end: 1140, now: NOW, blocked: false, b…
+     91|   expect(bookings).toEqual(before);
+       |                    ^
+     92| });
+     93| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 14 passed (19)
+   Start at  16:52:29
+   Duration  327ms (transform 65ms, setup 0ms, collect 54ms, tests 20ms, environment 0ms, prepare 62ms)
+
 ```
 
 ---
@@ -173,8 +314,9 @@ One row per defect. At least **BUG-A and BUG-B**. "Suspected cause" is your hypo
 
 | Defect | Test ID | Input | Expected | Actual | Suspected cause (line and why) |
 | --- | --- | --- | --- | --- | --- |
-| BUG-A | | | | | |
-| BUG-B | | | | | |
+| BUG-A | T01, T02, AC5, `BUG-A` | `BUG-A`: start 660, end 780 (11:00–13:00), now 480, not blocked, bookings 600–660 and 780–840 | `true` (touching endpoints are not an overlap, AC4) | `false` | Line 13 of the provided function, `if (start <= b.end && end >= b.start) return false;`. The comparisons are inclusive: with start 660 and B1 ending at 660, `660 <= 660` is true, and `780 >= 780` is true for B2, so a request that only touches is counted as a conflict. It should be strict: `start < b.end && end > b.start`. T01 and T02 fail the same way, one endpoint each. |
+| BUG-B | `BUG-B` (and AC5, see below) | `BUG-B`: start 1080, end 1140 (18:00–19:00), now 480, not blocked, bookings 600–660 and 780–840 | `true`, and `bookings` still equal to the copy taken before the call (AC5) | `true`, but `bookings` now has 3 entries: `{ start: 1080, end: 1140 }` was appended | Line 17, `bookings.push({ start, end });`, after the loop. The comment calls it "keeping the list current", but `canBook` is only a check (AC5: return Available / Unavailable without changing booking data). The push edits the caller's array in place, so the page's bookings would grow every time someone only checks. The line should be removed, not replaced. |
+| AC5 test hides BUG-B | AC5 | start 660, end 720 (11:00–12:00), bookings 600–660 and 780–840 | `true`, bookings unchanged | `false`: the test stops at its first `expect`, so it never reaches the bookings comparison | The Week 07 AC5 test uses a request that touches B1, so BUG-A returns `false` before the loop ends and the push on line 17 never runs. AC5 fails, but for BUG-A's reason, not BUG-B's. It could not detect BUG-B, which is why `BUG-B` uses 18:00–19:00, which touches nothing. Hypothesis: after the BUG-A fix, AC5 will still fail, this time on `toEqual(before)`. |
 
 ---
 

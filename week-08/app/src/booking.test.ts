@@ -79,3 +79,14 @@ test('AC5: an Available check (11:00-12:00) leaves the bookings unchanged', () =
   expect(canBook({ start: 660, end: 720, now: NOW, blocked: false, bookings })).toBe(true);
   expect(bookings).toEqual(before);
 });
+
+test('BUG-A AC4: a request touching B1 and B2 on both sides (11:00-13:00) is Available', () => {
+  expect(canBook(req(660, 780))).toBe(true);
+});
+
+test('BUG-B AC5: an Available request that touches nothing (18:00-19:00) leaves the bookings unchanged', () => {
+  const bookings = fresh();
+  const before = structuredClone(bookings);
+  expect(canBook({ start: 1080, end: 1140, now: NOW, blocked: false, bookings })).toBe(true);
+  expect(bookings).toEqual(before);
+});
