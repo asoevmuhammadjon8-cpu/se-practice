@@ -109,12 +109,32 @@ One row per change you made. "Kept unchanged" is a valid row and needs a reason 
 
 | Story (as generated) | What I did | Why | Final ID |
 | --- | --- | --- | --- |
-| | | | |
+| All seven: priorities "Must / Should / Could" | Rewrote every priority on the High / Medium / Low scale: Must → High, Should → Medium, Could → Low | The task fixes High / Medium / Low; the AI switched to MoSCoW without being asked. The mapping keeps its ranking. | US-01 … US-07 |
+| All seven: "US-nn (UC-nn): title" headings | Removed the UC tag and title from the story itself; the link now lives in `traceability.md` and the comment in `use-cases.puml` | One place for traceability, so the two cannot drift apart. The AI also numbered stories in its own order (US-04 is UC-06), which I kept so §3 maps one-to-one onto the original. | US-01 … US-07 |
+| US-01 View availability | Rewrote the assumption only | The AI's assumption restated R3 and R4 rather than assuming anything. I replaced it with a real, testable assumption: availability is shown per room for a chosen day. Story sentence kept: real stakeholder, one outcome, reason says why. | US-01 |
+| US-02 Book room | Rewrote the assumption | The AI's "one assumption" was the four business rules plus both open-question decisions packed into one sentence. Rules are not assumptions, and the open questions are mine to decide (they now sit in `acceptance-criteria.md`). New assumption: the student picks room, start and end, and a request breaking any rule is refused as a whole with the rule named. | US-02 |
+| US-03 Cancel booking | Kept unchanged | Real stakeholder, one outcome, testable. Note: "only before the booking has started" is not in the scenario. I kept it because it is declared as an assumption, not slipped in as a rule, and it is tested in AC-08. | US-03 |
+| US-04 Send confirmation | Rewrote "for certain" out of the reason; rewrote the assumption; priority Should → Medium | The assumption said the system sends "no reminders or other messages" — reminders are on the out-of-scope list, and naming them in the requirement puts them back on the table (the checker flags the word too). New assumption: exactly one confirmation per successful booking and one per cancellation, nothing else, and a refused request gets a refusal, not a confirmation (the AI left refused requests undefined). Role stays Student: the system sends the confirmation, but the Student is who it is for. | US-04 |
+| US-05 Block room | Replaced the assumption | The AI's assumption ("stays blocked until unblocked") belongs to unblocking, so I moved it to US-06. The question the AI itself flagged at the end of its answer — what happens to bookings already made when a room is blocked — is the one a developer will hit first, so it became this story's assumption: existing bookings stay. | US-05 |
+| US-06 Unblock room | Kept the story; merged US-05's old assumption into this one | Kept as its own story rather than merged with US-05: blocking and unblocking are both small, separately testable, and both under UC-04. | US-06 |
+| US-07 Review usage | Rewrote the goal, the reason and the assumption; priority Could → Low | "Review how rooms were used" and "in demand / under-used" cannot be tested — nobody can say when it is done. The goal now names the two numbers shown per room (number of bookings, hours booked) for a chosen period. The assumption mentioned "check-in and attendance" — out of scope; even saying they are excluded drags them into the requirement. New assumption: only bookings made in the system count, and cancelled ones are reported separately. | US-07 |
+| (no story deleted, none added) | — | The AI's seven stories already covered all six use cases, so I had nothing to delete as invented and no gap to fill. | — |
 
-**Did the assistant invent anything outside the scenario?** Name it against the out-of-scope list in
-README section 1, or write "no, and here is how I checked".
+**Did the assistant invent anything outside the scenario?** Yes, three times, all in assumptions and
+not in story sentences: **US-04** named *reminders* (out-of-scope: "SMS, push or reminder notifications
+of any kind beyond UC-06"), and **US-07** named *check-in* and *attendance* (out-of-scope: "check-in,
+attendance or QR codes"). In each case the AI wrote them as exclusions, but a requirement that says
+"no reminders" invites the question "should there be?", so they were removed. The third invention is
+milder: **US-03**'s rule that a booking cannot be cancelled once it has started is not in the scenario;
+I kept it, declared as an assumption. I checked by reading every line against the out-of-scope list
+and then by running `check_requirements.py` on the AI's own wording, whose US-7 check matches the same
+words. Its closing "Scope check" paragraph also lists "payments, check-in, … reminders, logins" — it
+claims nothing out of scope appears in the same answer that uses two of those words.
 
-**How many stories did you end with, and why that number?**
+**How many stories did you end with, and why that number?** Seven. One story per use case, plus
+UC-04 split into block (US-05) and unblock (US-06) because they are two separate actions an
+Administrator takes. Merging them would make eight criteria-worthy behaviours live in one story;
+adding an eighth story would have meant inventing a goal the scenario does not have.
 
 ---
 
@@ -243,16 +263,48 @@ README section 1, or write "no, and here is how I checked".
 
 | Criterion (as generated) | Problem | What I changed it to | Final ID |
 | --- | --- | --- | --- |
-| | | | |
+| All: AC1…AC5 restarting in every story | IDs not unique across the file; the scheme is `AC-nn` | Numbered AC-01 … AC-15 across the file | all |
+| All: "Then … **And** … **And** …" | Several observable results per criterion, so one test failing does not say which result was wrong | One action → one result per criterion; extra results either dropped or moved to their own criterion | all |
+| US-02 AC1 valid booking | "the student sees a confirmation" and "shows as booked" are screen wording; the confirmation belongs to UC-06/US-04, not to booking | Accepted and held for the student; slot no longer offered as free. It stays at exactly 14:00–16:00, so it also proves the R2 boundary: exactly two hours is accepted | AC-01 |
+| US-02 AC2 past start (R1) | Fine as a case, but the slot 09:00–10:30 is 1.5 h, so it tests only R1 — good. Kept | Kept, slot moved to 09:30–10:30 and room stated not blocked so only R1 can fail | AC-02 |
+| US-02 AC3 too long **or** end before start | Two different invalid inputs under one When, so it is two tests pretending to be one; 2 h 30 min is not a boundary | Split. The R2 boundary case is now 2 h 01 min (09:00–11:01). The reversed-time case was dropped from the criteria (limit of five per story) and kept as an assumption | AC-03 |
+| US-02 AC4 overlap (R3) | Good. Kept | Kept, with the result folded into one Then | AC-04 |
+| — (missing) | No criterion for touching bookings, the R3 boundary the scenario deliberately leaves open — the AI decided it in an assumption but never tested it | **Added**: a booking 15:00–16:00 next to one ending at 15:00 is accepted | AC-05 |
+| US-02 AC5 blocked room (R4) | "for any future slot" is not a concrete test input | Moved to the US-05 set as AC-12 with a concrete slot (10:00–11:00 tomorrow), to make room for AC-05 here | AC-12 |
+| US-03 AC1 cancel own booking | "status changes to 'Cancelled'" describes internal state; "sees a confirmation" is screen wording | Booking cancelled, and the slot is offered as free again (observable through UC-01) | AC-06 |
+| US-03 AC2 someone else's booking | Good | Kept, one Then | AC-07 |
+| US-03 AC3 already started | 10:15 is inside the booking, not at its boundary | Moved "now" to exactly 10:00, the start time, so the assumption "started once the start time is reached" is tested at the edge | AC-08 |
+| US-03 AC4 already cancelled | Good | Kept | AC-09 |
+| US-03 AC5 room blocked later | "the booking's status changes to Cancelled" is internal; otherwise a good alternative case | Reworded to observable results | AC-10 |
+| US-05 AC1 block room | Two results, the second ("any later booking request is refused") is really an R4 test | Split: AC-11 checks the block itself (no slot offered as free); the R4 refusal became AC-12 | AC-11, AC-12 |
+| US-05 AC2 existing bookings kept | Good — it matches my US-05 assumption | Kept, second And dropped (AC-12 covers it) | AC-13 |
+| US-05 AC3 non-administrator | "a user is logged in with the Student role" — logging in is authentication, which is out of scope; "user" is not one of the two actors | A **Student** (not an Administrator) tries to block; refused, room stays bookable | AC-14 |
+| US-05 AC4 already blocked | Good | Kept | AC-15 |
+| Assumption 2 / 3 | Both open questions decided by the AI | Reviewed and adopted as my decision (reasons below); they head `acceptance-criteria.md` | — |
+| Assumption 1 ("later than the moment the request is sent") | Leaves a start equal to the current minute unclear | Stated explicitly: a start equal to the current minute is refused | — |
+| Assumption 8 ("users with the Administrator role") | Role/permission wording leans towards authentication | Reworded: only an Administrator can block; how the system knows who is asking is outside this scenario | — |
+| "Rules used" section | Restated R1–R4 with R2 as "can last at most" — harmless | Dropped; the rules live in README §1, so they are not copied | — |
+
+Note on the prompt itself: Prompt 2 says "rooms cannot overlap", which is not what R3 says (two
+**bookings for the same room** may not overlap). The AI used the README wording in its rules list, so
+this did not cause an error, but a less careful reply could have produced "Room A overlaps Room B".
 
 **The two open questions.** Write your decision and the reason. Either answer is accepted.
 
 | Question | My decision | Why |
 | --- | --- | --- |
-| A booking ending exactly when another begins — overlap under R3? | allowed / not-allowed | |
-| Is exactly two hours allowed under R2? | allowed / not-allowed | |
+| A booking ending exactly when another begins — overlap under R3? | allowed | A booking covers its start up to but not including its end, so 10:00–11:00 and 11:00–12:00 share no minute and the room is never used by two groups at once. Refusing it would leave forced gaps in a busy day for no benefit. |
+| Is exactly two hours allowed under R2? | allowed | R2 reads "at most two hours", and "at most" includes the limit. A two-hour slot is also the natural slot a student asks for; making it invalid would surprise everyone. |
 
-**Which invalid or boundary case did the assistant leave out?**
+Both decisions match what the AI proposed in Prompts 1 and 2; I checked the reasoning rather than
+taking it, and they are the same decisions this repository's week-04 work already relies on.
+
+**Which invalid or boundary case did the assistant leave out?** Three: (1) the **R3 touching
+boundary** — its own assumption said touching bookings are allowed, but no criterion tested it (now
+AC-05); (2) the **R2 boundary just over two hours** — it tested 2 h 30 min, far from the edge (now
+2 h 01 min in AC-03); (3) the **"has started" boundary** — it tested 10:15, inside the booking, not at
+the start minute (now AC-08 at exactly 10:00). It also never wrote a criterion for R1 at the current
+minute; that one is settled in the assumptions but not tested, for lack of room in a set of five.
 
 ---
 
@@ -306,7 +358,11 @@ UC_Cancel ..> UC_Confirm : <<include>>
 If your coursework expects the Administrator to check availability before blocking a room, you could add `Admin --> UC_View`. I left it out because the requirements don't clearly call for it.
 ~~~~
 
-Rendered diagram (image, or a link):
+Rendered diagram (image, or a link): the revised `requirements/use-cases.puml`, rendered on the
+PlantUML web server — [open the SVG](https://www.plantuml.com/plantuml/svg/XLDHZjCm4FttAKRvMP2Q29gsA-rMrK8lWCYM_wdZfjOcTcHFjaG8YKDm1ux0_nw5ap1s4j7kWl1Fx9StppDlndUUq57NrE8ATbwb4hs2KcFbi85Vtxv3qV1_s6BJTXuyTMKFpje6zjO-Q5DnsFt90agopi_0TkHrgO2EYXcTAT7r6HJwCtIi6yIPf4taQCeu-gDwrEgaIZWuLWrn7tZJ4kH1hEq8NjMuJvrghQEiAU7fn-hrBSWZcafvrcBWEWZTEvJg1dRRDszXdSAkI7dpz3C0ymcOZq0-0Va8B2PWEOkVrOWl9_nw15OJi12YLWS2ik1qTIGspIb9sXeXeXjGi5dAq7XwLpRQQ4yE-IH4u785jOBaFmudy4L0i2-s9ld4RW4-ecPNTAsfJo0kzB7qS-fx5eXI8sLQ0tL-JjsYaQh-S-KbDRzGhQry0AweC_ku7MyOg8jpwj1RFcEbaXS9BC-fXJ8bI6iEsZKONBmeQoM-2Z7w2Mcw6Kfz1ioV0xaG5wvF-EBly5Bm5Bt80tHe2dU8HtJVnm7rlIVLXDJQq3bx09oS2xuWptbmiuxnCnRr5ipuHe8SUc-bng1uqdIC3o5EQPPjXXcxWVLQ6rbpEPkDY0FxZt_YZXCEp_St). Checked in the browser: it renders with no syntax error and
+shows the two actors, the six use cases and the two «include» arrows.
+
+![Use-case diagram](https://www.plantuml.com/plantuml/svg/XLDHZjCm4FttAKRvMP2Q29gsA-rMrK8lWCYM_wdZfjOcTcHFjaG8YKDm1ux0_nw5ap1s4j7kWl1Fx9StppDlndUUq57NrE8ATbwb4hs2KcFbi85Vtxv3qV1_s6BJTXuyTMKFpje6zjO-Q5DnsFt90agopi_0TkHrgO2EYXcTAT7r6HJwCtIi6yIPf4taQCeu-gDwrEgaIZWuLWrn7tZJ4kH1hEq8NjMuJvrghQEiAU7fn-hrBSWZcafvrcBWEWZTEvJg1dRRDszXdSAkI7dpz3C0ymcOZq0-0Va8B2PWEOkVrOWl9_nw15OJi12YLWS2ik1qTIGspIb9sXeXeXjGi5dAq7XwLpRQQ4yE-IH4u785jOBaFmudy4L0i2-s9ld4RW4-ecPNTAsfJo0kzB7qS-fx5eXI8sLQ0tL-JjsYaQh-S-KbDRzGhQry0AweC_ku7MyOg8jpwj1RFcEbaXS9BC-fXJ8bI6iEsZKONBmeQoM-2Z7w2Mcw6Kfz1ioV0xaG5wvF-EBly5Bm5Bt80tHe2dU8HtJVnm7rlIVLXDJQq3bx09oS2xuWptbmiuxnCnRr5ipuHe8SUc-bng1uqdIC3o5EQPPjXXcxWVLQ6rbpEPkDY0FxZt_YZXCEp_St)
 
 ---
 
@@ -314,12 +370,29 @@ Rendered diagram (image, or a link):
 
 | Element | Problem | What I changed |
 | --- | --- | --- |
-| | | |
+| `actor "Administrator" as Admin`, and every link written `Admin --> …` | The alias hides the actor's name in every association line. I tested it: adding `Admin --> UC_Confirm` (a wrong association) to the AI's file still gives PU-6 PASS, while `Administrator --> UC_Confirm` gives PU-6 FAIL. So with the alias, a wrong Administrator link would pass the checker silently. | Declared `actor Administrator` with no alias and wrote the links with the full name |
+| Use-case aliases `UC_View`, `UC_Book`, `UC_Confirm` … | Do not match the fixed `UC-nn` scheme, so the diagram cannot be traced to UC-01 … UC-06 by ID | Aliases `UC01` … `UC06`, plus a trace comment naming the story behind each use case |
+| Boundary title "Smart Campus Study Room Booking System" | Not the scenario's name (it adds "System") | "Smart Campus study room booking" |
+| `skinparam packageStyle rectangle`, `skinparam actorStyle awesome`, diagram name after `@startuml` | Presentation only, not part of the model | Removed |
+| `Student/Admin` associations (5 links) | Checked each against the actor table: Student → View availability, Book room, Cancel booking; Administrator → Block or unblock room, Review usage. All justified. | Kept |
+| Send confirmation with no actor, reached by `<<include>>` from Book room and Cancel booking | Correct: UC-06 says the **system** confirms a booking or a cancellation, so it happens every time and no person starts it | Kept |
+| Its closing suggestion "you could add `Admin --> UC_View`" | No story says the Administrator views availability; the scenario gives the Administrator two functions only | Not added | |
 
 **Associations.** Which actor–use-case links did the assistant draw that a person does not actually
 trigger? Name them.
 
-**Did any screen, database or internal component appear as a use case or an actor?**
+None in this run. The two traps the README points at did not happen: **UC-05 Review usage** is
+connected to the Administrator only, and **UC-06 Send confirmation** has no actor at all — the AI
+reached it through `<<include>>` from UC-02 and UC-03 and said so in its explanation. I am recording
+that honestly rather than inventing a wrong link. The association problem I did find is in how the
+links were written: the `Admin` alias makes every Administrator association invisible to the
+checker's PU-6 test, which I demonstrated by adding a deliberately wrong `Admin --> UC_Confirm` line
+(PASS) and the same line with the real name (FAIL). The one association the AI offered but did not
+draw, Administrator → UC-01 View availability, I rejected for having no story behind it.
+
+**Did any screen, database or internal component appear as a use case or an actor?** No. Two
+actors, six use cases, one boundary; no screen, database, server or class. Checked by reading and by
+PU-5 on the AI's original file (PASS).
 
 ---
 
@@ -327,11 +400,19 @@ trigger? Name them.
 
 Summarise what the table in `requirements/traceability.md` shows:
 
-- Use cases with **no story** behind them:
-- Stories with **no use case** they belong to:
-- Criteria that test **no rule** from section 1:
+- Use cases with **no story** behind them: none. UC-04 has two (US-05, US-06); every other use case has one.
+- Stories with **no use case** they belong to: none.
+- Criteria that test **no rule** from section 1: AC-06, AC-07, AC-09, AC-10 (cancelling), AC-11, AC-13, AC-14, AC-15 (blocking). They test my declared assumptions and the use cases' own behaviour, not R1–R4. The rules are tested by AC-01 (R2 boundary), AC-02 (R1), AC-03 (R2), AC-04 (R3), AC-05 (R3 boundary) and AC-12 (R4). AC-08 tests the US-03 assumption, not a rule.
+- Use cases with **no criteria**: UC-01, UC-05, UC-06, and the unblock half of UC-04 (US-06).
 
-**What does the largest gap tell you about the generated requirements?**
+**What does the largest gap tell you about the generated requirements?** The largest gap is UC-06
+Send confirmation: it has a story (US-04) but no criterion, and the AI-generated criteria actually
+*hid* that gap — US-02 AC1 and US-03 AC1 both said "the student sees a confirmation", which looked like
+coverage but tested a screen, not the function. Once I removed the screen wording, it was clear that
+nothing proves a confirmation is ever sent, sent once, or not sent for a refused request. The AI
+covers every use case with a sentence, but a sentence is not a test: coverage by stories was 6/6 and
+coverage by criteria is only 2.5/6, because the task picks three stories and the AI never pushed back
+on which three.
 
 ---
 
