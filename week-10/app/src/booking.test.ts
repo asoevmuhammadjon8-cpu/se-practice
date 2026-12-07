@@ -67,4 +67,10 @@ describe('canBook - AC1-AC5', () => {
     expect(canBook(room, '10:30', '11:30', NOW).message).toMatch(/^Unavailable/);
     expect(JSON.stringify(room)).toBe(before);
   });
+  test('R2 AC1: an empty or malformed time is rejected, never reported as Available', () => {
+    expect(canBook(freshRoom(), '', '', NOW).available).toBe(false);
+    expect(canBook(freshRoom(), '10:30', '', NOW).available).toBe(false);
+    expect(canBook(freshRoom(), '25:00', '26:00', NOW).available).toBe(false);
+    expect(canBook(freshRoom(), '9:5', '9:30', NOW).available).toBe(false);
+  });
 });
