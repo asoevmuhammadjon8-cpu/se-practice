@@ -26,8 +26,9 @@ Admin --> UC_Review
 
 note right of UC_View
   US-02
-  Shows free rooms only; not a
-  required step of Book room
+  Shows rooms that are free: not blocked (R3)
+  and no ACTIVE overlap (R2).
+  Not a required step of Book room
 end note
 
 note right of UC_Book
@@ -62,8 +63,8 @@ end note
 
 note right of UC_Review
   US-06
-  Usage = the room's bookings
-  over a period
+  Usage = ACTIVE bookings of each room
+  over a period (assumption A4)
 end note
 
 @enduml

@@ -4,7 +4,6 @@ skinparam classAttributeIconSize 0
 
 class Student {
   - studentId : String
-  - name : String
   + getBookings() : Booking[*]
   + cancelBooking(booking : Booking) : void
 }
@@ -54,13 +53,22 @@ note right of Booking
       [start, end): a booking ending 12:00 and
       one starting 12:00 do NOT overlap (A1).
       CANCELLED bookings never count.
-  status is of type BookingStatus.
 end note
 
 note left of Room
   R3: a new booking is rejected
       while blocked = true.
   block() keeps existing bookings (A2).
+  isAvailable(start, end) = not blocked (R3)
+    and no ACTIVE booking overlaps [start, end) (R2)
+  getUsage(from, to) = ACTIVE bookings of this
+    room overlapping [from, to) (A4)
+end note
+
+note right of Student
+  cancelBooking(b): pre b.student = this (US-03),
+  then calls b.cancel(), which sets
+  status = CANCELLED (b no longer counts for R2)
 end note
 
 note bottom of Confirmation
