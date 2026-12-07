@@ -831,6 +831,8 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 | L8 | I have not reviewed a classmate's PR yet |
 | L13 | the reflection is written by me, without the assistant, after the review |
 
+The same unmerged branch is why `validate_submission.py` reports D12 now: 8.2 has 5 findings, 3 confirmed, but the checker counts only the 3 rows whose file exists on week-13 (two rows point at app/tests/duration-feedback.test.js). D12 also waits for the reviewer's username and the URL of the PR I review.
+
 ---
 
 ## 10. Reflection
