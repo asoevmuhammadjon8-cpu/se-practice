@@ -28,8 +28,8 @@ Fill the first three columns now; fill the last one after Task 3.
 
 | # | What I expect to go wrong | AC it concerns | Was I right? (after Task 3) |
 | --- | --- | --- | --- |
-| 1 | v1 will not let me supply the current time: it will use the real clock (`new Date()`), so T6 (starts at 09:00 with now = 09:00) cannot be set up | AC1 | |
-| 2 | v1 will treat touching bookings as overlapping (`<=` instead of `<`), so T1 11:00–12:00 next to 10:00–11:00 comes out Unavailable | AC4 | |
+| 1 | v1 will not let me supply the current time: it will use the real clock (`new Date()`), so T6 (starts at 09:00 with now = 09:00) cannot be set up | AC1 | Right. `App.tsx` starts `now` from `new Date()` and only offers −30m/+30m; from 17:27 the nearest values were 09:27 and 08:57, so T6 was Not testable (issue 1). |
+| 2 | v1 will treat touching bookings as overlapping (`<=` instead of `<`), so T1 11:00–12:00 next to 10:00–11:00 comes out Unavailable | AC4 | Wrong. `overlaps()` in `src/lib/rooms.ts` uses `aStart < bEnd && aEnd > bStart`, so touching is allowed — but T1 still could not be run, because no room has the 10:00–11:00 booking (issue 2). |
 
 **The initial prompt exactly as I sent it** — the deck's prompt with AC1–AC6 pasted in place of
 `[paste AC1–AC6]`, nothing else changed:
@@ -88,15 +88,18 @@ no way to set up the case). Save each final run as `evidence/final-T<n>.png`.
 
 | # | Case | What you set up and request | Expected | AC | Result on v1 | Result on final | Final screenshot |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | Touching | 11:00–12:00 | Available | AC4 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T1.png |
-| T2 | Overlap | 10:30–11:30 | Unavailable | AC4 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T2.png |
-| T3 | Blocked | 11:00–12:00, room blocked | Unavailable | AC3 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T3.png |
-| T4 | Exactly 2 hours | 12:00–14:00 | Available | AC2 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T4.png |
-| T5 | Over 2 hours | 12:00–14:01 | Unavailable | AC2 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T5.png |
-| T6 | Starts now | 09:00–09:30 (current time 09:00) | Unavailable | AC1 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T6.png |
-| T7 | Reversed times | 12:00–11:00, and the page says why | Unavailable | AC1, AC6 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T7.png |
-| T8 | Same check twice | T1, then T1 again without reloading | Available | AC5 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T8.png |
-| T9 | Narrow screen | T1 at about 375 px wide | Available | AC6 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T9.png |
+| T1 | Touching | 11:00–12:00 | Available | AC4 | Not testable | Available / Unavailable / Not testable | final-T1.png |
+| T2 | Overlap | 10:30–11:30 | Unavailable | AC4 | Not testable | Available / Unavailable / Not testable | final-T2.png |
+| T3 | Blocked | 11:00–12:00, room blocked | Unavailable | AC3 | Unavailable | Available / Unavailable / Not testable | final-T3.png |
+| T4 | Exactly 2 hours | 12:00–14:00 | Available | AC2 | Not testable | Available / Unavailable / Not testable | final-T4.png |
+| T5 | Over 2 hours | 12:00–14:01 | Unavailable | AC2 | Not testable | Available / Unavailable / Not testable | final-T5.png |
+| T6 | Starts now | 09:00–09:30 (current time 09:00) | Unavailable | AC1 | Not testable | Available / Unavailable / Not testable | final-T6.png |
+| T7 | Reversed times | 12:00–11:00, and the page says why | Unavailable | AC1, AC6 | Unavailable | Available / Unavailable / Not testable | final-T7.png |
+| T8 | Same check twice | T1, then T1 again without reloading | Available | AC5 | Not testable | Available / Unavailable / Not testable | final-T8.png |
+| T9 | Narrow screen | T1 at about 375 px wide | Available | AC6 | Not testable | Available / Unavailable / Not testable | final-T9.png |
+
+**How v1 was run.** Bolt's preview frame did not take clicks in my browser, so v1 was published from Bolt unchanged (`https://smart-campus-room-av-j3gd.bolt.host`) and tested there on 2026-12-07 at about 17:27. The current time was moved with −30m to **08:57**, the nearest value to 09:00 that v1 allows. **Not testable** = the base cannot be set up in v1: no room has the single booking 10:00–11:00, and the current time cannot be 09:00. T3 was run on Room 310, the only blocked room, which has no bookings: 11:00–12:00 → Unavailable, "Room 310 is currently blocked and cannot be booked." T7 was run on Room 101: 12:00–11:00 → Unavailable, "The end time must be after the start time." Both rejections do not depend on the missing base data, so I counted them. An attempt at T1 on Room 101 gave Available, but against the wrong bookings (`issue-2.jpg`). An attempt at T6 on Room 204 with now = 08:57 gave Available (`issue-1.jpg`).
+
 
 ---
 
@@ -109,8 +112,9 @@ log a justified cleanup that preserves behaviour. Save a screenshot of each as
 
 | # | Issue | Evidence: steps → expected → observed | Priority | Decision |
 | --- | --- | --- | --- | --- |
-| 1 | | | High / Medium / Low | Fix / Reject / Defer |
-| 2 | | | High / Medium / Low | Fix / Reject / Defer |
+| 1 | Functional: the current time cannot be supplied. `App.tsx` takes it from the real clock and only steps ±30 min (AC1, T6) | Load the page at 17:27, press −30m 17 times, choose Room 204, request 09:00–09:30 → expected: now = 09:00 can be set and the request is **Unavailable** (start is not after now) → observed: now stops at 08:57 (09:27 one step earlier), and the page says **Available** "Room 204 is available from 09:00 to 09:30" (`issue-1.jpg`) | High | Fix |
+| 2 | Functional: the base of all nine cases cannot be set up. No room has the single booking 10:00–11:00, and a room cannot be blocked or unblocked; only Room 310 is hard-coded as blocked (AC3, AC4; T1–T5, T8, T9) | Choose Room 101, request 11:00–12:00 → expected: a room whose only booking is 10:00–11:00, so T1 tests touching endpoints, plus a way to block that same room for T3 → observed: **Available**, but Room 101's bookings are 09:00–10:30 and 14:00–15:00, so nothing touches. There is no block control (`issue-2.jpg`) | High | Fix |
+| 3 | Usability / code quality: the decision panel in `App.tsx`. The time inputs show the browser's 12-hour AM/PM format, while the messages and room list use 24-hour time. `hasInput` and `showResult` hold the same value (AC6) | Request 12:00 PM–11:00 AM on Room 101 → expected: the feedback reads in the same format as the inputs and is understandable → observed: **Unavailable**, "The end time must be after the start time." That message is correct, but elsewhere the page mixes "12:00 PM" in the inputs with "11:00–13:00" in the list. `const showResult = hasInput;` is a duplicate variable (`issue-3.jpg`) | Low | Fix (cleanup prompt) |
 
 ---
 
