@@ -753,8 +753,63 @@ The BUG-A test and T01/T02 now pass, and T09–T12 still reject real overlaps. T
 The change as a diff, then the real output of the **full** suite. Every test must pass.
 
 ```text
-(paste here)
+$ git diff app/src/booking.ts
+diff --git a/week-08/app/src/booking.ts b/week-08/app/src/booking.ts
+index 70113dd..c778416 100644
+--- a/week-08/app/src/booking.ts
++++ b/week-08/app/src/booking.ts
+@@ -34,7 +34,6 @@ export function canBook({ start, end, now, blocked, bookings }: {
+     if (start < b.end && end > b.start) return false;
+   }
+   // keep the room's list current with the slot that was just found free
+-  bookings.push({ start, end });
+   return true;
+ }
+ 
+
+$ npx vitest run -t "BUG-B"
+
+ RUN  v2.1.9 /home/claude/se-practice/week-08/app
+
+ ✓ src/booking.test.ts > BUG-B AC5: an Available request that touches nothing (18:00-19:00) leaves the bookings unchanged
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 18 skipped (19)
+   Start at  16:55:38
+   Duration  250ms (transform 51ms, setup 0ms, collect 40ms, tests 3ms, environment 0ms, prepare 53ms)
+
+$ npx vitest run
+
+ RUN  v2.1.9 /home/claude/se-practice/week-08/app
+
+ ✓ src/booking.test.ts > T01 AC4: a request that starts when B1 ends (11:00-12:00) is Available
+ ✓ src/booking.test.ts > T02 AC4: a request that ends when B2 starts (12:00-13:00) is Available
+ ✓ src/booking.test.ts > T03 AC1: start equal to end is Unavailable
+ ✓ src/booking.test.ts > T04 AC1: a reversed interval is Unavailable
+ ✓ src/booking.test.ts > T05 AC1: a request in the past (07:00-07:30) is Unavailable
+ ✓ src/booking.test.ts > T06 AC1: a request that starts exactly now is Unavailable
+ ✓ src/booking.test.ts > T07 AC2: exactly 120 minutes (15:00-17:00) is Available
+ ✓ src/booking.test.ts > T08 AC2: 121 minutes is Unavailable
+ ✓ src/booking.test.ts > T09 AC4: a request inside B1 (10:10-10:50) is Unavailable
+ ✓ src/booking.test.ts > T10 AC4: a request covering B1 (09:50-11:10) is Unavailable
+ ✓ src/booking.test.ts > T11 AC4: a request overlapping the start of B1 (09:30-10:10) is Unavailable
+ ✓ src/booking.test.ts > T12 AC4: a request identical to B1 is Unavailable
+ ✓ src/booking.test.ts > T13 AC3: a blocked room is Unavailable even for a free slot
+ ✓ src/booking.test.ts > T14 AC4: a free slot away from every booking (15:00-16:00) is Available
+ ✓ src/booking.test.ts > X1 AC1: a request that ends after midnight (23:20-24:01) is Unavailable
+ ✓ src/booking.test.ts > X2 AC1: a request that ends exactly at midnight (23:00-24:00) is Available
+ ✓ src/booking.test.ts > AC5: an Available check (11:00-12:00) leaves the bookings unchanged
+ ✓ src/booking.test.ts > BUG-A AC4: a request touching B1 and B2 on both sides (11:00-13:00) is Available
+ ✓ src/booking.test.ts > BUG-B AC5: an Available request that touches nothing (18:00-19:00) leaves the bookings unchanged
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  16:55:39
+   Duration  293ms (transform 50ms, setup 0ms, collect 45ms, tests 10ms, environment 0ms, prepare 60ms)
+
 ```
+
+All 19 pass: T01–T14, X1, X2, AC5, `BUG-A`, `BUG-B`. What the deck asks is now true: the booking data stays unchanged (AC5, `BUG-B`) and the endpoint-touch cases pass (T01, T02, `BUG-A`). `npx tsc --noEmit` is also clean. The comment above the deleted line, "keep the room's list current…", now describes nothing. I left it, because each bug gets exactly one changed line. It should be removed in a separate cleanup commit.
 
 ---
 
