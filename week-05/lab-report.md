@@ -31,7 +31,58 @@ There is no `week-04` branch or folder in this repository, so there is no Week 0
 **The assistant's plan, pasted unedited:**
 
 ```text
-(paste here)
+## Implementation plan for `can_book` (Python 3, no code yet)
+
+### Checks in order
+Each check returns `False` as soon as it fails, so the function stops early. The order doesn't change the result. It puts the cheap checks first and the loop over `existing` last.
+
+1. **Time range (AC1):** `0 <= start < end <= 1440`. This rejects negative times, times after midnight, zero-length bookings and reversed intervals.
+2. **Future start (AC1):** `start > now`. The comparison is strict, so starting exactly at `now` is rejected.
+3. **Duration (AC2):** `end - start <= 120`.
+4. **Room blocked (AC3):** if `blocked` is true, return `False`.
+5. **Overlap (AC4):** go through `existing` and compare each `(s, e)` with `start < e and s < end`. The first clash returns `False`. Only read the list. Don't sort it in place, remove items or append the new booking.
+6. **Accept (AC5):** if every check passed, return `True`.
+
+### Assumptions
+- `start` and `end` are integers, as the contract says. Their values may be invalid, which is what AC1 catches, but I won't add type validation.
+- `now` is always valid (0–1439), so it isn't checked.
+- `blocked` is a real Boolean, so `if blocked:` is enough.
+- Every tuple in `existing` is valid (`s < e`, within the day) and belongs to this room's active bookings. No filtering is needed.
+- `existing` can be empty and can be in any order. The loop must not assume it is sorted.
+- Everything happens on one date, with no bookings across midnight. `end == 1440` means "until midnight" and is allowed.
+- Saving and confirming the booking happen elsewhere. This function only decides.
+
+### Boundary cases
+Unless a case says otherwise: `now = 480`, `blocked = False`, `existing = [(600, 660)]`.
+
+| # | Case | Input (start, end) | Expected | Catches |
+|---|------|-------------------|----------|---------|
+| 1 | Starts exactly at `now` | (480, 540) | False | `>=` used instead of `>` |
+| 2 | Starts one minute after `now` | (481, 541) | True | check too strict |
+| 3 | `start == end` | (700, 700) | False | `<=` used instead of `<` |
+| 4 | Reversed interval | (720, 700) | False | missing order check (negative duration passes AC2) |
+| 5 | Ends exactly at midnight | (1320, 1440) | True | `end < 1440` used |
+| 6 | Ends past midnight | (1400, 1441) | False | missing upper bound |
+| 7 | Negative start, `now = 0` | (-10, 30) | False | missing lower bound |
+| 8 | `start = 0` | (0, 60) | False always | since `now >= 0`, this can never be valid |
+| 9 | Exactly 120 minutes | (700, 820) | True | `<` used instead of `<=` |
+| 10 | 121 minutes | (700, 821) | False | limit off by one |
+| 11 | Valid slot but room blocked | (700, 760), `blocked=True` | False | AC3 ignored |
+| 12 | Touches the end of a booking | (660, 720) | True | closed-interval logic |
+| 13 | Touches the start of a booking | (540, 600) | True | closed-interval logic |
+| 14 | Overlaps by one minute at the start | (659, 720) | False | overlap test too loose |
+| 15 | Overlaps by one minute at the end | (540, 601) | False | overlap test too loose |
+| 16 | New booking sits inside an existing one | (610, 650) | False | only endpoints compared |
+| 17 | New booking covers an existing one | (590, 670) | False | only "endpoint inside" checked |
+| 18 | Same interval as an existing booking | (600, 660) | False | strict inequality mistakes |
+| 19 | Empty `existing` | (700, 760), `existing=[]` | True | crash, or default `False` |
+| 20 | Fits exactly in a gap | (660, 720), `existing=[(600,660),(720,780)]` | True | touching rule across several bookings |
+| 21 | Unsorted list, clash is the last item | (700, 760), `existing=[(900,960),(600,660),(730,790)]` | False | early `return True` inside the loop, or assuming sorted input |
+| 22 | Input left unchanged | any case above | `existing` is the same before and after (compare with a copy) | in-place sort, append or removal |
+
+Cases 21 and 22 are the most likely to catch a solution that looks right: a loop that returns `True` too early, or code that sorts or appends to `existing`.
+
+Shall I write the implementation and the tests next?
 ```
 
 **What the plan invented or changed.** One row for every rule in the plan that is not in the
@@ -40,11 +91,20 @@ row saying which lines of the plan you checked against which AC.
 
 | # | What the plan said | What the contract or the AC says | What I did |
 | --- | --- | --- | --- |
-| 1 | | | |
+| 1 | No invented rule found. Checked each step: step 1 and step 2 against AC1 (`0 <= start < end <= 1440`, `start > now`); step 3 against AC2 (`<= 120`); step 4 against AC3; step 5 against AC4 and "Intervals include the start and exclude the end" (`start < e and s < end`); step 6 and "Only read the list" against AC5 and "Keep all inputs unchanged". | Every step has a line of the specification behind it. | Nothing to drop. I told the assistant nothing needed changing before asking for the code. |
+| 2 | Assumption: "Everything happens on one date, with no bookings across midnight." | Contract: "Times are integer minutes after midnight on one date." | Not a new rule — it restates the contract. Kept, no action. |
+| 3 | Boundary-case table uses base `now = 480`. | The lab's base input is `now=540` (README Part 3). | Not a rule change, but my tests use `now=540`; I re-checked every kept case's expected value at `now=540` against the ACs. |
+| 4 | Case 8: `(0, 60)` is "False always". | AC1 `start > now` with `now` in 0-1439 means `start = 0` can never pass. | Correct; it is the §9.3 question. Not kept as a separate test because `start > now` alone already rejects it. |
 
 **Boundary cases the assistant suggested that I kept as tests:**
 
--
+- Case 3 `start == end` and case 4 reversed interval → `test_zero_length_is_rejected`, `test_reversed_is_rejected`
+- Case 5 ends exactly at midnight, case 6 ends past midnight → `test_ends_at_midnight_is_allowed`, `test_ends_after_midnight_is_rejected`
+- Case 2 starts one minute after now → `test_starts_one_minute_after_now_is_allowed`
+- Case 13 touches the start of a booking → `test_touching_start_is_allowed`
+- Cases 14–18 the other overlap relationships → `test_inside_existing_is_rejected`, `test_contains_existing_is_rejected`, `test_same_interval_is_rejected`, `test_one_minute_overlap_at_end_is_rejected`
+- Case 19 empty `existing`, case 20 gap, case 21 unsorted list with the clash last → `test_empty_existing_is_allowed`, `test_fits_gap_between_several`, `test_clash_with_last_of_several_is_rejected`
+- Case 22 input unchanged → `test_existing_is_not_changed`
 
 ---
 
