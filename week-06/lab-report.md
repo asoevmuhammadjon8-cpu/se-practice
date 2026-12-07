@@ -14,10 +14,10 @@ grader find your answers by them. Add rows to any table; never remove its header
 | | |
 | --- | --- |
 | Tool | Bolt.new |
-| Exact model (as Bolt shows it, or `not displayed`) | |
-| Bolt project link (or `not shared`, and why) | |
-| Browser and version | |
-| If you could not use Bolt.new: the tool you used instead, and why | |
+| Exact model (as Bolt shows it, or `not displayed`) | not displayed (Bolt's selector only says "Standard") |
+| Bolt project link (or `not shared`, and why) | https://bolt.new/~/sb1-5nnxke48 (private project; opens only for my Bolt account, not published) |
+| Browser and version | Built-in browser of the Claude desktop app 18.35363.2 (Electron 45.6.1, Chromium-based), Windows 11 x64 |
+| If you could not use Bolt.new: the tool you used instead, and why | n/a: Bolt.new was used |
 
 ---
 
@@ -48,17 +48,28 @@ AC6: The page remains usable at desktop and narrow/mobile width and gives unders
 ## 3. Task 2 — prototype v1
 
 v1 export saved in `original/` and screenshot saved as `evidence/v1.png` **before** any cleanup
-prompt: yes / no
+prompt: yes (`original/` = `project-bolt-sb1-5nnxke48.zip` as downloaded; `evidence/v1.jpg`)
 
 **Bolt's list of the files/components it created, pasted unedited:**
 
 ```text
-(paste here)
+Main files created:
+
+src/App.tsx — the one-page checker UI (room list, time inputs, decision panel, current-time control)
+src/components/RoomList.tsx — the selectable room list with blocked/open badges and bookings
+src/lib/rooms.ts — sample data, types, and time helpers
+src/lib/bookingCheck.ts — the availability rules that produce the decision and feedback message
 ```
 
 **What v1 does — one line per thing that works, or visibly does not:**
 
--
+- One page: a list of four fictional rooms (101, 204, 310 blocked, 412) on the left, two `type="time"` inputs on the right; the decision appears live, there is no Check button.
+- Shows a green "Available" or red "Unavailable" panel with a reason ("The end time must be after the start time.", "Bookings are limited to 120 minutes…", "…overlaps an existing booking…").
+- Current time = the computer's real clock at page load (`new Date()` in `App.tsx`); it can only be moved with −30m / +30m buttons, so from 17:14 it never reaches exactly 09:00.
+- No room has the lab's base booking 10:00–11:00 (Room 101 has 09:00–10:30 and 14:00–15:00; Room 204 has 11:00–13:00), and there is no way to block or unblock a room — only Room 310 is hard-coded as blocked and it has no bookings.
+- The room list hides bookings that already ended before the current time ("No upcoming bookings" on Room 101 at 17:14), so the bookings that cause a conflict can be invisible.
+- No end-of-day option: `toMinutes()` rejects hours > 23 and the time input stops at 23:59, so 24:00 cannot be entered.
+- In scope: no Book button, no storage, no fetch, no login; the rooms are held in `useState` and never written.
 
 **Repair prompt** (only if the first build did not run — the deck allows one, then the result is
 v1). Leave empty if you did not need it:
