@@ -546,7 +546,35 @@ change and after restoring the correct code from section 7. Every test must pass
 is still open, leave its test failing and explain it in 9.1.
 
 ```text
-(paste here)
+
+ RUN  v2.1.9 /home/claude/se-practice/week-07/app
+
+ ✓ src/booking.test.ts > AC1: 0 <= start < end <= 1440 and start after now > T02 AC1: a request starting exactly now (540-570) is rejected
+ ✓ src/booking.test.ts > AC1: 0 <= start < end <= 1440 and start after now > T03 AC1: zero duration (720-720) is rejected
+ ✓ src/booking.test.ts > AC1: 0 <= start < end <= 1440 and start after now > T04 AC1: a reversed interval (750-720) is rejected
+ ✓ src/booking.test.ts > AC1: 0 <= start < end <= 1440 and start after now > T05 AC1: an end past the end of the day (1380-1441) is rejected
+ ✓ src/booking.test.ts > AC1: 0 <= start < end <= 1440 and start after now > X1 AC1: an end exactly at 24:00 (1380-1440) is allowed
+ ✓ src/booking.test.ts > AC1: 0 <= start < end <= 1440 and start after now > B1 AC1: the first minute after now (541-600) is allowed
+ ✓ src/booking.test.ts > AC1: 0 <= start < end <= 1440 and start after now > B2 AC1: a one-minute booking (720-721) is allowed
+ ✓ src/booking.test.ts > AC2: longer than 120 minutes is rejected > T06 AC2: exactly 120 minutes (720-840) is allowed
+ ✓ src/booking.test.ts > AC2: longer than 120 minutes is rejected > T07 AC2: 121 minutes (720-841) is rejected
+ ✓ src/booking.test.ts > AC3: a blocked room is rejected > T13 AC3: the touching request 660-720 is rejected when blocked
+ ✓ src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > T01 AC4: touching after the booking (660-720) is allowed
+ ✓ src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > T08 AC4: touching before the booking (570-600) is allowed
+ ✓ src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > T09 AC4: a partial overlap (630-690) is rejected
+ ✓ src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > T10 AC4: a request containing the booking (570-690) is rejected
+ ✓ src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > T11 AC4: a request inside the booking (615-645) is rejected
+ ✓ src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > T12 AC4: the identical interval (600-660) is rejected
+ ✓ src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > T14 AC4: 630-690 is allowed when there are no bookings
+ ✓ src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > X2 AC4: 660-720 touching two bookings (600-660 and 720-780) is allowed
+ ✓ src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > B4 AC4: 700-740 overlapping only the second booking (720-780) is rejected
+ ✓ src/booking.test.ts > AC5: deciding never changes the existing bookings > AC5 AC5: an Available request (660-720) leaves two unsorted bookings unchanged
+ ✓ src/booking.test.ts > AC5: deciding never changes the existing bookings > B5 AC5: a rejected request (630-690) also leaves the bookings unchanged
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  17:01:28
+   Duration  180ms (transform 34ms, setup 0ms, collect 26ms, tests 4ms, environment 0ms, prepare 36ms)
 ```
 
 ---
@@ -559,18 +587,56 @@ error does not count as detection.
 
 | Trial | Intentional change | Detected / Survived | Failing test ID(s) | If it survived: why, and what you added |
 | --- | --- | --- | --- | --- |
-| M1 | Reject duration >= 120 instead of > 120 | Detected / Survived | | |
-| M2 | Treat touching endpoints as an overlap | Detected / Survived | | |
-| M3 | Remove the blocked-room rejection | Detected / Survived | | |
+| M1 | Reject duration >= 120 instead of > 120 | Detected | T06 | — (1 failed, 20 passed). The first suite also caught it with its T06. |
+| M2 | Treat touching endpoints as an overlap | Detected | T01, T08, X2, AC5, B1 | — (5 failed). B1 fails too because 541–600 touches the 600 booking. The first suite failed 4 (T01, T08, X2 and its AC5 test). |
+| M3 | Remove the blocked-room rejection | Detected | T13 | — (1 failed). Only T13 sees `blocked`, so AC3 hangs on one test; the first suite also caught it with T13. |
 
 **The run of each mutant, pasted unedited.** Paste the `Tests` summary line and the failing test
 names at least:
 
 ```text
-(paste here)
+===== M1: reject duration >= 120 instead of > 120 =====
+-  else if (e - s > 120) ok = false;
++  else if (e - s >= 120) ok = false;
+ RUN  v2.1.9 /home/claude/se-practice/week-07/app
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/booking.test.ts > AC2: longer than 120 minutes is rejected > T06 AC2: exactly 120 minutes (720-840) is allowed
+      Tests  1 failed | 20 passed (21)
+
+===== M2: touching endpoints treated as an overlap =====
+-      if (s < b.end && e > b.start) {
++      if (s <= b.end && e >= b.start) {
+ RUN  v2.1.9 /home/claude/se-practice/week-07/app
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/booking.test.ts > AC1: 0 <= start < end <= 1440 and start after now > B1 AC1: the first minute after now (541-600) is allowed
+ FAIL  src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > T01 AC4: touching after the booking (660-720) is allowed
+ FAIL  src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > T08 AC4: touching before the booking (570-600) is allowed
+ FAIL  src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > X2 AC4: 660-720 touching two bookings (600-660 and 720-780) is allowed
+ FAIL  src/booking.test.ts > AC5: deciding never changes the existing bookings > AC5 AC5: an Available request (660-720) leaves two unsorted bookings unchanged
+      Tests  5 failed | 16 passed (21)
+
+===== M3: blocked-room rejection removed =====
+-  else if (blocked) ok = false;
+ RUN  v2.1.9 /home/claude/se-practice/week-07/app
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/booking.test.ts > AC3: a blocked room is rejected > T13 AC3: the touching request 660-720 is rejected when blocked
+      Tests  1 failed | 20 passed (21)
+
+===== extra, not one of M1-M3: overlap loop checks only the first booking =====
+-    for (const b of bookings) {
++    for (const b of bookings.slice(0, 1)) {
+-- first suite (suites/first, temporary copy in src/, deleted afterwards):
+      Tests  17 passed (17)
+-- final suite:
+ FAIL  src/booking.test.ts > AC4: overlaps are rejected, touching endpoints are allowed > B4 AC4: 700-740 overlapping only the second booking (720-780) is rejected
+      Tests  1 failed | 20 passed (21)
 ```
 
-All three changes reverted, and the full suite run again (section 6.3): yes / no
+Each run above is the filtered terminal output (`grep -E 'FAIL|Tests |RUN'`) of `npx vitest run` with that one change applied; the
+`-`/`+` lines are `git diff` of `booking.ts` during the run. After each run `git checkout -- src/booking.ts` restored the code,
+and `git status` was clean before the final run in 6.3.
+
+All three changes reverted, and the full suite run again (section 6.3): yes
 
 ---
 
@@ -582,13 +648,17 @@ screenshot of each as `evidence/ui-1.png` … `evidence/ui-5.png`. Take **ui-4 a
 
 | # | Action | Expected observation | AC | What I observed | Pass / Fail / Not testable |
 | --- | --- | --- | --- | --- | --- |
-| U1 | Check 11:00–12:00, unblocked | Available, with the fixed sample booking | AC5 | | Pass / Fail / Not testable |
-| U2 | Enable blocked, then check again | Unavailable replaces the earlier result | AC3, AC5 | | Pass / Fail / Not testable |
-| U3 | Clear a required input and submit | Understandable validation feedback | AC6 | | Pass / Fail / Not testable |
-| U4 | Use a narrow (phone) width | Controls and result remain usable | AC6 | | Pass / Fail / Not testable |
-| U5 | Repeat the checks on the same data | Existing bookings remain unchanged | AC5 | | Pass / Fail / Not testable |
+| U1 | Check 11:00–12:00, unblocked | Available, with the fixed sample booking | AC5 | Room A-101, now 09:00, 11:00–12:00, not blocked → green **Available**; the list still shows 10:00–11:00 (`ui-1.png`). | Pass |
+| U2 | Enable blocked, then check again | Unavailable replaces the earlier result | AC3, AC5 | Ticked *Room blocked*, clicked again → red **Unavailable** replaced the green Available; no stale result (`ui-2.png`). | Pass |
+| U3 | Clear a required input and submit | Understandable validation feedback | AC6 | Cleared *Start* and clicked → "Fill in the current time, the start and the end." and no result shown (`ui-3.png`). Also tried end 11:00 before start 12:00: the page shows "The end time must be after the start time." **and** "Unavailable" together — understandable, but two messages at once. | Pass |
+| U4 | Use a narrow (phone) width | Controls and result remain usable | AC6 | 375 × 667 viewport, portrait (`ui-4.png`, 750 × 1334 at 2×): fields stack in one column, page width 375 (no sideways scroll), the button (141 × 34 px) can be tapped and shows Available. | Pass |
+| U5 | Repeat the checks on the same data | Existing bookings remain unchanged | AC5 | Checked 11:00–12:00, 10:30–11:30, 10:00–11:00, 11:00–12:00 blocked, 11:00–12:00 again on the same page → Available, Unavailable, Unavailable, Unavailable, Available; the bookings list stayed exactly "10:00–11:00" after every check (`ui-5.png`). | Pass |
 
 ---
+
+The checks were done in the page served by `npx vite` (this commit's code), in headless Google Chrome driven by a
+Playwright script that clicked, typed and tapped like a user (desktop 1280 × 720; U4 as a 375 px touch phone). They were
+not done by hand in my own browser; see `AI_USAGE.md`.
 
 ## 9. Comparison and what still fails
 
