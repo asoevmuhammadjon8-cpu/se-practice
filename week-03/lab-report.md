@@ -465,7 +465,7 @@ PASS   counts.user_stories                       7
 PASS   counts.acceptance_criteria_sets           3
 PASS   checker                                   23 PASS · 0 FAIL · 0 ERROR
 NOTE   checker                                   you are claiming a clean run — it will be re-run at your commit, so make sure it is true
-PASS   checker.commit                            0827032
+PASS   checker.commit                            302fee0
 PASS   assumptions.overlap_touching_bookings     allowed
 PASS   assumptions.exactly_two_hours             allowed
 PASS   traceability.use_cases_not_covered        []
@@ -490,7 +490,7 @@ Fix the FAIL and ERROR lines above, then run this again before you push.
 | --- | --- | --- | --- |
 | `check_requirements.py` | 23 | 0 | 0 |
 
-Commit these numbers were produced at (`git rev-parse --short HEAD`): `0827032`. No file under
+Commit these numbers were produced at (`git rev-parse --short HEAD`): `302fee0`. No file under
 `requirements/` changes after that commit, so a re-run at any later commit on this branch gives the same
 numbers. Both runs used Python 3 from inside `week-03/`.
 
@@ -502,7 +502,7 @@ explain costs you nothing.
   whole lab was carried out by a Claude agent at my request (see `AI_USAGE.md`), so only I can say
   whether I can explain everything; I answer it after reading the submission, and if the answer
   changes this line, the validator run above is re-run and re-pasted.
-- Two NOTE lines, not failures: the clean checker run (it is true at `0827032`), and full coverage in
+- Two NOTE lines, not failures: the clean checker run (it is true at `302fee0`), and full coverage in
   both directions. Full coverage is true *by stories* — every use case has a story and every story a
   use case. It is **not** true by criteria: UC-01, UC-05, UC-06 and the unblock half of UC-04 have no
   criteria (§8, `traceability.md`). The YAML fields only ask about stories, so they stay empty.
