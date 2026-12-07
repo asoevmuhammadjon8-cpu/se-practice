@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { canBook, type Booking } from './booking';
+import { availabilityReason, canBook, type Booking } from './booking';
+import { explainAvailability, failingMockAdapter, mockAdapter, type ExplainResult } from './explain';
 
 // Fictional fixed data: one room, no login, no database.
 const ROOM_LABEL = 'Room 301 (Main building)';
@@ -10,8 +11,31 @@ export default function App() {
   const [end, setEnd] = useState('12:00');
   const [now, setNow] = useState('09:00');
   const [roomBlocked, setRoomBlocked] = useState(false);
+  const [simulateFailure, setSimulateFailure] = useState(false);
+  const [result, setResult] = useState<ExplainResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const available = canBook({ start, end, now, existing: EXISTING, roomBlocked });
+  const request = { start, end, now, existing: EXISTING, roomBlocked };
+  // The deterministic checker decides. Nothing below changes these two values.
+  const available = canBook(request);
+  const reasonCode = availabilityReason(request);
+
+  async function onExplain() {
+    setLoading(true);
+    setError(null);
+    try {
+      const adapter = simulateFailure ? failingMockAdapter : mockAdapter;
+      setResult(
+        await explainAvailability({ roomLabel: ROOM_LABEL, start, end, isAvailable: available, reasonCode }, adapter),
+      );
+    } catch (err) {
+      setResult(null);
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <main className="card">
@@ -39,6 +63,29 @@ export default function App() {
       <p className={available ? 'status ok' : 'status no'} data-testid="status">
         Status: {available ? 'Available' : 'Unavailable'}
       </p>
+
+      <div className="actions">
+        <button onClick={onExplain} disabled={loading}>
+          {loading ? 'Explaining…' : 'Explain availability'}
+        </button>{' '}
+        <label className="check" style={{ display: 'inline-flex' }}>
+          <input type="checkbox" checked={simulateFailure} onChange={(e) => setSimulateFailure(e.target.checked)} />
+          Simulate API failure
+        </label>
+      </div>
+
+      {error && <p className="status no">Cannot explain: {error}</p>}
+
+      {result && (
+        <section className="explain" aria-live="polite" data-testid="explanation">
+          <p className="tag">
+            {result.source === 'adapter'
+              ? 'Generated explanation (mock), not a booking decision'
+              : 'Fallback explanation - the model was unavailable; generated text not shown'}
+          </p>
+          <p className={result.source === 'fallback' ? 'fallback' : undefined}>{result.explanation}</p>
+        </section>
+      )}
     </main>
   );
 }
