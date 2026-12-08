@@ -471,7 +471,8 @@ With at least one other person. Their role, not their name.
 ## 8. Task 7 — AI workflow and agentic review
 
 > **Disclosure.** The decisions in §8.3 were proposed by the assistant with its reasons and the
-> evidence; REVIEW_CONFIRMATION. They are listed in AI_USAGE.md.
+> evidence. I asked the assistant to make these decisions itself (my message of 8 Dec 2026),
+> so they are the assistant's decisions, not mine; I must still be able to explain each one at the defence. They are listed in AI_USAGE.md.
 
 ### 8.1 Context engineering
 
