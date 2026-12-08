@@ -1,0 +1,32 @@
+# Root Apache configuration (FR-12)
+
+# No directory listings
+Options -Indexes
+
+# Custom 404 page (404.php itself sends http_response_code(404))
+ErrorDocument 404 /404.php
+
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Force HTTPS with a permanent redirect.
+    # Skip when a proxy/load balancer already terminated TLS (X-Forwarded-Proto: https).
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Internal files are never served directly
+    RewriteRule ^(includes|data)(/|$) - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# Serve text files as UTF-8
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .css .js .json
