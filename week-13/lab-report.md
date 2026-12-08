@@ -19,7 +19,7 @@ Write GitHub's real issue and pull request numbers (`#4`, not "Issue 1") whereve
 | Stack (language, framework, test runner) | JavaScript (ES modules), no framework, Node.js built-in test runner (`node --test`), Node v22 |
 | Test command | `cd week-13/app && npm test` |
 | My GitHub username | asoevmuhammadjon8-cpu |
-| My reviewer's GitHub username (reviews my PR) | (to fill in: classmate not yet confirmed) |
+| My reviewer's GitHub username (reviews my PR) | nurassylgalym |
 | The classmate whose PR I review (GitHub username) | (to fill in: classmate not yet confirmed) |
 | AI chat for Parts 7–8 (tool) | Claude (a separate chat context, no tools, no file access) |
 | Its exact model (with its version, or `not displayed`) | claude-opus-5-5 |
@@ -787,7 +787,7 @@ The agent opens the PR as a **draft** and stops there. A person reviews the diff
 | Issue is clear and linked to the PR | yes | #12 and #13 each have current and expected behaviour and acceptance criteria; PR #14's Problem section names both, and both issues show the PR link |
 | Diff is focused; no secrets or unrelated changes | yes | evidence/fix.diff: 3 files, all in week-13/app/, +42/-6; no key-like strings; booking logic and B1/B2 untouched |
 | Required tests pass and evidence is visible | yes | `npm test` on the branch: 21 tests, 21 pass, 0 fail (5.2); C1-C7 before and after in 5.1 and in the PR; before.png and after.png |
-| Reviewer questions are answered | no | no human review yet: the classmate reviewer is not yet added as a collaborator, so there are no questions to answer |
+| Reviewer questions are answered | no | no human review yet: the reviewer nurassylgalym was invited as a collaborator on 8 December and has not reviewed yet, so there are no questions to answer |
 | Human reviewer approves before merge | no | PR #14 shows "No reviews" (evidence/pr-opened.png); nobody may approve their own PR |
 
 **Decision:** NO MERGE
@@ -826,7 +826,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 | --- | --- |
 | A1 | the C3 regression test is on fix/duration-feedback (031a1fa); PR #14 is NO MERGE, so week-13/app does not contain it yet. It turns PASS when PR #14 is merged after review |
 | L4 | same cause: 4.3 names app/tests/duration-feedback.test.js, which exists only on the unmerged branch |
-| L1 | no classmate reviewer confirmed yet, so both classmate usernames in section 1 are still open |
+| L1 | my reviewer is nurassylgalym (invited as a collaborator on 8 December); the classmate whose PR I review is not confirmed yet |
 | L7 | no review received yet on PR #14 (no reviewer) |
 | L8 | I have not reviewed a classmate's PR yet |
 | L13 | the reflection is written by me, without the assistant, after the review |

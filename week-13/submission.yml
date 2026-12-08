@@ -29,7 +29,7 @@ project:
 workflow:
   issues: [12, 13]   # [4, 5]  GitHub's numbers of Issue #1 and Issue #2, as in lab-report.md 3.1
   pull_request: 14   # 6       the number of your fix/duration-feedback -> week-13 PR, as in section 6
-  reviewer:            # your reviewer's GitHub username, as in section 1
+  reviewer: nurassylgalym   # your reviewer's GitHub username, as in section 1
   reviewed_pr:         # the URL of the classmate's PR you reviewed, as in 7.2
   decision: no-merge   # merged | no-merge   from 9.3
 
