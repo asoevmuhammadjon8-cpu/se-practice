@@ -39,7 +39,6 @@ $navItems = [
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Onest:wght@400;500;600&amp;family=Unbounded:wght@500;700&amp;display=swap">
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%23F4A259'/%3E%3Cpath%20d='M8%2023V9h3l5%207%205-7h3v14h-3v-9l-5%207-5-7v9z'%20fill='%231A1206'/%3E%3C/svg%3E">
-    <script>document.documentElement.classList.add('js');</script>
     <script src="/assets/js/main.js" defer></script>
 </head>
 <body>

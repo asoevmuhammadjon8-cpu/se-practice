@@ -9,6 +9,8 @@
 
     // ---------- 1. Menu toggle ----------
     function initMenu() {
+        // R-02: hide the mobile menu list only when this script really runs.
+        document.documentElement.classList.add('js');
         var button = document.querySelector('.menu-toggle');
         var nav = document.querySelector('.site-nav');
         if (!button || !nav) { return; }

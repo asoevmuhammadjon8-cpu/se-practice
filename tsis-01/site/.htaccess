@@ -13,6 +13,8 @@ DirectoryIndex index.php
 
     # Force HTTPS with a permanent redirect.
     # Skip when a proxy/load balancer already terminated TLS (X-Forwarded-Proto: https).
+    # R-06: InfinityFree terminates TLS in front of Apache, so this header must be trusted;
+    # a client that fakes it only skips the redirect for its own request (HSTS below covers browsers).
     RewriteCond %{HTTPS} off
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
@@ -25,7 +27,25 @@ DirectoryIndex index.php
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set X-Frame-Options "SAMEORIGIN"
+    # R-05: browsers remember to use HTTPS only (sent on HTTPS responses only)
+    Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https'"
+    # R-05: only our own scripts and styles, Google Fonts, and the inline SVG favicon
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; form-action 'self'; frame-ancestors 'self'; base-uri 'none'; object-src 'none'"
+    # R-08: do not advertise the PHP version
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
 </IfModule>
+
+# R-08: project notes are for developers, not visitors
+<FilesMatch "\.(md|log)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
 
 # Serve text files as UTF-8
 AddDefaultCharset UTF-8

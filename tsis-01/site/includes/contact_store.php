@@ -13,6 +13,9 @@ const NAME_MIN = 2;
 const NAME_MAX = 80;
 const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 1000;
+const CONTACT_LOG_MAX_BYTES = 1048576;  // R-01: stop storing when the log reaches 1 MB
+const CONTACT_THROTTLE_FILE = __DIR__ . '/../data/throttle.json';
+const CONTACT_MIN_INTERVAL = 60;        // R-01: at most one message per visitor per minute
 
 /** Start the PHP session with safe cookie settings (session cookie only). */
 function contact_session_start(): void
@@ -27,6 +30,7 @@ function contact_session_start(): void
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
+    ini_set('session.use_strict_mode', '1'); // R-07: refuse session IDs the server never issued
     session_start();
 }
 
@@ -63,7 +67,8 @@ function post_field(string $name): string
     if (!is_string($value) || preg_match('//u', $value) !== 1) {
         return ''; // not a string or not valid UTF-8
     }
-    return trim($value);
+    // R-04: count a line break as one character, as the browser does (CRLF/CR -> LF).
+    return trim(str_replace(["\r\n", "\r"], "\n", $value));
 }
 
 /**
@@ -106,6 +111,11 @@ function store_message(array $input, string $lang): bool
         return false;
     }
 
+    // R-01: never let the log grow without limit (free hosting has a small disk quota).
+    if (is_file(CONTACT_LOG_FILE) && (int) filesize(CONTACT_LOG_FILE) >= CONTACT_LOG_MAX_BYTES) {
+        return false;
+    }
+
     $dir = dirname(CONTACT_LOG_FILE);
     if (!is_dir($dir) || (!is_writable($dir) && !is_writable(CONTACT_LOG_FILE))) {
         return false;
@@ -117,6 +127,41 @@ function store_message(array $input, string $lang): bool
         return false;
     }
     return $written !== false;
+}
+
+/**
+ * R-01: true when this visitor (hashed IP, never stored in clear) sent a message less than
+ * CONTACT_MIN_INTERVAL seconds ago. Records the attempt when allowed. Fails open on file errors.
+ */
+function contact_throttled(): bool
+{
+    $key = hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+    $now = time();
+    $fh = @fopen(CONTACT_THROTTLE_FILE, 'c+');
+    if ($fh === false) {
+        return false;
+    }
+    $limited = false;
+    if (flock($fh, LOCK_EX)) {
+        $data = json_decode((string) stream_get_contents($fh), true);
+        $data = is_array($data) ? $data : [];
+        foreach ($data as $k => $t) {                 // forget entries older than a day
+            if (!is_int($t) || $now - $t > 86400) {
+                unset($data[$k]);
+            }
+        }
+        if (isset($data[$key]) && $now - $data[$key] < CONTACT_MIN_INTERVAL) {
+            $limited = true;
+        } else {
+            $data[$key] = $now;
+            ftruncate($fh, 0);
+            rewind($fh);
+            fwrite($fh, (string) json_encode($data));
+        }
+        flock($fh, LOCK_UN);
+    }
+    fclose($fh);
+    return $limited;
 }
 
 /** Redirect to the confirmation view (POST-redirect-GET). */
@@ -153,6 +198,11 @@ function handle_contact_post(): array
     if ($errors) {
         $result['errors'] = $errors;
         $result['formError'] = 'err.summary';
+        return $result;
+    }
+
+    if (contact_throttled()) {
+        $result['formError'] = 'err.wait';
         return $result;
     }
 

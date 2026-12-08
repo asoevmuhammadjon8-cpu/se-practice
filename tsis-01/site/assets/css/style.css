@@ -8,6 +8,7 @@
     --surface: #161D2A;
     --border: #263044;
     --border-strong: #3A4660;
+    --field-border: #6B7A95; /* R-03: >= 3:1 against --bg and --surface (WCAG 1.4.11) */
     --text: #E8ECF2;
     --text-2: #B4BECD;
     --muted: #9AA6B8;
@@ -202,7 +203,7 @@ a:hover { color: var(--text); }
     .nav-list a { border-radius: var(--radius-sm); padding: .65rem .8rem; }
     .js .site-nav .nav-list { display: none; }
     .js .site-nav.is-open .nav-list { display: flex; }
-    .lang-nav { order: 2; }
+    .lang-nav { order: 5; } /* R-09 (corrected): after the opened menu, matching the DOM and focus order */
 }
 
 /* ---------- Buttons & links ---------- */
@@ -225,7 +226,7 @@ a:hover { color: var(--text); }
 
 .text-link { font-weight: 600; text-decoration: none; }
 .text-link:hover { text-decoration: underline; }
-.text-link::after { content: " \2192"; }
+.text-link::after { content: " \2192"; content: " \2192" / ""; } /* R-11: decorative, not read aloud */
 
 /* ---------- Cards & chips ---------- */
 .card {
@@ -366,7 +367,7 @@ a:hover { color: var(--text); }
     padding: .7rem .85rem;
     background: var(--bg);
     color: var(--text);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--field-border);
     border-radius: var(--radius-sm);
     font: 400 1rem var(--font-body);
 }
