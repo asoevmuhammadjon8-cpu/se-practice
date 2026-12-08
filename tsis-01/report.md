@@ -203,29 +203,37 @@ published, and the visitor's e-mail is used only to reply. The privacy page says
 ### 4.1 Sitemap and wireframes
 
 ```text
-(paste here)
+/                      index.php      Home: greeting, profile card, study, projects, hobbies, plans
+├── about.php          About: education, city, languages, academic interests, hobbies, future plans
+├── projects.php       Projects: portfolio website, se-practice (GitHub), "coming soon" card
+├── contact.php        Contact: form (name, e-mail, message) + GitHub link; POST to itself
+├── privacy.php        Privacy: what is shown, what is not collected, how messages are kept
+└── 404.php            Not found (served by .htaccess ErrorDocument for any unknown URL)
+
+Every page exists in three languages through ?lang=tg | ru | en (and the "lang" cookie);
+the header holds the navigation and the language switch, the footer repeats Privacy and the switch.
 ```
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | `design/wireframe-desktop.svg` (1280 px, Home page); high-fidelity mockup: the Design canvas "TSIS 01 — Personal Website Design" |
+| Mobile | `design/wireframe-mobile.svg` (390 px, Home page and the open menu) |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | use-case and sequence | `design/use-case.puml` (PlantUML use-case diagram of US-01..US-09); `design/sequence-language-switch.mmd` (Mermaid sequence of the language switch) |
+| Structure | component | `design/components.puml` (PlantUML component diagram of pages, includes, dictionaries, assets) |
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | Six thin PHP pages (index, about, projects, contact, privacy, 404) that include a shared header (navigation and language switch) and footer from includes/; one stylesheet and one small script in assets/. |
+| Navigation | A header bar on every page with Home, About, Projects, Contact (Privacy in the footer); below 768 px it collapses into a menu button that opens a list of all pages; the current page is marked with aria-current. |
+| Language switching | includes/i18n.php picks the language from ?lang, then the "lang" cookie, then en; the switch links point to the same page with ?lang=tg/ru/en, so the visitor stays on that page; the server writes `<html lang>`, the title and the meta description in that language; a missing key falls back to English. |
+| Storage | No database. Texts live in lang/tg.json, ru.json and en.json; the chosen language in a first-party cookie; contact messages are appended as JSON lines to data/messages.log, which .htaccess denies to the web; I read them in the InfinityFree File Manager. |
 
 ### 4.4 Design decisions
 
@@ -233,8 +241,10 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | Server-side translation with PHP and three JSON dictionaries | One static HTML copy per language, or client-side JavaScript that swaps texts | Each text lives in one place and the correct lang, title and meta arrive without JavaScript; but the site needs PHP and cannot be opened as plain files (php -S is needed locally) |
+| 2 | A typographic "M" monogram instead of a photo | A portrait photograph | Nothing about my appearance is published and the page stays light; but the page is less personal at first sight |
+| 3 | Store contact messages in a protected file | E-mail through PHP mail() or a third-party form service | Works on the free host (mail() is disabled there) and sends no data to a third party; but I must open the File Manager to read messages and get no notification |
+| 4 | Hand-written CSS, no framework | Bootstrap or Tailwind | No unused CSS and full control of the look, so the site is not template-like; but I write the responsive rules myself |
 
 ### 4.5 Reused components
 
@@ -243,7 +253,9 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
+| Unbounded (font, Google Fonts) | Headings | SIL Open Font License 1.1 |
+| Onest (font, Google Fonts) | Body text | SIL Open Font License 1.1 |
+| JetBrains Mono (font, Google Fonts) | Labels and small technical text | SIL Open Font License 1.1 |
 
 ---
 
