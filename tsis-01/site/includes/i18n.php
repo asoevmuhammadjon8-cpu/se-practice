@@ -39,6 +39,12 @@ function current_lang(): string
     }
 
     $requested = isset($_GET['lang']) && is_string($_GET['lang']) ? $_GET['lang'] : '';
+    // Apache ErrorDocument (404 for /abc?lang=ru) passes the original query string only in
+    // REDIRECT_QUERY_STRING, so read ?lang from there too (found by T-10 on the live site).
+    if ($requested === '' && isset($_SERVER['REDIRECT_QUERY_STRING']) && is_string($_SERVER['REDIRECT_QUERY_STRING'])) {
+        parse_str($_SERVER['REDIRECT_QUERY_STRING'], $original);
+        $requested = isset($original['lang']) && is_string($original['lang']) ? $original['lang'] : '';
+    }
     if (in_array($requested, SUPPORTED_LANGS, true)) {
         $lang = $requested;
         if (!headers_sent()) {

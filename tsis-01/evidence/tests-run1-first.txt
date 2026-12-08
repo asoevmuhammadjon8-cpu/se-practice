@@ -1,0 +1,16 @@
+T-01 | PASS | 25 nav links followed from 5 pages, every h1 as expected
+T-02 | PASS | path=/projects.php, html lang=tg, h1='Лоиҳаҳо' (expected 'Лоиҳаҳо')
+T-03 | PASS | html lang=ru, nav=['Главная', 'Обо мне', 'Проекты', 'Контакты', 'Конфиденциальность'], cookie lang=ru HttpOnly=True SameSite=Lax lifetime=365.0 days
+T-04 | PASS | 25 page/width combinations without horizontal scroll; 360px menu: button visible=True, aria-expanded false->true, links hidden before=5, visible after=5
+T-05 | PASS | 30 distinct anchors; 21 internal URLs all HTTP 200; 3 target=_blank links with noopener noreferrer; se-practice -> https://github.com/asoevmuhammadjon8-cpu/se-practice
+T-06 | FAIL | JS on: name: aria-invalid=false error='' (expected 'Номатонро ворид кунед (аз 2 то 80 аломат).')
+T-07 | PASS | redirected to /contact.php?sent=1, en confirmation shown, fields empty, 1 line added to messages.log (removed again)
+T-08 | FAIL | serious/critical: label-content-name-mismatch(serious) on /index.php?lang=en /index.php?lang=tg /about.php?lang=en /about.php?lang=tg /projects.php?lang=en /projects.php?lang=tg /contact.php?lang=en /contact.php?lang=tg /privacy.php?lang=en /privacy.php?lang=tg /404.php?lang=en /404.php?lang=tg
+T-09 | PASS | Home loads and ТОҶ switch works, no console errors [tested: desktop Chrome 158.0.8127.107 + Chrome 158.0.8127.107 with Pixel 7 descriptor; Firefox/WebKit not available here]
+T-10 | PASS | /404.php?lang=ru: HTTP 404, html lang=ru, home links in main=1 (php -S ignores .htaccess, so /404.php?lang=ru was requested instead of /abc?lang=ru)
+T-11 | SKIP | needs the deployed host with HTTPS; local base http://127.0.0.1:8000
+T-12 | FAIL | /projects.php?lang=tg: Tajik letters missing ӯ ғ; /contact.php?lang=tg: Tajik letters missing ӯ; /404.php?lang=tg: Tajik letters missing ғ
+T-13 | PASS | 18 pages: none of the 10 forbidden strings; privacy.omitted present in tg, ru, en
+T-14 | PASS | h1 after edit='Обо мне (тест T-14)' (expected 'Обо мне (тест T-14)', was 'Обо мне'); ru.json restored byte-for-byte=True
+T-15 | PASS | About has all 22 required items; Projects has 3 cards, card 3 = 'The next project will appear here.'
+SUMMARY | 15 tests: 11 PASS, 3 FAIL, 1 SKIP | base http://127.0.0.1:8000
