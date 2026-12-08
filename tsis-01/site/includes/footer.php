@@ -12,7 +12,7 @@ require_once __DIR__ . '/i18n.php';
         <p class="footer-copy"><?= te('footer.copy') ?></p>
         <ul class="footer-links">
             <li><a href="/privacy.php"><?= te('footer.privacy') ?></a></li>
-            <li><a href="<?= e(GITHUB_PROFILE_URL) ?>" target="_blank" rel="noopener noreferrer"><?= te('footer.source') ?><span class="visually-hidden"> <?= te('common.new_tab') ?></span></a></li>
+            <li><a href="<?= e(SITE_SOURCE_URL) ?>" target="_blank" rel="noopener noreferrer"><?= te('footer.source') ?><span class="visually-hidden"> <?= te('common.new_tab') ?></span></a></li>
         </ul>
         <ul class="footer-langs" aria-label="<?= te('footer.lang_label') ?>">
             <?php foreach (SUPPORTED_LANGS as $code): ?>

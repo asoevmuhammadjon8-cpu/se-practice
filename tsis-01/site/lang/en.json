@@ -22,7 +22,6 @@
   "footer.privacy": "Privacy",
   "footer.source": "Source",
   "footer.lang_label": "Language",
-
   "home.title": "Muhammad — Information Systems student at KBTU",
   "home.description": "Personal website of Muhammad, a second-year Information Systems student at KBTU in Almaty.",
   "home.greeting": "// Салом · Привет · Hello",
@@ -39,7 +38,7 @@
   "profile.city_label": "city",
   "profile.city": "Almaty",
   "profile.languages_label": "languages",
-  "profile.languages": "Tajik · English B2 · Russian B1",
+  "profile.languages": "Tajik (native) · English B2 · Russian B1",
   "profile.now_label": "now",
   "profile.now": "building this site",
   "home.s1.num": "01 / study",
@@ -58,7 +57,6 @@
   "home.s4.title": "Next",
   "home.s4.text": "I want to become a professional software engineer and, one day, build my own technology company.",
   "home.s4.link": "My plans",
-
   "about.title": "About me — Muhammad",
   "about.description": "Muhammad's studies, languages, academic interests, hobbies and future plans.",
   "about.h1": "About me",
@@ -102,7 +100,6 @@
   "about.plans.h2": "Future plans",
   "about.plans.p1": "I want to become a professional software engineer and IT specialist.",
   "about.plans.p2": "I'm interested in AI, software development and business. One day I want to build my own technology company and create useful products.",
-
   "projects.title": "Projects — Muhammad",
   "projects.description": "Muhammad's projects: a trilingual personal website and se-practice, a repository of software-engineering labs.",
   "projects.h1": "Projects",
@@ -120,7 +117,6 @@
   "projects.p3.num": "03",
   "projects.p3.title": "Coming soon",
   "projects.p3.text": "The next project will appear here.",
-
   "contact.title": "Contact — Muhammad",
   "contact.description": "Write to Muhammad using the contact form or find him on GitHub.",
   "contact.h1": "Contact",
@@ -128,7 +124,7 @@
   "contact.form_h2": "Write to me",
   "contact.github_h2": "GitHub",
   "contact.github_text": "My code and labs are on GitHub:",
-  "contact.sent": "Thank you! Your message has been sent. I will reply by e-mail.",
+  "contact.sent": "Thank you! Your message has been received. I will reply by e-mail.",
   "form.label": "Contact form",
   "form.required_note": "All fields are required.",
   "form.name": "Name",
@@ -142,13 +138,13 @@
   "err.csrf": "The form has expired. Please try again.",
   "err.store": "Sorry, your message could not be saved. Please try again later.",
   "err.summary": "Please correct the highlighted fields.",
-
   "privacy.title": "Privacy — Muhammad",
   "privacy.description": "What this website shows and what it does not collect.",
   "privacy.h1": "Privacy",
   "privacy.lead": "About the data on this website — short and clear.",
   "privacy.shown.h2": "What this site shows",
   "privacy.shown.text": "Only my first name, my city (Almaty), my university (KBTU), my interests and hobbies, and a link to my GitHub profile.",
+  "privacy.omitted": "I do not publish my photo, hometown, school, e-mail address, phone number, home address, student ID or grades.",
   "privacy.not.h2": "What is not collected",
   "privacy.not.text": "There is no tracking, no analytics and no advertising. The site uses only two cookies:",
   "privacy.cookie.lang": "“lang” — remembers the language you chose, for one year.",
@@ -156,7 +152,6 @@
   "privacy.fonts": "Fonts are loaded from Google Fonts, so your browser connects to Google's servers to download them.",
   "privacy.messages.h2": "Messages from the contact form",
   "privacy.messages.text": "When you send a message, your name, e-mail, the message, the time and the page language are saved in a protected file on the server. They are used only to reply to you and are not shared with anyone.",
-
   "notfound.title": "Page not found — Muhammad",
   "notfound.description": "This page does not exist.",
   "notfound.code": "404",

@@ -18,6 +18,7 @@ require __DIR__ . '/includes/header.php';
     <section class="card" aria-labelledby="shown-title">
         <h2 id="shown-title"><?= te('privacy.shown.h2') ?></h2>
         <p><?= te('privacy.shown.text') ?></p>
+        <p><?= te('privacy.omitted') ?></p>
     </section>
 
     <section class="card" aria-labelledby="not-title">

@@ -18,6 +18,7 @@ const LANG_COOKIE_LIFETIME = 31536000; // 1 year in seconds
 // Public links used in several templates (not translated).
 const GITHUB_PROFILE_URL = 'https://github.com/asoevmuhammadjon8-cpu';
 const SE_PRACTICE_URL = 'https://github.com/asoevmuhammadjon8-cpu/se-practice';
+const SITE_SOURCE_URL = 'https://github.com/asoevmuhammadjon8-cpu/se-practice/tree/tsis-01/tsis-01/site';
 
 /** True when the request arrived over HTTPS (directly or via a proxy). */
 function is_https(): bool

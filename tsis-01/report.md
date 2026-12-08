@@ -319,11 +319,11 @@ looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
+| Unused code | Searched every PHP function, CSS rule group and JS handler for a caller (`grep -rhow`): all functions are used; removed the CSS `hyphens: auto` rule, which split "stu-dent" in the English H1 |
+| Placeholder text | `grep -rniE "lorem|todo|john doe|placeholder"` found none; the third project card is a deliberate, translated "coming soon" card (AC-07) |
+| Fabricated claims | Read all 159 keys of en.json against my facts: no invented awards, jobs or projects. Fixed: "Your message has been sent" (it is stored, not sent) → "received" in tg/ru/en; restored "(native)" after Tajik in the profile card; added the list of omitted details to the Privacy page (AC-11) |
+| Exposed secrets | `grep -rnE "sk-|ghp_|AKIA|password|api[_-]?key|secret" site` found nothing; no credentials, .env or keys; the checker's W2 passes |
+| Unnecessary packages | none found: no package.json, composer.json or vendor folder; no CSS or JS framework; only Google Fonts are loaded |
 
 ---
 

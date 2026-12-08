@@ -39,20 +39,20 @@ for f in lang/*.json; do python3 -m json.tool "$f" >/dev/null && echo "$f OK"; d
 - **JS**: progressive enhancement only — the site must work without it.
 - Requirement IDs (FR-xx, NFR-xx) are referenced in comments; keep them.
 
-## Acceptance criteria (summary)
+## Acceptance criteria (from tsis-01/report.md §2.3 — keep the IDs)
 
-| ID    | Criterion |
-|-------|-----------|
-| AC-01 | Six pages exist (Home, About, Projects, Contact, Privacy, 404); all but 404 in the main nav (FR-01). |
-| AC-02 | The ТОҶ / РУС / ENG switch on every page reloads the same page with only `?lang=xx` (FR-02). |
-| AC-03 | The choice is kept in cookie `lang` (1 year, `/`, SameSite=Lax, HttpOnly); default `en` (FR-03). |
-| AC-04 | No hard-coded interface text; the three JSON files have identical keys; `t()` falls back to English (FR-04). |
-| AC-05 | `<html lang>` matches the shown language; `<meta charset="utf-8">` (FR-05). |
-| AC-06 | About shows KBTU, Information Systems, 2nd year, Almaty, languages with levels, interests, hobbies, plans (FR-06). |
-| AC-07 | Projects shows the three cards; external links open safely in a new tab (FR-07). |
-| AC-08 | Contact form (name, email, message) + GitHub link; no phone or address; client and server validation with translated inline errors, `aria-invalid`, `aria-describedby`, honeypot `website`, CSRF token (FR-08, FR-09). |
-| AC-09 | A valid POST appends one JSON line to `data/messages.log` and redirects to `contact.php?sent=1`; a write failure shows a translated error; `data/` is not web-readable (FR-10). |
-| AC-10 | Privacy page explains what is shown, what is not collected, the two cookies, and how messages are kept and used (FR-11). |
-| AC-11 | `.htaccess`: 404 page, HTTPS 301 (with X-Forwarded-Proto), no indexes, security headers; 404.php returns status 404 (FR-12). |
-| AC-12 | Responsive without horizontal scroll; menu button below 768 px with `aria-expanded`/`aria-controls`; WCAG AA contrast, labels, focus outlines, skip link, `aria-current`, landmarks (NFR-01, NFR-03). |
-| AC-13 | All output escaped; no frameworks; fonts with `display=swap`; page weight < 500 KB; `php -l` and JSON checks pass (NFR-05, NFR-06, NFR-07). |
+| ID | Story | Given / When / Then |
+|----|-------|---------------------|
+| AC-01 | US-01 | Given the URL, when opened over HTTP, then it redirects to HTTPS and Home loads without certificate warnings |
+| AC-02 | US-01 | Given any language, when visiting About, Projects, Contact, Privacy, then education/major, interests, academic interests, hobbies, projects, plans, contact and privacy are found |
+| AC-03 | US-02 | Given Projects in English, when ТОҶ is chosen, then Projects is shown in Tajik and `<html lang>` is "tg" |
+| AC-04 | US-02 | Given Russian chosen earlier, when coming back without ?lang, then the site opens in Russian (cookie `lang`) |
+| AC-05 | US-03 | Given About, when read, then KBTU, Information Systems, 2nd year, Almaty, languages and the career goal are shown |
+| AC-06 | US-04 | Given Projects, when the se-practice link is clicked, then the GitHub repository opens in a new tab |
+| AC-07 | US-04 | Given no third project, when Projects loads, then the third card says "coming soon" with no invented content |
+| AC-08 | US-05 | Given Contact, when submitting an empty name or an e-mail without "@", then submission is blocked with a translated error next to each field |
+| AC-09 | US-05 | Given valid fields, when Send is clicked, then a translated confirmation shows, the form is cleared and the message is stored |
+| AC-10 | US-06 | Given a 360 px phone, when any page is opened and the menu tapped, then no horizontal scroll and the menu lists all pages |
+| AC-11 | US-07 | Given Privacy in any language, when read, then it says only the city is published and no tracking cookies are used |
+| AC-12 | US-08 | Given one key changed in ru.json, when the Russian site reloads, then the new text shows without HTML changes |
+| AC-13 | US-09 | Given /abc, when it loads, then the custom 404 page appears in the current language with a link to Home |
