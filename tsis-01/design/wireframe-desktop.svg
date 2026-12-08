@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1500" viewBox="0 0 1280 1500" font-family="Arial, sans-serif" font-size="16">
+<title>Wireframe - desktop (1280 px), Home page</title>
+<rect width="1280" height="1500" fill="#ffffff"/>
+<g fill="none" stroke="#333" stroke-width="2">
+<rect x="20" y="20" width="1240" height="70"/>
+<rect x="40" y="40" width="160" height="30"/>
+<rect x="520" y="45" width="80" height="20"/><rect x="620" y="45" width="80" height="20"/><rect x="720" y="45" width="80" height="20"/><rect x="820" y="45" width="80" height="20"/>
+<rect x="1050" y="35" width="190" height="40" rx="20"/>
+<rect x="40" y="130" width="700" height="40"/><rect x="40" y="190" width="700" height="120"/><rect x="40" y="330" width="600" height="60"/>
+<rect x="40" y="420" width="190" height="50" rx="8"/><rect x="250" y="420" width="190" height="50" rx="8"/>
+<rect x="790" y="130" width="450" height="340" rx="12"/><rect x="820" y="160" width="80" height="80"/>
+<line x1="820" y1="280" x2="1210" y2="280"/><line x1="820" y1="320" x2="1210" y2="320"/><line x1="820" y1="360" x2="1210" y2="360"/><line x1="820" y1="400" x2="1210" y2="400"/>
+<rect x="20" y="510" width="1240" height="24"/>
+<rect x="40" y="570" width="400" height="40"/>
+<rect x="40" y="630" width="500" height="220" rx="12"/><rect x="560" y="630" width="680" height="220" rx="12"/>
+<rect x="40" y="890" width="400" height="40"/>
+<rect x="40" y="950" width="600" height="260" rx="12"/><rect x="660" y="950" width="580" height="120" rx="12"/><rect x="660" y="1090" width="580" height="120" rx="12" stroke-dasharray="8 6"/>
+<rect x="40" y="1250" width="600" height="150" rx="12"/><rect x="660" y="1250" width="580" height="150" rx="12"/>
+<rect x="20" y="1430" width="1240" height="50"/>
+</g>
+<g fill="#333">
+<text x="50" y="61">LOGO "muhammad."</text>
+<text x="530" y="61">Home</text><text x="630" y="61">About</text><text x="730" y="61">Projects</text><text x="830" y="61">Contact</text>
+<text x="1068" y="61">[ҚАЗ] [РУС] [ENG]</text>
+<text x="50" y="157">small greeting line (Сәлем · Привет · Hello)</text>
+<text x="50" y="255" font-size="22">H1: name + KBTU + goal</text>
+<text x="50" y="365">intro paragraph</text>
+<text x="65" y="451">[Projects] button</text><text x="275" y="451">[Contact] button</text>
+<text x="835" y="205">"M"</text><text x="920" y="205">name, major</text>
+<text x="830" y="300">studying: ...</text><text x="830" y="340">city: Almaty</text><text x="830" y="380">languages: ...</text><text x="830" y="420">now: ...</text>
+<text x="560" y="527" font-size="13">ornament band</text>
+<text x="50" y="597">H2: study and interests</text>
+<text x="60" y="670">Education card</text><text x="580" y="670">Academic interest chips</text>
+<text x="50" y="917">H2: projects</text>
+<text x="60" y="990">Project 1: portfolio website (screenshot area)</text><text x="680" y="990">Project 2: se-practice + GitHub link</text><text x="680" y="1130">Project 3: "coming soon"</text>
+<text x="60" y="1290">Hobbies chips</text><text x="680" y="1290">Future plans (accent card)</text>
+<text x="40" y="1462">Footer: © · Privacy · Source · language switch</text>
+</g>
+</svg>

@@ -1,0 +1,48 @@
+@startuml components
+' Structure: the components of the site and how they depend on each other
+skinparam componentStyle rectangle
+
+package "site/ (deployed to InfinityFree htdocs)" {
+  package "Pages" {
+    [index.php] as Home
+    [about.php] as About
+    [projects.php] as Projects
+    [contact.php] as Contact
+    [privacy.php] as Privacy
+    [404.php] as NotFound
+  }
+  package "includes/" {
+    [i18n.php\ncurrent_lang(), t(), lang_url()] as I18n
+    [header.php\nnav + language switch] as Header
+    [footer.php] as Footer
+    [contact_store.php\nvalidate + save] as Store
+  }
+  package "lang/" {
+    [kk.json] as KK
+    [ru.json] as RU
+    [en.json] as EN
+  }
+  package "assets/" {
+    [css/style.css] as CSS
+    [js/main.js\nmenu + client validation] as JS
+  }
+  [.htaccess\nHTTPS redirect, 404, headers] as HT
+  folder "data/ (.htaccess: deny all)" as Data
+}
+
+Home --> Header
+About --> Header
+Projects --> Header
+Contact --> Header
+Privacy --> Header
+NotFound --> Header
+Header --> I18n
+Footer --> I18n
+I18n --> KK
+I18n --> RU
+I18n --> EN
+Contact --> Store
+Store --> Data : append message
+Header ..> CSS
+Footer ..> JS
+@enduml
