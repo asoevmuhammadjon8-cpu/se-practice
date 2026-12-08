@@ -560,9 +560,14 @@ and add the untested branches from finding 2 to the runner.
 
 <!-- Write your reflection below this line -->
 
-<!-- TO BE WRITTEN BY MUHAMMAD, without the assistant (README section 12.3). Claude left this empty on purpose. -->
+If I had more time, the first thing I would improve is the booking validation. During the AI review, I found that two people with similar names, for example "İsa" and "isa", can make separate bookings. I think this is important because the system should not allow the same person to book twice. I would fix this problem and add more test cases for different names and inputs.
 
-**Next improvement:**
+Another improvement would be saving bookings permanently. At the moment, when the page is refreshed, all new bookings disappear and the system returns to the original data. For a real gym, this is not practical because the coach needs to see all bookings later. I would add a database to store the information.
+
+I would also improve the low-code version because Google Sheets has some limitations compared with JavaScript. I learned that passing all eight tests does not mean a project has no problems. There can still be situations that were not tested. In the future, I want to check more cases before saying that my software is ready. My main goal is to make ClassSpot more reliable and useful for real users.
+
+
+**Next improvement:** fix the booking validation so that "İsa" and "isa" cannot make separate bookings, and add more test cases for different names and inputs.
 
 ---
 
@@ -600,4 +605,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L16 | Section 10, the reflection and the next improvement, must be written by me without the assistant, so Claude left it empty. I will write it before the deadline and re-run the checker. |
+| none | |

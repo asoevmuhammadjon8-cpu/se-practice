@@ -28,7 +28,7 @@ showed no change afterwards:** yes
 **I tested only my own application, on my own machine or my own free account:** yes
 
 **The acceptance criteria, the labels, the verdicts, the threat model, the selection, the decision
-and the reflection are my own judgement, written by me:** no — Claude drafted all of them except the reflection, which Claude left empty; the drafted sections are marked in report.md and I must review and rewrite them before the deadline
+and the reflection are my own judgement, written by me:** no — Claude drafted all of them except the reflection, which I wrote myself (report §10, pasted unchanged); the drafted sections are marked in report.md and I must review and rewrite them before the deadline
 
 **Every output in report.md was pasted from a real run, unedited:** yes
 
