@@ -116,16 +116,16 @@ At least one criterion per story, in Given / When / Then:
 
 | Item | Stories / requirements | Priority | Iteration | Status |
 | --- | --- | --- | --- | --- |
-| Page skeleton and navigation for all six pages | US-01, US-09; FR-01, FR-12 | must | 1 | to do |
-| i18n with kk/ru/en JSON files, language switch and lang attribute | US-02, US-08; FR-02, FR-04, FR-05; NFR-07 | must | 1 | to do |
-| About page content (education, interests, hobbies, plans) | US-01, US-03; FR-06 | must | 1 | to do |
-| Projects page with three cards and the GitHub link | US-04; FR-07 | must | 1 | to do |
-| Responsive layout and mobile menu | US-06; NFR-01, NFR-02 | must | 1 | to do |
-| Contact form with translated validation, confirmation and storage | US-05; FR-08, FR-09, FR-10; NFR-05 | must | 2 | to do |
-| Privacy page and privacy audit of all languages | US-07; FR-11; NFR-04 | must | 2 | to do |
-| Deploy to InfinityFree with HTTPS and HTTP redirect | US-01; NFR-05 | must | 2 | to do |
-| Accessibility and performance pass (Lighthouse, contrast, keyboard) | US-01, US-06; NFR-03, NFR-06 | should | 2 | to do |
-| Remember the chosen language in a cookie | US-02; FR-03 | could | 2 | to do |
+| Page skeleton and navigation for all six pages | US-01, US-09; FR-01, FR-12 | must | 1 | done |
+| i18n with kk/ru/en JSON files, language switch and lang attribute | US-02, US-08; FR-02, FR-04, FR-05; NFR-07 | must | 1 | done |
+| About page content (education, interests, hobbies, plans) | US-01, US-03; FR-06 | must | 1 | done |
+| Projects page with three cards and the GitHub link | US-04; FR-07 | must | 1 | done |
+| Responsive layout and mobile menu | US-06; NFR-01, NFR-02 | must | 1 | done |
+| Contact form with translated validation, confirmation and storage | US-05; FR-08, FR-09, FR-10; NFR-05 | must | 2 | done |
+| Privacy page and privacy audit of all languages | US-07; FR-11; NFR-04 | must | 2 | done |
+| Deploy to InfinityFree with HTTPS and HTTP redirect | US-01; NFR-05 | must | 2 | done |
+| Accessibility and performance pass (Lighthouse, contrast, keyboard) | US-01, US-06; NFR-03, NFR-06 | should | 2 | done |
+| Remember the chosen language in a cookie | US-02; FR-03 | could | 2 | done |
 
 ### 2.5 Checkpoints
 
@@ -134,11 +134,11 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | CP1_DATE | CP1_HASH | none | Branch tsis-01 created from the starter kit; §1 setup, §2 requirements, stories, backlog and §3 content and privacy written; PR opened |
-| CP2 Design | CP2_DATE | CP2_HASH | none | CP2_WHAT |
-| CP3 Prototype | CP3_DATE | CP3_HASH | none | CP3_WHAT |
-| CP4 Quality | CP4_DATE | CP4_HASH | none | CP4_WHAT |
-| CP5 Launch | CP5_DATE | CP5_HASH | none | CP5_WHAT |
+| CP1 Requirements | 2026-12-08 | 7cbbe63 | none | Branch tsis-01 created from the starter kit; §1 setup, §2 requirements, stories, backlog and §3 content and privacy written; PR opened |
+| CP2 Design | 2026-12-08 | 775f442 | none | Sitemap, desktop and mobile wireframes (SVG), use-case and component diagrams (PlantUML) and the language-switch sequence diagram (Mermaid); §4 architecture and design decisions |
+| CP3 Prototype | 2026-12-08 | 25d0fe9, 926ede4 | none | First AI output committed unchanged (25d0fe9); §5.1 with the exact prompt and the risks I saw |
+| CP4 Quality | 2026-12-08 | 00d5497 … e311c0b | none | Clean-up; 15 automated tests (first run 11 PASS / 3 FAIL); fixes for the lost click, the favicon and WCAG 2.5.3; agentic review and its fixes; the site language changed from Tajik to Kazakh; §6–§8 |
+| CP5 Launch | 2026-12-08 | e604b69 (tsis-01-release) | none | Deployed to https://muhammad-portfolio.infinityfreeapp.com; live checks T-11, T-12 and §9.2; the 404 page now keeps ?lang under Apache; screenshots in evidence/ |
 
 ---
 
@@ -364,7 +364,7 @@ first four each at least once. Use the columns of your three languages.
 | How I reviewed the translations (and which tools assisted) | |
 | How the switch keeps the visitor on the same page | The switch in the header of every page links to the same script with only ?lang=kk/ru/en (`lang_url()` in includes/i18n.php uses the current script name), the server renders that page in the chosen language and stores it in the cookie "lang"; tests T-02 and T-03 |
 | `lang` attribute per language | `<html lang="kk">`, `<html lang="ru">`, `<html lang="en">`, written by the server from current_lang(); the switch links also carry hreflang and lang; test T-12 |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| UTF-8 and Kazakh letters checked on the deployed site | Yes, on https://muhammad-portfolio.infinityfreeapp.com: every page declares utf-8 and the Kazakh pages show ә ғ қ ң ө ұ ү і correctly in Unbounded and Onest (T-12; evidence/live-mobile-home-kk.jpg) |
 
 ---
 
@@ -376,7 +376,7 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | NFR-05 | T-11 | AC01_RESULT |
+| AC-01 | NFR-05 | T-11 | PASS |
 | AC-02 | FR-01, FR-06, FR-07, FR-08, FR-11 | T-01, T-15 | PASS |
 | AC-03 | FR-02, FR-05 | T-02 | PASS |
 | AC-04 | FR-03 | T-03 | PASS |
@@ -411,8 +411,8 @@ run after the review fixes (824d2f5).
 | T-08 | accessibility | Run axe-core 4.14 on 6 pages in en and kk | No serious or critical violation | 12 runs, no serious or critical violations (first run FAIL: label-content-name-mismatch, fixed) | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 | T-09 | browser compatibility | Home page and the ҚАЗ language switch in desktop Chrome and Chrome with the Pixel 7 profile | Loads, switch works, no console errors | Works in both, no console errors; Firefox and Safari not available in this environment | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 | T-10 | error handling | Request /404.php?lang=ru (locally; /abc on the live site, see §9.2) | Status 404, html lang="ru", link to Home | HTTP 404, lang=ru, 1 Home link | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
-| T-11 | deployed-site | Request http://<host>/ without following redirects, then https://<host>/ | 301 to https, then 200 | T11_OBSERVED | T11_RESULT | T11_ENV |
-| T-12 | deployed-site | 6 pages × 3 languages on the live site | 200 (404 page: 404), right lang, utf-8, translated title, Kazakh letters (ә ғ қ ң ө ұ ү і) | T12_OBSERVED | T12_RESULT | T12_ENV |
+| T-11 | deployed-site | Request http://<host>/ without following redirects, then https://<host>/ | 301 to https, then 200 | http://…/about.php?lang=ru ended on https://…/about.php?lang=ru (lang=ru), no certificate warning; HSTS max-age=31536000 sent. httpstatus.io saw 200 with 0 redirects because InfinityFree answers non-browser clients with its JavaScript bot check, so the server's own 301 could only be seen through a browser | PASS | Live: https://muhammad-portfolio.infinityfreeapp.com, Claude browser pane (Chromium) at 1280×800 and 375×812, 2026-12-08 |
+| T-12 | deployed-site | 6 pages × 3 languages on the live site | 200 (404 page: 404), right lang, utf-8, translated title, Kazakh letters (ә ғ қ ң ө ұ ү і) | 18/18 combinations: 200 (404 page: 404), html lang = kk/ru/en, meta charset utf-8, translated title; kk pages together contain ә ғ қ ң ө ұ ү і (7–8 per page); /abc?lang=ru → 404 in Russian after the fix in e604b69 (first live run: English, FAIL) | PASS | Live: https://muhammad-portfolio.infinityfreeapp.com, Claude browser pane (Chromium) at 1280×800 and 375×812, 2026-12-08 |
 | T-13 | privacy | Search the visible text of 18 pages for excluded data | None of Vahdat/Ваҳдат, Balami, gmail, +7, +992, 25B; privacy.omitted present | 18 pages, none found; omitted-details sentence present in kk, ru, en | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 | T-14 | maintainability | Change "about.h1" in ru.json, reload /about.php?lang=ru, restore | New text shows without any HTML change | h1 "Обо мне (тест T-14)", ru.json restored byte-for-byte | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 | T-15 | content | Read About and Projects in en | All facts, interests, hobbies, plans; 3 cards, 3rd "coming soon" | 22 required items present; 3 cards, card 3 = "The next project will appear here." | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
@@ -459,7 +459,7 @@ With at least one other person. Their role, not their name.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | HTTPS_STATUS | .htaccess 301 redirect to https (honours InfinityFree's X-Forwarded-Proto) and HSTS; test T-11 on the live site |
+| HTTPS | done | .htaccess 301 redirect to https (honours InfinityFree's X-Forwarded-Proto) and HSTS; test T-11 on the live site |
 | Input validation | done | Browser and server checks (name 2–80, valid e-mail via filter_var, message 10–1000, CRLF counted as one character); non-string or invalid UTF-8 rejected; CSRF token; honeypot; 1 message per visitor per minute and a 1 MB log cap; T-06, T-07, review R-01/R-04 |
 | Secret handling | done | No credentials, keys or .env anywhere in the repository (checker W2; grep in §5.2); the hosting password is typed only by me in the browser and never committed |
 | Authentication (`none`, or the threat model) | none | The site has no login; there is no private content to protect. The only stored data (messages) is outside the web: data/.htaccess and a root rewrite deny it |
@@ -532,12 +532,12 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
-| Final commit | |
-| Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Public URL (https://…) | https://muhammad-portfolio.infinityfreeapp.com |
+| Final commit | e604b69 |
+| Release tag | tsis-01-release |
+| Launch date | 2026-12-08 |
+| Hosting limitations | InfinityFree free plan: a shared, system-wide certificate for free subdomains (no own certificate); a JavaScript bot check in front of the site (non-browser tools and some link checkers get a 200 challenge page, and the first visit may add `&i=1` to the URL); 403 pages come from errors.infinityfree.net; possible downtime and daily limits; files uploaded through the web File Manager |
+| Known limitations | Only Chrome/Chromium tested (no Firefox or Safari); Google Fonts are loaded from Google (disclosed on the Privacy page); messages are only stored, with no e-mail notification; Kazakh texts are machine-written and depend on a Kazakh speaker's review (§6.2); the third project card is empty until a real project exists |
 
 ### 9.2 Checks on the deployed site
 
@@ -545,11 +545,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | PASS | 6 pages × kk/ru/en: status, lang, charset and translated title correct (T-12); the switch keeps the page (ҚАЗ/РУС/ENG on Home, About, Projects, Contact); /abc?lang=ru first showed the 404 page in English — fixed in e604b69, then Russian |
+| Every navigation path | PASS | All five menu links and the footer links from each page; the 404 page links back to Home; the mobile menu opens and lists all five pages (evidence/live-mobile-menu-open-kk.jpg) |
+| Every asset (images, fonts, styles) | PASS | style.css and main.js 200; fonts Unbounded, Onest and JetBrains Mono loaded (document.fonts); inline SVG favicon and ornament shown; /data/ and /includes/ answer 403 |
+| Every form | PASS | Kazakh: empty name and "abc" → both fields aria-invalid with Kazakh errors, no submission; English: valid test message → contact.php?sent=1, confirmation, empty fields (evidence/live-mobile-contact-*.jpg) |
+| Mobile layout | PASS | 375 px: no horizontal scroll on Home, About, Projects, Privacy and 404 (scrollWidth 375 = innerWidth); desktop 1280 px screenshots in evidence/ |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
@@ -557,7 +557,10 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L1 (passes in the checker) | Not a checker FAIL, but stated here: I used a paid Claude plan, not a free one; L1 passes only because §1 contains the word "free" in "not a free plan" |
+| L8 | §6.2 "how I reviewed the translations" is filled only after a Kazakh-speaking classmate has checked the Kazakh texts and I have checked the Russian ones |
+| L11 | §7.4 needs a real test with another person on the live site; it is filled after that test |
+| L15 | §10 is my own reflection, written without the assistant after the launch and the user test |
 
 ---
 
