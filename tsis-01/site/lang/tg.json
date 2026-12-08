@@ -1,7 +1,7 @@
 {
   "skip": "Гузариш ба мундариҷа",
   "logo.name": "muhammad",
-  "logo.home_label": "Муҳаммад — саҳифаи асосӣ",
+  "logo.home_suffix": "саҳифаи асосӣ",
   "nav.label": "Менюи асосӣ",
   "nav.menu": "Меню",
   "nav.home": "Асосӣ",
@@ -21,7 +21,6 @@
   "footer.copy": "© 2026 Муҳаммад",
   "footer.privacy": "Махфият",
   "footer.source": "Коди манбаъ",
-  "footer.lang_label": "Забон",
   "home.title": "Муҳаммад — донишҷӯи «Системаҳои иттилоотӣ» дар KBTU",
   "home.description": "Сомонаи шахсии Муҳаммад, донишҷӯи курси дуюми равияи «Системаҳои иттилоотӣ» дар KBTU, шаҳри Алмаато.",
   "home.greeting": "// Салом · Привет · Hello",

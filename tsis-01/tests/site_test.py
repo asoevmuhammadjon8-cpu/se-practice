@@ -478,9 +478,15 @@ def t11_https_redirect(ctx):
 
 
 def t12_pages_all_languages(ctx):
-    """T-12: status, lang, charset, title and Tajik letters for 6 pages x 3 languages."""
+    """T-12: status, lang, charset, title for 6 pages x 3 languages; Tajik letters on the tg pages.
+
+    Each tg page must contain at least one Tajik-specific letter, and all six letters
+    (TAJIK_LETTERS) must appear across the tg pages taken together - a short page such as
+    Contact or 404 need not use every letter.
+    """
     page = ctx.new_page()
     problems, checked = [], 0
+    tg_letters_seen = set()
     for key, path in ALL_PAGES.items():
         for lang in LANGS:
             d = ctx.dicts[lang]
@@ -505,13 +511,18 @@ def t12_pages_all_languages(ctx):
                 problems.append("%s: title=%r" % (where, got["title"]))
             if lang == "tg":
                 text = page.locator("body").text_content().lower()
-                missing = [c for c in TAJIK_LETTERS if c not in text]
-                if missing:
-                    problems.append("%s: Tajik letters missing %s" % (where, " ".join(missing)))
+                found = {c for c in TAJIK_LETTERS if c in text}
+                tg_letters_seen |= found
+                if not found:
+                    problems.append("%s: no Tajik-specific letter (%s)" % (where, " ".join(TAJIK_LETTERS)))
     page.context.close()
+    missing = [c for c in TAJIK_LETTERS if c not in tg_letters_seen]
+    if missing:
+        problems.append("tg pages together: Tajik letters missing %s" % " ".join(missing))
     if problems:
         return False, "; ".join(problems)
-    return True, "%d page/language combinations: status, lang, utf-8, translated title OK; tg pages contain %s" % (
+    return True, ("%d page/language combinations: status, lang, utf-8, translated title OK; "
+                  "every tg page has a Tajik letter, tg pages together contain %s") % (
         checked, " ".join(TAJIK_LETTERS))
 
 

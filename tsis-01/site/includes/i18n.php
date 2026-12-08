@@ -97,6 +97,30 @@ function lang_url(string $lang): string
     return '/' . $script . '?lang=' . rawurlencode($lang);
 }
 
+/**
+ * List items of the language switch (FR-02, NFR-03), used by the header and the footer.
+ *
+ * $short = true  – header: visible short label (ТОҶ) plus the full name in a visually-hidden
+ *                  span, so the accessible name "ТОҶ Тоҷикӣ" starts with the visible text
+ *                  (WCAG 2.5.3 Label in Name).
+ * $short = false – footer: the full language name only.
+ * The current language gets aria-current="true" (and class="is-active" in the header).
+ */
+function lang_switch_items(bool $short): string
+{
+    $html = '';
+    foreach (SUPPORTED_LANGS as $code) {
+        $current = $code === current_lang();
+        $label = $short
+            ? te('lang.' . $code . '.short') . '<span class="visually-hidden"> ' . te('lang.' . $code . '.name') . '</span>'
+            : te('lang.' . $code . '.name');
+        $html .= '<li><a href="' . e(lang_url($code)) . '" lang="' . e($code) . '" hreflang="' . e($code) . '"'
+            . ($current ? ' aria-current="true"' . ($short ? ' class="is-active"' : '') : '')
+            . '>' . $label . "</a></li>\n";
+    }
+    return $html;
+}
+
 /** HTML-escape a value (NFR-05). */
 function e($value): string
 {

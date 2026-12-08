@@ -14,10 +14,8 @@ require_once __DIR__ . '/i18n.php';
             <li><a href="/privacy.php"><?= te('footer.privacy') ?></a></li>
             <li><a href="<?= e(SITE_SOURCE_URL) ?>" target="_blank" rel="noopener noreferrer"><?= te('footer.source') ?><span class="visually-hidden"> <?= te('common.new_tab') ?></span></a></li>
         </ul>
-        <ul class="footer-langs" aria-label="<?= te('footer.lang_label') ?>">
-            <?php foreach (SUPPORTED_LANGS as $code): ?>
-                <li><a href="<?= e(lang_url($code)) ?>" lang="<?= e($code) ?>" hreflang="<?= e($code) ?>"<?= $code === current_lang() ? ' aria-current="true"' : '' ?>><?= te('lang.' . $code . '.name') ?></a></li>
-            <?php endforeach; ?>
+        <ul class="footer-langs">
+            <?= lang_switch_items(false) ?>
         </ul>
     </div>
 </footer>

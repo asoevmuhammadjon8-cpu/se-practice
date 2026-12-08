@@ -47,7 +47,7 @@ $navItems = [
 
 <header class="site-header">
     <div class="container header-inner">
-        <a class="logo" href="/index.php" aria-label="<?= te('logo.home_label') ?>"><?= te('logo.name') ?><span class="logo-dot" aria-hidden="true">.</span></a>
+        <a class="logo" href="/index.php"><?= te('logo.name') ?><span class="logo-dot" aria-hidden="true">.</span><span class="visually-hidden"> — <?= te('logo.home_suffix') ?></span></a>
 
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav-list">
             <svg class="menu-icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
@@ -64,11 +64,11 @@ $navItems = [
             </ul>
         </nav>
 
-        <ul class="lang-switch" aria-label="<?= te('lang.label') ?>">
-            <?php foreach (SUPPORTED_LANGS as $code): ?>
-                <li><a href="<?= e(lang_url($code)) ?>" lang="<?= e($code) ?>" hreflang="<?= e($code) ?>" aria-label="<?= te('lang.' . $code . '.name') ?>"<?= $code === $lang ? ' aria-current="true" class="is-active"' : '' ?>><?= te('lang.' . $code . '.short') ?></a></li>
-            <?php endforeach; ?>
-        </ul>
+        <nav class="lang-nav" aria-label="<?= te('lang.label') ?>">
+            <ul class="lang-switch">
+                <?= lang_switch_items(true) ?>
+            </ul>
+        </nav>
     </div>
 </header>
 
