@@ -2,7 +2,7 @@
 // Pure function: no DOM, no clock, no booking data.
 import { toMinutes, MAX_DURATION, DAY_END } from './bookings.js';
 
-// Returns { ok: true, start, end, duration } or { ok: false, reasonCode }.
+// Returns { ok: true, start, end, duration } or { ok: false, reasonCode } ({ ok: false, reasonCode, duration } for too_long).
 export function validateRequest({ start, durationMinutes, now }) {
   const startMin = toMinutes(start);
   const nowMin = toMinutes(now);
@@ -19,9 +19,9 @@ export function validateRequest({ start, durationMinutes, now }) {
   if (startMin <= nowMin) {
     return { ok: false, reasonCode: 'past_time' };
   }
-  // Rule 3: too_long - more than 120 minutes
+  // Rule 3: too_long - more than 120 minutes (the duration is returned so the message can name it)
   if (duration > MAX_DURATION) {
-    return { ok: false, reasonCode: 'too_long' };
+    return { ok: false, reasonCode: 'too_long', duration };
   }
   return { ok: true, start: startMin, end: startMin + duration, duration };
 }
