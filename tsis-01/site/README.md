@@ -1,6 +1,6 @@
 # muhammad. — personal website (v1)
 
-A small trilingual (Tajik / Russian / English) personal website for Muhammad,
+A small trilingual (Kazakh / Russian / English) personal website for Muhammad,
 a 2nd-year Information Systems student at KBTU, Almaty. It is built in plain
 PHP, HTML, CSS and JavaScript — no frameworks, no database, no build step —
 through a documented AI-assisted engineering process for the KBTU course
@@ -23,7 +23,7 @@ site/
 │   ├── footer.php         footer, closes the page
 │   └── contact_store.php  session, CSRF, validation, saving messages
 ├── lang/
-│   ├── tg.json  ru.json  en.json   every interface string (same keys)
+│   ├── kk.json  ru.json  en.json   every interface string (same keys)
 ├── assets/
 │   ├── css/style.css   theme ("night ink"), colours as CSS custom properties
 │   └── js/main.js      mobile menu + client-side form validation
@@ -31,7 +31,7 @@ site/
     └── .htaccess       denies web access; messages.log is created here
 ```
 
-Language: chosen with `?lang=tg|ru|en`, remembered in the cookie `lang`
+Language: chosen with `?lang=kk|ru|en`, remembered in the cookie `lang`
 (1 year, path `/`, SameSite=Lax, HttpOnly). Default: English.
 
 Contact messages are appended as one JSON line each to `data/messages.log`:

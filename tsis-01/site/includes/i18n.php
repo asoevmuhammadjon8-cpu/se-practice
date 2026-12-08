@@ -10,7 +10,7 @@
 
 declare(strict_types=1);
 
-const SUPPORTED_LANGS = ['tg', 'ru', 'en'];
+const SUPPORTED_LANGS = ['kk', 'ru', 'en'];
 const DEFAULT_LANG = 'en';
 const LANG_COOKIE = 'lang';
 const LANG_COOKIE_LIFETIME = 31536000; // 1 year in seconds
@@ -100,8 +100,8 @@ function lang_url(string $lang): string
 /**
  * List items of the language switch (FR-02, NFR-03), used by the header and the footer.
  *
- * $short = true  – header: visible short label (ТОҶ) plus the full name in a visually-hidden
- *                  span, so the accessible name "ТОҶ Тоҷикӣ" starts with the visible text
+ * $short = true  – header: visible short label (ҚАЗ) plus the full name in a visually-hidden
+ *                  span, so the accessible name "ҚАЗ Қазақша" starts with the visible text
  *                  (WCAG 2.5.3 Label in Name).
  * $short = false – footer: the full language name only.
  * The current language gets aria-current="true" (and class="is-active" in the header).

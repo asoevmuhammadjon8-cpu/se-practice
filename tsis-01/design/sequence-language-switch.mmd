@@ -4,17 +4,17 @@ sequenceDiagram
     participant Browser
     participant Page as about.php (PHP)
     participant I18n as includes/i18n.php
-    participant Dict as lang/tg.json
+    participant Dict as lang/kk.json
 
-    Visitor->>Browser: clicks "ТОҶ" in the header
-    Browser->>Page: GET /about.php?lang=tg
+    Visitor->>Browser: clicks "ҚАЗ" in the header
+    Browser->>Page: GET /about.php?lang=kk
     Page->>I18n: current_lang()
-    I18n-->>I18n: ?lang=tg is in [tg, ru, en]
-    I18n-->>Browser: Set-Cookie: lang=tg (1 year, SameSite=Lax)
+    I18n-->>I18n: ?lang=kk is in [kk, ru, en]
+    I18n-->>Browser: Set-Cookie: lang=kk (1 year, SameSite=Lax)
     Page->>I18n: t("about.title"), t(...)
     I18n->>Dict: load once, decode JSON
-    Dict-->>I18n: Tajik strings
+    Dict-->>I18n: Kazakh strings
     I18n-->>Page: text (missing key falls back to en.json)
-    Page-->>Browser: HTML with lang="tg", translated title and meta
-    Browser-->>Visitor: same About page, now in Tajik
-    Note over Visitor,Browser: Next visit without ?lang: the cookie "lang=tg" selects Tajik (AC-04)
+    Page-->>Browser: HTML with lang="kk", translated title and meta
+    Browser-->>Visitor: same About page, now in Kazakh
+    Note over Visitor,Browser: Next visit without ?lang: the cookie "lang=kk" selects Kazakh (AC-04)

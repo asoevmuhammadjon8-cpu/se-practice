@@ -6,33 +6,39 @@ including anything an AI tool produced. Every claim on your website is yours.
 
 | Tool / platform | Exact model / plan | Used for | Which files it touched |
 | --- | --- | --- | --- |
-| | | first version (Task 4) | |
-| | | agentic review (Task 7) | |
-| | | translations (Task 5), if any | |
-| | | | |
+| Claude (claude.ai app, agent session with shell, GitHub, browser) | Claude Opus 5.5 (`claude-opus-5-5`); paid Claude plan (not free) | first version (Task 4), through a sub-agent with the prompt in report §5.1 (commit 25d0fe9) | everything in `site/` |
+| Claude sub-agent (separate, read-only) | Claude Opus 5.5 | agentic review (Task 7), ai-evidence.md Exchange 6 | none (read-only); fixes applied in 824d2f5 |
+| Claude (main agent session) | Claude Opus 5.5 | translations (Task 5): wrote the Tajik and Russian texts from the English ones; reviewed by me (report §6.2) | `site/lang/tg.json`, `site/lang/ru.json` |
+| Claude (main agent and sub-agents) | Claude Opus 5.5 | planning (requirements draft, Exchange 1), design canvas and UML sources, the test script and its runs (Exchange 3), debugging (Exchange 4), refactoring (Exchange 5), drafts of the factual report sections, git commits, the PR, deployment steps in the browser | `report.md` §1–§9, `design/`, `tests/site_test.py`, `ai-evidence.md`, `submission.yml`, this file |
 
-**I used only free plans and free tokens; I bought no subscription, host or domain:** yes / no
+**What was AI-drafted that the course calls my own judgement (disclosed, not hidden):** the
+requirements and stories (§2, I reviewed and kept them), the design decisions (§4.4, from the design I
+approved), the review decisions (§8.3, proposed with evidence and confirmed by me). The privacy
+classification (§3.2) is my own choice of what to publish. The reflection (§10) is written by me alone.
 
-**Every fact about me on the website is true, and I checked every sentence the AI wrote about me:** yes / no
+**I used only free plans and free tokens; I bought no subscription, host or domain:** ANSWER_FREE
 
-**No student ID, home address, phone number, grades or documents are published:** yes / no
+**Every fact about me on the website is true, and I checked every sentence the AI wrote about me:** ANSWER_FACTS
 
-**I have permission for every photo or detail about another person on the site:** yes / no
+**No student ID, home address, phone number, grades or documents are published:** yes
 
-**I reviewed every translation myself; automated translation only assisted:** yes / no
+**I have permission for every photo or detail about another person on the site:** yes (there is no other person on the site)
 
-**Every important finding of the agentic review was verified by me before I acted on it:** yes / no
+**I reviewed every translation myself; automated translation only assisted:** ANSWER_TRANSLATIONS
+
+**Every important finding of the agentic review was verified by me before I acted on it:** ANSWER_REVIEW
 
 **The requirements, the privacy decisions, the design decisions, the test verdicts, the review
-decisions and the reflection are my own judgement, written by me:** yes / no
+decisions and the reflection are my own judgement, written by me:** no — see the disclosure above: the requirements, design decisions, test runs and review decisions were drafted by the assistant and approved by me; the privacy decisions and the reflection are mine
 
 **Every prompt and response in ai-evidence.md is pasted unedited, and every test result in report.md
-was observed:** yes / no
+was observed:** yes (inner code fences of three responses are shown as ~~~, which is noted in each)
 
-**No credentials of any kind (hosting, e-mail, platform, test accounts) are anywhere in `tsis-01/`:** yes / no
+**No credentials of any kind (hosting, e-mail, platform, test accounts) are anywhere in `tsis-01/`:** yes
 
 **Anything I accepted from the AI without fully understanding it:**
 <!-- Name the file and the part. You will be asked to explain your code at the defence. -->
+ANSWER_UNDERSTANDING
 
-Signed: <your name>
-Date:
+Signed: Asoev Muhammadjon
+Date: 2026-12-DATE

@@ -17,7 +17,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Assistant (tool) | Claude (claude.ai app, agent session with file tools, shell, GitHub and browser access) |
 | Exact model (with its version, or `not displayed`) | Claude Opus 5.5 (`claude-opus-5-5`) |
 | Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | HTML5, hand-written CSS (no framework), vanilla JavaScript, small PHP 8 templates; texts in JSON files |
-| Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | Tajik (`tg`, my mother tongue / native language, in place of Kazakh, which I do not speak), Russian (`ru`), English (`en`) |
+| Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | Kazakh (`kk`), Russian (`ru`), English (`en`), as the brief asks. (Until 8 Dec I used Tajik, my mother tongue, in place of Kazakh; I changed it back to Kazakh, see §2.) I do not speak Kazakh, so the Kazakh texts were checked by a Kazakh-speaking classmate (§6.2) |
 | Hosting (InfinityFree, the subdomain) | InfinityFree, free subdomain SUBDOMAIN_TBD |
 
 ---
@@ -33,24 +33,28 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Target audience | The course teacher who grades the work, classmates at KBTU, and future employers or collaborators in IT. They may read Tajik, Russian or English. |
+| Target audience | The course teacher who grades the work, classmates at KBTU, and future employers or collaborators in IT. They may read Kazakh, Russian or English. |
 | User goals | Learn quickly who Muhammad is, what he studies, what he is interested in and what he has built; contact him safely. |
-| Scope | A three-language site (tg, ru, en): Home, About, Projects, Contact, Privacy and 404 pages, a language switch and a validated contact form, hosted free on an InfinityFree subdomain over HTTPS. |
-| Constraints | HTML/CSS, vanilla JavaScript and small PHP templates only (InfinityFree runs PHP); texts in lang/tg.json, ru.json and en.json. No paid services, no authentication, no framework, no database. Only true facts that I approved. |
-| Risks | Tajik translations may be wrong because tools support Tajik poorly; the free host may add limits or downtime; PHP mail() is disabled on InfinityFree, so messages are stored on the server instead of e-mailed. |
+| Scope | A three-language site (kk, ru, en): Home, About, Projects, Contact, Privacy and 404 pages, a language switch and a validated contact form, hosted free on an InfinityFree subdomain over HTTPS. |
+| Constraints | HTML/CSS, vanilla JavaScript and small PHP templates only (InfinityFree runs PHP); texts in lang/kk.json, ru.json and en.json. No paid services, no authentication, no framework, no database. Only true facts that I approved. |
+| Risks | I do not speak Kazakh, so the Kazakh texts must be checked by a Kazakh speaker; the free host may add limits or downtime; PHP mail() is disabled on InfinityFree, so messages are stored on the server instead of e-mailed. |
 | Exclusions | No photo, hometown, previous school, personal e-mail, phone, home address, student ID, grades or documents. No LinkedIn, no Kazakh version, no login, no CMS, no analytics or tracking cookies. |
 
 ### 2.2 Requirements
+
+> **Change, 8 Dec 2026 (after CP4):** the site language Tajik (`tg`) was replaced by Kazakh (`kk`),
+> because the brief asks for Kazakh, Russian and English. FR-02, FR-05, US-02, AC-03 and the tests were
+> updated in the same commit; every other requirement is unchanged.
 
 At least 8 functional requirements:
 
 | ID | Functional requirement |
 | --- | --- |
 | FR-01 | The site has six pages: Home, About, Projects, Contact, Privacy and 404. All but 404 are reachable from the main navigation. |
-| FR-02 | Every page has a tg / ru / en language switch. Choosing a language reloads the same page in that language. |
+| FR-02 | Every page has a kk / ru / en language switch. Choosing a language reloads the same page in that language. |
 | FR-03 | The chosen language is remembered in a cookie and used on the next visit; the default is en. |
 | FR-04 | All interface text (navigation, buttons, headings, form labels, validation messages, title and meta description) comes from the matching lang/*.json file; no interface string is hard-coded in the templates. |
-| FR-05 | Every page sets `<html lang>` to tg, ru or en for the language shown, and declares `<meta charset="utf-8">`. |
+| FR-05 | Every page sets `<html lang>` to kk, ru or en for the language shown, and declares `<meta charset="utf-8">`. |
 | FR-06 | The About page shows education (KBTU, Information Systems, 2nd year), city (Almaty), languages, academic interests, hobbies and future plans. |
 | FR-07 | The Projects page shows three cards: the portfolio website, the se-practice repository (linked to GitHub) and an empty "coming soon" card. |
 | FR-08 | The Contact page has a form with name, e-mail and message fields and a link to github.com/asoevmuhammadjon8-cpu; no phone number or address. |
@@ -79,7 +83,7 @@ At least 6 stories:
 | ID | As a … I want … so that … |
 | --- | --- |
 | US-01 | As a course teacher, I want to open the HTTPS site and check every required section in all three languages, so that I can grade TSIS 01 against the brief. |
-| US-02 | As a Tajik-speaking visitor, I want to switch the site to Tajik on any page and stay on that page, so that I can read it in my mother tongue. |
+| US-02 | As a Kazakh-speaking visitor, I want to switch the site to Kazakh on any page and stay on that page, so that I can read it in my language. |
 | US-03 | As a potential employer, I want to read Muhammad's education, interests and career goal, so that I can judge whether he fits an IT role. |
 | US-04 | As a classmate, I want to see his projects with a link to the se-practice repository, so that I can look at his lab work. |
 | US-05 | As a visitor, I want to send a message through a form that tells me what I filled in wrong, so that I can contact Muhammad without his phone or e-mail being public. |
@@ -94,7 +98,7 @@ At least one criterion per story, in Given / When / Then:
 | --- | --- | --- | --- | --- |
 | AC-01 | US-01 | The teacher has the site URL | They open it over HTTP | They are redirected to HTTPS and the Home page loads without certificate warnings |
 | AC-02 | US-01 | The teacher is on the site in any language | They visit About, Projects, Contact and Privacy | They find education and major, interests, academic interests, hobbies, projects, future plans, a contact method and a privacy statement |
-| AC-03 | US-02 | A visitor is on the Projects page in English | They choose ТОҶ in the language switch | The Projects page is shown in Tajik and `<html lang>` is "tg" |
+| AC-03 | US-02 | A visitor is on the Projects page in English | They choose ҚАЗ in the language switch | The Projects page is shown in Kazakh and `<html lang>` is "kk" |
 | AC-04 | US-02 | A visitor chose Russian earlier | They come back to the site later without ?lang | The site opens in Russian |
 | AC-05 | US-03 | An employer opens the About page | They read the page | They see KBTU, Information Systems, 2nd year, Almaty, languages and the goal of becoming a software engineer and founding a tech company |
 | AC-06 | US-04 | A classmate opens the Projects page | They click the se-practice card link | The GitHub repository of asoevmuhammadjon8-cpu opens in a new tab |
@@ -113,7 +117,7 @@ At least one criterion per story, in Given / When / Then:
 | Item | Stories / requirements | Priority | Iteration | Status |
 | --- | --- | --- | --- | --- |
 | Page skeleton and navigation for all six pages | US-01, US-09; FR-01, FR-12 | must | 1 | to do |
-| i18n with tg/ru/en JSON files, language switch and lang attribute | US-02, US-08; FR-02, FR-04, FR-05; NFR-07 | must | 1 | to do |
+| i18n with kk/ru/en JSON files, language switch and lang attribute | US-02, US-08; FR-02, FR-04, FR-05; NFR-07 | must | 1 | to do |
 | About page content (education, interests, hobbies, plans) | US-01, US-03; FR-06 | must | 1 | to do |
 | Projects page with three cards and the GitHub link | US-04; FR-07 | must | 1 | to do |
 | Responsive layout and mobile menu | US-06; NFR-01, NFR-02 | must | 1 | to do |
@@ -142,10 +146,10 @@ is optional: a question you asked me, and the answer, if any.
 
 ### 3.1 Content inventory
 
-Every page section, photograph, icon, certificate or external item. **tg / ru / en:** `yes` when that
-language version exists (`n/a` for an image without text). (Tajik replaces Kazakh: see §1.)
+Every page section, photograph, icon, certificate or external item. **kk / ru / en:** `yes` when that
+language version exists (`n/a` for an image without text).
 
-| Item | tg | ru | en | Source and owner | Licence or permission |
+| Item | kk | ru | en | Source and owner | Licence or permission |
 | --- | --- | --- | --- | --- | --- |
 | Home: greeting, short introduction, profile card | yes | yes | yes | My own facts; text drafted with the assistant and checked by me; owner: me | Own content |
 | About: education, city, languages, academic interests, hobbies, future plans | yes | yes | yes | My own facts (KBTU, Information Systems, 2nd year, Almaty); owner: me | Own content |
@@ -185,7 +189,7 @@ language version exists (`n/a` for an image without text). (Tajik replaces Kazak
 | Oversharing | Hometown, school, e-mail or a photo could make me easy to find or spam | Only first name, city, university and interests are published; everything else is omitted (§3.2) and checked by test T-13 |
 | Copyright | Copied photos, icons, fonts or a template without a licence | No stock photos or templates; icons are my own inline SVG; fonts are SIL OFL 1.1 (§4.5) |
 | False claims | The assistant could invent awards, jobs or projects | Every sentence is checked against my facts; the third project card says "coming soon" instead of an invented project; no grades or awards |
-| Bias in generated text | Generated text could exaggerate ("expert", "passionate leader") or translate stiffly | Neutral, factual wording; I reviewed the Tajik and Russian texts myself (§6.2) |
+| Bias in generated text | Generated text could exaggerate ("expert", "passionate leader") or translate stiffly | Neutral, factual wording; the Russian texts were reviewed by me and the Kazakh texts by a Kazakh-speaking classmate (§6.2) |
 | Account security | Someone could take over my GitHub or hosting account and change the site | Unique password and two-factor authentication on my GitHub account; no credentials anywhere in the repository; the hosting password is typed only by me, never given to the assistant |
 
 ### 3.4 Contact method
@@ -210,7 +214,7 @@ published, and the visitor's e-mail is used only to reply. The privacy page says
 ├── privacy.php        Privacy: what is shown, what is not collected, how messages are kept
 └── 404.php            Not found (served by .htaccess ErrorDocument for any unknown URL)
 
-Every page exists in three languages through ?lang=tg | ru | en (and the "lang" cookie);
+Every page exists in three languages through ?lang=kk | ru | en (and the "lang" cookie);
 the header holds the navigation and the language switch, the footer repeats Privacy and the switch.
 ```
 
@@ -232,8 +236,8 @@ the header holds the navigation and the language switch, the footer repeats Priv
 | --- | --- |
 | Page or component structure | Six thin PHP pages (index, about, projects, contact, privacy, 404) that include a shared header (navigation and language switch) and footer from includes/; one stylesheet and one small script in assets/. |
 | Navigation | A header bar on every page with Home, About, Projects, Contact (Privacy in the footer); below 768 px it collapses into a menu button that opens a list of all pages; the current page is marked with aria-current. |
-| Language switching | includes/i18n.php picks the language from ?lang, then the "lang" cookie, then en; the switch links point to the same page with ?lang=tg/ru/en, so the visitor stays on that page; the server writes `<html lang>`, the title and the meta description in that language; a missing key falls back to English. |
-| Storage | No database. Texts live in lang/tg.json, ru.json and en.json; the chosen language in a first-party cookie; contact messages are appended as JSON lines to data/messages.log, which .htaccess denies to the web; I read them in the InfinityFree File Manager. |
+| Language switching | includes/i18n.php picks the language from ?lang, then the "lang" cookie, then en; the switch links point to the same page with ?lang=kk/ru/en, so the visitor stays on that page; the server writes `<html lang>`, the title and the meta description in that language; a missing key falls back to English. |
+| Storage | No database. Texts live in lang/kk.json, ru.json and en.json; the chosen language in a first-party cookie; contact messages are appended as JSON lines to data/messages.log, which .htaccess denies to the web; I read them in the InfinityFree File Manager. |
 
 ### 4.4 Design decisions
 
@@ -334,32 +338,32 @@ looked.
 At least eight rows. **Kind:** `navigation`, `button`, `validation`, `metadata` or `content`: the
 first four each at least once. Use the columns of your three languages.
 
-| Element | Kind | Tajik | Russian | English |
+| Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| Main navigation: Home (`nav.home`) | navigation | Асосӣ | Главная | Home |
-| Main navigation: About (`nav.about`) | navigation | Дар бораи ман | Обо мне | About |
-| Main navigation: Projects (`nav.projects`) | navigation | Лоиҳаҳо | Проекты | Projects |
-| Main navigation: Contact (`nav.contact`) | navigation | Тамос | Контакты | Contact |
-| Mobile menu button (`nav.menu`) | navigation | Меню | Меню | Menu |
-| Home button to projects (`home.cta_projects`) | button | Лоиҳаҳои ман | Мои проекты | See my projects |
-| Contact form submit button (`form.submit`) | button | Фиристодан | Отправить | Send message |
-| Validation: name (`err.name`) | validation | Номатонро ворид кунед (аз 2 то 80 аломат). | Введите имя (от 2 до 80 символов). | Please enter your name (2–80 characters). |
-| Validation: e-mail (`err.email`) | validation | Суроғаи дурусти почтаи электрониро ворид кунед. | Введите корректный адрес электронной почты. | Please enter a valid e-mail address. |
-| Validation: message length (`err.message`) | validation | Паёме аз 10 то 1000 аломат нависед. | Напишите сообщение длиной от 10 до 1000 символов. | Please write a message of 10–1000 characters. |
-| Confirmation after sending (`contact.sent`) | validation | Ташаккур! Паёми шумо қабул шуд. Ба почтаи электронии шумо ҷавоб медиҳам. | Спасибо! Ваше сообщение получено. Я отвечу вам по электронной почте. | Thank you! Your message has been received. I will reply by e-mail. |
-| Home page `<title>` (`home.title`) | metadata | Муҳаммад — донишҷӯи «Системаҳои иттилоотӣ» дар KBTU | Мухаммад — студент направления «Информационные системы» в КБТУ | Muhammad — Information Systems student at KBTU |
-| Home meta description (`home.description`) | metadata | Сомонаи шахсии Муҳаммад, донишҷӯи курси дуюми равияи «Системаҳои иттилоотӣ» дар KBTU, шаҳри Алмаато. | Личный сайт Мухаммада, студента второго курса направления «Информационные системы» в КБТУ, Алматы. | Personal website of Muhammad, a second-year Information Systems student at KBTU in Almaty. |
-| About lead sentence (`about.lead`) | content | Номам Муҳаммад аст. Ман донишҷӯи курси дуюми равияи «Системаҳои иттилоотӣ» дар KBTU (Донишгоҳи техникии Қазоқистону Бритониё) дар шаҳри Алмаато ҳастам. | Меня зовут Мухаммад, я студент второго курса направления «Информационные системы» в КБТУ (Казахстанско-Британский технический университет) в Алматы. | I'm Muhammad, a second-year Information Systems student at KBTU (Kazakh-British Technical University) in Almaty. |
-| 404 heading (`notfound.h1`) | content | Саҳифа ёфт нашуд | Страница не найдена | Page not found |
-| Privacy: omitted details (`privacy.omitted`) | content | Ман акс, зодгоҳ, мактаб, суроғаи почтаи электронӣ, рақами телефон, суроғаи хона, рақами донишҷӯӣ ва баҳоҳои худро нашр намекунам. | Я не публикую своё фото, родной город, школу, адрес электронной почты, номер телефона, домашний адрес, номер студенческого билета и оценки. | I do not publish my photo, hometown, school, e-mail address, phone number, home address, student ID or grades. |
+| Main navigation: Home (`nav.home`) | navigation | Басты бет | Главная | Home |
+| Main navigation: About (`nav.about`) | navigation | Мен туралы | Обо мне | About |
+| Main navigation: Projects (`nav.projects`) | navigation | Жобалар | Проекты | Projects |
+| Main navigation: Contact (`nav.contact`) | navigation | Байланыс | Контакты | Contact |
+| Mobile menu button (`nav.menu`) | navigation | Мәзір | Меню | Menu |
+| Home button to projects (`home.cta_projects`) | button | Жобаларымды көру | Мои проекты | See my projects |
+| Contact form submit button (`form.submit`) | button | Хабарламаны жіберу | Отправить | Send message |
+| Validation: name (`err.name`) | validation | Атыңызды енгізіңіз (2–80 таңба). | Введите имя (от 2 до 80 символов). | Please enter your name (2–80 characters). |
+| Validation: e-mail (`err.email`) | validation | Дұрыс электрондық пошта мекенжайын енгізіңіз. | Введите корректный адрес электронной почты. | Please enter a valid e-mail address. |
+| Validation: message length (`err.message`) | validation | 10–1000 таңбадан тұратын хабарлама жазыңыз. | Напишите сообщение длиной от 10 до 1000 символов. | Please write a message of 10–1000 characters. |
+| Confirmation after sending (`contact.sent`) | validation | Рақмет! Хабарламаңыз қабылданды. Сізге электрондық пошта арқылы жауап беремін. | Спасибо! Ваше сообщение получено. Я отвечу вам по электронной почте. | Thank you! Your message has been received. I will reply by e-mail. |
+| Home page title (`home.title`) | metadata | Мұхаммад — KBTU-дың ақпараттық жүйелер студенті | Мухаммад — студент направления «Информационные системы» в КБТУ | Muhammad — Information Systems student at KBTU |
+| Home meta description (`home.description`) | metadata | Алматыдағы KBTU-дың ақпараттық жүйелер мамандығының екінші курс студенті Мұхаммадтың жеке сайты. | Личный сайт Мухаммада, студента второго курса направления «Информационные системы» в КБТУ, Алматы. | Personal website of Muhammad, a second-year Information Systems student at KBTU in Almaty. |
+| About lead sentence (`about.lead`) | content | Мен — Мұхаммад, Алматыдағы KBTU-дың (Қазақстан-Британ техникалық университеті) ақпараттық жүйелер мамандығының екінші курс студентімін. | Меня зовут Мухаммад, я студент второго курса направления «Информационные системы» в КБТУ (Казахстанско-Британский технический университет) в Алматы. | I'm Muhammad, a second-year Information Systems student at KBTU (Kazakh-British Technical University) in Almaty. |
+| 404 heading (`notfound.h1`) | content | Бет табылмады | Страница не найдена | Page not found |
+| Privacy: omitted details (`privacy.omitted`) | content | Мен өз суретімді, туған қаламды, мектебімді, электрондық пошта мекенжайымды, телефон нөмірімді, үй мекенжайымды, студенттік ID нөмірімді және бағаларымды жарияламаймын. | Я не публикую своё фото, родной город, школу, адрес электронной почты, номер телефона, домашний адрес, номер студенческого билета и оценки. | I do not publish my photo, hometown, school, e-mail address, phone number, home address, student ID or grades. |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
 | How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | The switch in the header of every page links to the same script with only ?lang=tg/ru/en (`lang_url()` in includes/i18n.php uses the current script name), the server renders that page in the chosen language and stores it in the cookie "lang"; tests T-02 and T-03 |
-| `lang` attribute per language | `<html lang="tg">`, `<html lang="ru">`, `<html lang="en">`, written by the server from current_lang(); the switch links also carry hreflang and lang; test T-12 |
+| How the switch keeps the visitor on the same page | The switch in the header of every page links to the same script with only ?lang=kk/ru/en (`lang_url()` in includes/i18n.php uses the current script name), the server renders that page in the chosen language and stores it in the cookie "lang"; tests T-02 and T-03 |
+| `lang` attribute per language | `<html lang="kk">`, `<html lang="ru">`, `<html lang="en">`, written by the server from current_lang(); the switch links also carry hreflang and lang; test T-12 |
 | UTF-8 and Kazakh letters checked on the deployed site | |
 
 ---
@@ -398,18 +402,18 @@ run after the review fixes (824d2f5).
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
 | T-01 | navigation | From each of the 5 main pages follow every main-menu link | Each target shows its own h1 | 25 links followed from 5 pages, every h1 as expected | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
-| T-02 | language switching | Open /projects.php?lang=en, click ТОҶ | Still /projects.php, html lang="tg", h1 from tg.json | path=/projects.php, lang=tg, h1 "Лоиҳаҳо" | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-02 | language switching | Open /projects.php?lang=en, click ҚАЗ | Still /projects.php, html lang="kk", h1 from kk.json | path=/projects.php, lang=kk, h1 "Жобалар" | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 | T-03 | language switching | Open /about.php?lang=ru, then /index.php without ?lang | Russian page; cookie lang HttpOnly, SameSite=Lax, 1 year | lang=ru, Russian nav labels, cookie lang=ru HttpOnly, Lax, 365 days | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 | T-04 | responsive layout | 5 pages at 320, 360, 768, 1024, 1440 px; at 360 px open the menu | No horizontal scroll; menu button toggles aria-expanded and shows 5 links | 25 combinations without horizontal scroll; aria-expanded false→true, 5 links visible | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 | T-05 | links | Collect every link on all pages in 3 languages and request internal ones | Internal links 200; new-tab links have noopener noreferrer | 30 anchors, 21 internal URLs all 200, 3 new-tab links with noopener noreferrer | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
-| T-06 | forms | /contact.php?lang=tg: empty name, e-mail "abc", click Send; again with JavaScript off | Blocked; both fields aria-invalid and Tajik errors; nothing stored | Blocked with JS and by the server without JS; Tajik err.name and err.email; log unchanged (first run FAIL: lost click, fixed) | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-06 | forms | /contact.php?lang=kk: empty name, e-mail "abc", click Send; again with JavaScript off | Blocked; both fields aria-invalid and Kazakh errors; nothing stored | Blocked with JS and by the server without JS; Kazakh err.name and err.email; log unchanged (first run FAIL: lost click, fixed) | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 | T-07 | forms | Valid name, e-mail and 20-character message, Send | Redirect to ?sent=1, confirmation, empty fields, one stored line | Redirect to /contact.php?sent=1, en confirmation, fields empty, 1 line stored (then removed) | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
-| T-08 | accessibility | Run axe-core 4.14 on 6 pages in en and tg | No serious or critical violation | 12 runs, no serious or critical violations (first run FAIL: label-content-name-mismatch, fixed) | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
-| T-09 | browser compatibility | Home page and language switch in desktop Chrome and Chrome with the Pixel 7 profile | Loads, switch works, no console errors | Works in both, no console errors; Firefox and Safari not available in this environment | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-08 | accessibility | Run axe-core 4.14 on 6 pages in en and kk | No serious or critical violation | 12 runs, no serious or critical violations (first run FAIL: label-content-name-mismatch, fixed) | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-09 | browser compatibility | Home page and the ҚАЗ language switch in desktop Chrome and Chrome with the Pixel 7 profile | Loads, switch works, no console errors | Works in both, no console errors; Firefox and Safari not available in this environment | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 | T-10 | error handling | Request /404.php?lang=ru (locally; /abc on the live site, see §9.2) | Status 404, html lang="ru", link to Home | HTTP 404, lang=ru, 1 Home link | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 | T-11 | deployed-site | Request http://<host>/ without following redirects, then https://<host>/ | 301 to https, then 200 | T11_OBSERVED | T11_RESULT | T11_ENV |
-| T-12 | deployed-site | 6 pages × 3 languages on the live site | 200 (404 page: 404), right lang, utf-8, translated title, Tajik letters | T12_OBSERVED | T12_RESULT | T12_ENV |
-| T-13 | privacy | Search the visible text of 18 pages for excluded data | None of Vahdat/Ваҳдат, Balami, gmail, +7, +992, 25B; privacy.omitted present | 18 pages, none found; omitted-details sentence present in tg, ru, en | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-12 | deployed-site | 6 pages × 3 languages on the live site | 200 (404 page: 404), right lang, utf-8, translated title, Kazakh letters (ә ғ қ ң ө ұ ү і) | T12_OBSERVED | T12_RESULT | T12_ENV |
+| T-13 | privacy | Search the visible text of 18 pages for excluded data | None of Vahdat/Ваҳдат, Balami, gmail, +7, +992, 25B; privacy.omitted present | 18 pages, none found; omitted-details sentence present in kk, ru, en | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 | T-14 | maintainability | Change "about.h1" in ru.json, reload /about.php?lang=ru, restore | New text shows without any HTML change | h1 "Обо мне (тест T-14)", ru.json restored byte-for-byte | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 | T-15 | content | Read About and Projects in en | All facts, interests, hobbies, plans; 3 cards, 3rd "coming soon" | 22 required items present; 3 cards, card 3 = "The next project will appear here." | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 
@@ -420,10 +424,10 @@ The tool, what it checked, and its real output or score.
 | Tool | What it checked | Result |
 | --- | --- | --- |
 | Lighthouse 12.8.2 (local, Chrome headless) | Performance, accessibility, best practices, SEO of 5 pages (404 not scored: Lighthouse refuses a 404 status) | 100 / 100 / 100 / 100 on every page; LCP 1.4 s; 23–26 KiB per page (Google Fonts were blocked in the test sandbox, so font bytes are not included) |
-| W3C Nu HTML Checker (vnu.jar, via html5validator) | 18 rendered pages (6 × tg/ru/en) | First run: 18 errors (spaces in the favicon data: URL) and 36 aria-label warnings; after fixes: 0 errors, 0 warnings |
-| axe-core 4.14.1 (in T-08) | WCAG A/AA rules on 6 pages in en and tg | First run: label-content-name-mismatch (serious) on every page; after fixes: no serious or critical violations |
+| W3C Nu HTML Checker (vnu.jar, via html5validator) | 18 rendered pages (6 × kk/ru/en) | First run: 18 errors (spaces in the favicon data: URL) and 36 aria-label warnings; after fixes: 0 errors, 0 warnings |
+| axe-core 4.14.1 (in T-08) | WCAG A/AA rules on 6 pages in en and kk | First run: label-content-name-mismatch (serious) on every page; after fixes: no serious or critical violations |
 | Link check (T-05) | Every link on 18 pages | 21 internal URLs, all HTTP 200; external links rel="noopener noreferrer" |
-| php -l and JSON key parity | Syntax of every PHP file; same keys in tg/ru/en | No syntax errors; 159 identical keys |
+| php -l and JSON key parity | Syntax of every PHP file; same keys in kk/ru/en | No syntax errors; 159 identical keys |
 
 ```text
 $ lighthouse http://127.0.0.1:8000/index.php?lang=tg --only-categories=performance,accessibility,best-practices,seo

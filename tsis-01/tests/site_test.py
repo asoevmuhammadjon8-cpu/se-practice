@@ -34,7 +34,7 @@ SITE_DIR = Path(__file__).resolve().parent.parent / "site"
 LANG_DIR = SITE_DIR / "lang"
 MESSAGES_LOG = SITE_DIR / "data" / "messages.log"
 
-LANGS = ["tg", "ru", "en"]
+LANGS = ["kk", "ru", "en"]
 # page key -> path; the five main pages appear in the main navigation in this order
 MAIN_PAGES = {
     "home": "/index.php",
@@ -48,7 +48,7 @@ TITLE_KEYS = {
     "home": "home.title", "about": "about.title", "projects": "projects.title",
     "contact": "contact.title", "privacy": "privacy.title", "notfound": "notfound.title",
 }
-TAJIK_LETTERS = ["ҳ", "ҷ", "ӣ", "ӯ", "қ", "ғ"]
+KAZAKH_LETTERS = ["ә", "ғ", "қ", "ң", "ө", "ұ", "ү", "і"]
 FORBIDDEN = ["Vahdat", "Ваҳдат", "Вахдат", "Balami", "Баламӣ", "gmail", "@gmail",
              "+7", "+992", "25B"]
 SE_PRACTICE_URL = "https://github.com/asoevmuhammadjon8-cpu/se-practice"
@@ -141,17 +141,17 @@ def t01_navigation(ctx):
 
 
 def t02_switch_to_tajik(ctx):
-    """T-02 [AC-03]: the ТОҶ link keeps the page and switches to Tajik."""
-    tg = ctx.dicts["tg"]
+    """T-02 [AC-03]: the ҚАЗ link keeps the page and switches to Kazakh."""
+    kk = ctx.dicts["kk"]
     page = ctx.new_page()
     goto(page, ctx.base + "/projects.php?lang=en")
-    page.locator(".lang-switch a[hreflang='tg']").click()
+    page.locator(".lang-switch a[hreflang='kk']").click()
     page.wait_for_load_state("domcontentloaded")
     path = urllib.parse.urlsplit(page.url).path
     lang, h1 = html_lang(page), h1_text(page)
     page.context.close()
-    ok = path == "/projects.php" and lang == "tg" and h1 == tg["projects.h1"]
-    msg = "path=%s, html lang=%s, h1=%r (expected %r)" % (path, lang, h1, tg["projects.h1"])
+    ok = path == "/projects.php" and lang == "kk" and h1 == kk["projects.h1"]
+    msg = "path=%s, html lang=%s, h1=%r (expected %r)" % (path, lang, h1, kk["projects.h1"])
     return ok, msg
 
 
@@ -199,7 +199,7 @@ def t04_responsive(ctx):
     for width in (320, 360, 768, 1024, 1440):
         page = ctx.new_page(viewport={"width": width, "height": 800})
         for path in MAIN_PAGES.values():
-            goto(page, ctx.base + path + "?lang=tg")  # tg has the longest words
+            goto(page, ctx.base + path + "?lang=kk")  # Kazakh has long words
             sw, iw = page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
             checked += 1
             if sw > iw:
@@ -277,25 +277,25 @@ def _log_snapshot():
     return MESSAGES_LOG.read_bytes() if MESSAGES_LOG.exists() else None
 
 
-def _invalid_form_state(page, tg):
-    """Return a list of problems with the invalid name/e-mail fields on a Tajik contact page."""
+def _invalid_form_state(page, kk):
+    """Return a list of problems with the invalid name/e-mail fields on a Kazakh contact page."""
     problems = []
     for field, key in (("name", "err.name"), ("email", "err.email")):
         inv = page.locator("#" + field).get_attribute("aria-invalid")
         err = norm(page.locator("#%s-error" % field).text_content())
-        if inv != "true" or err != tg[key]:
-            problems.append("%s: aria-invalid=%s error=%r (expected %r)" % (field, inv, err, tg[key]))
+        if inv != "true" or err != kk[key]:
+            problems.append("%s: aria-invalid=%s error=%r (expected %r)" % (field, inv, err, kk[key]))
     return problems
 
 
 def t06_form_errors(ctx):
-    """T-06 [AC-08]: invalid input is rejected with Tajik errors, with and without JavaScript."""
-    tg = ctx.dicts["tg"]
+    """T-06 [AC-08]: invalid input is rejected with Kazakh errors, with and without JavaScript."""
+    kk = ctx.dicts["kk"]
     problems = []
 
     # 1. With JavaScript: client-side validation, no request is sent.
     page = ctx.new_page()
-    goto(page, ctx.base + "/contact.php?lang=tg")
+    goto(page, ctx.base + "/contact.php?lang=kk")
     posts = []
     page.on("request", lambda r: posts.append(r.url) if r.method == "POST" else None)
     url_before = page.url
@@ -305,14 +305,14 @@ def t06_form_errors(ctx):
     page.wait_for_timeout(500)
     if page.url != url_before or posts:
         problems.append("JS on: navigated (url=%s, POSTs=%s)" % (page.url, posts))
-    problems += ["JS on: " + p for p in _invalid_form_state(page, tg)]
+    problems += ["JS on: " + p for p in _invalid_form_state(page, kk)]
     page.context.close()
 
     # 2. Without JavaScript: the server validates and stores nothing.
     local = is_local(ctx.base)
     log_before = _log_snapshot() if local else None
     page = ctx.new_page(java_script_enabled=False)
-    goto(page, ctx.base + "/contact.php?lang=tg")
+    goto(page, ctx.base + "/contact.php?lang=kk")
     page.fill("#name", "")
     page.fill("#email", "abc")
     with page.expect_navigation():
@@ -320,7 +320,7 @@ def t06_form_errors(ctx):
     status_ok = urllib.parse.urlsplit(page.url).path == "/contact.php" and "sent=1" not in page.url
     if not status_ok:
         problems.append("JS off: ended at %s" % page.url)
-    problems += ["JS off: " + p for p in _invalid_form_state(page, tg)]
+    problems += ["JS off: " + p for p in _invalid_form_state(page, kk)]
     page.context.close()
     if local:
         log_after = _log_snapshot()
@@ -332,7 +332,7 @@ def t06_form_errors(ctx):
 
     if problems:
         return False, "; ".join(problems)
-    return True, "JS on: no navigation; JS off: server answered; both show aria-invalid=true and tg err.name/err.email; " + store_msg
+    return True, "JS on: no navigation; JS off: server answered; both show aria-invalid=true and kk err.name/err.email; " + store_msg
 
 
 def t07_form_success(ctx):
@@ -388,7 +388,7 @@ def t07_form_success(ctx):
 
 
 def t08_axe(ctx):
-    """T-08: no serious/critical axe-core violations on six pages in en and tg."""
+    """T-08: no serious/critical axe-core violations on six pages in en and kk."""
     if not ctx.axe:
         raise Skip("no --axe path given")
     if not Path(ctx.axe).is_file():
@@ -397,7 +397,7 @@ def t08_axe(ctx):
     found = {}  # rule id -> list of pages
     minor = set()
     for path in ALL_PAGES.values():
-        for lang in ("en", "tg"):
+        for lang in ("en", "kk"):
             goto(page, ctx.base + path + "?lang=" + lang)
             page.wait_for_load_state("load")
             page.add_script_tag(path=ctx.axe)
@@ -417,7 +417,7 @@ def t08_axe(ctx):
 
 def t09_browsers(ctx):
     """T-09: Home page and language switch in desktop Chrome and Chrome emulating a Pixel 7."""
-    tg = ctx.dicts["tg"]
+    kk = ctx.dicts["kk"]
     profiles = [
         ("desktop Chrome %s" % ctx.browser.version, {"viewport": {"width": 1280, "height": 800}}),
         ("Chrome %s with Pixel 7 descriptor" % ctx.browser.version, dict(ctx.pw.devices["Pixel 7"])),
@@ -430,19 +430,19 @@ def t09_browsers(ctx):
         page.on("pageerror", lambda e: errors.append("pageerror: %s" % e))
         goto(page, ctx.base + "/index.php?lang=en")
         page.wait_for_load_state("load")
-        page.locator(".lang-switch a[hreflang='tg']").click()
+        page.locator(".lang-switch a[hreflang='kk']").click()
         page.wait_for_load_state("load")
         lang, h1 = html_lang(page), h1_text(page)
         page.context.close()
         tested.append(name)
-        if lang != "tg" or h1 != expected_h1(tg, "home"):
+        if lang != "kk" or h1 != expected_h1(kk, "home"):
             problems.append("%s: after switch html lang=%s h1=%r" % (name, lang, h1))
         if errors:
             problems.append("%s: console errors %s" % (name, errors))
     note = " [tested: %s; Firefox/WebKit not available here]" % " + ".join(tested)
     if problems:
         return False, "; ".join(problems) + note
-    return True, "Home loads and ТОҶ switch works, no console errors" + note
+    return True, "Home loads and ҚАЗ switch works, no console errors" + note
 
 
 def t10_not_found(ctx):
@@ -478,10 +478,10 @@ def t11_https_redirect(ctx):
 
 
 def t12_pages_all_languages(ctx):
-    """T-12: status, lang, charset, title for 6 pages x 3 languages; Tajik letters on the tg pages.
+    """T-12: status, lang, charset, title for 6 pages x 3 languages; Kazakh letters on the kk pages.
 
-    Each tg page must contain at least one Tajik-specific letter, and all six letters
-    (TAJIK_LETTERS) must appear across the tg pages taken together - a short page such as
+    Each kk page must contain at least one Kazakh-specific letter, and all six letters
+    (KAZAKH_LETTERS) must appear across the kk pages taken together - a short page such as
     Contact or 404 need not use every letter.
     """
     page = ctx.new_page()
@@ -509,21 +509,21 @@ def t12_pages_all_languages(ctx):
                 problems.append("%s: charset=%s" % (where, got["charset"]))
             if not got["title"].strip() or got["title"] != d[TITLE_KEYS[key]]:
                 problems.append("%s: title=%r" % (where, got["title"]))
-            if lang == "tg":
+            if lang == "kk":
                 text = page.locator("body").text_content().lower()
-                found = {c for c in TAJIK_LETTERS if c in text}
+                found = {c for c in KAZAKH_LETTERS if c in text}
                 tg_letters_seen |= found
                 if not found:
-                    problems.append("%s: no Tajik-specific letter (%s)" % (where, " ".join(TAJIK_LETTERS)))
+                    problems.append("%s: no Kazakh-specific letter (%s)" % (where, " ".join(KAZAKH_LETTERS)))
     page.context.close()
-    missing = [c for c in TAJIK_LETTERS if c not in tg_letters_seen]
+    missing = [c for c in KAZAKH_LETTERS if c not in tg_letters_seen]
     if missing:
-        problems.append("tg pages together: Tajik letters missing %s" % " ".join(missing))
+        problems.append("kk pages together: Kazakh letters missing %s" % " ".join(missing))
     if problems:
         return False, "; ".join(problems)
     return True, ("%d page/language combinations: status, lang, utf-8, translated title OK; "
-                  "every tg page has a Tajik letter, tg pages together contain %s") % (
-        checked, " ".join(TAJIK_LETTERS))
+                  "every kk page has a Kazakh letter, kk pages together contain %s") % (
+        checked, " ".join(KAZAKH_LETTERS))
 
 
 def t13_privacy(ctx):
@@ -545,7 +545,7 @@ def t13_privacy(ctx):
     page.context.close()
     if problems:
         return False, "; ".join(problems)
-    return True, "%d pages: none of the %d forbidden strings; privacy.omitted present in tg, ru, en" % (
+    return True, "%d pages: none of the %d forbidden strings; privacy.omitted present in kk, ru, en" % (
         checked, len(FORBIDDEN))
 
 
@@ -580,7 +580,7 @@ def t15_content(ctx):
     page = ctx.new_page()
     goto(page, ctx.base + "/about.php?lang=en")
     about = main_text(page)
-    required = ["KBTU", "Information Systems", "2nd year", "Almaty", "Tajik", "B2", "B1"]
+    required = ["KBTU", "Information Systems", "2nd year", "Almaty", "Kazakh", "B2", "B1"]
     required += [en["about.interest.%d" % i] for i in range(1, 8)]
     required += [en["about.hobby.%d" % i] for i in range(1, 7)]
     required += [en["about.plans.p1"], en["about.plans.p2"]]

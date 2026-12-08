@@ -18,7 +18,7 @@ package "site/ (deployed to InfinityFree htdocs)" {
     [contact_store.php\nvalidate + save] as Store
   }
   package "lang/" {
-    [tg.json] as TG
+    [kk.json] as KK
     [ru.json] as RU
     [en.json] as EN
   }
@@ -38,7 +38,7 @@ Privacy --> Header
 NotFound --> Header
 Header --> I18n
 Footer --> I18n
-I18n --> TG
+I18n --> KK
 I18n --> RU
 I18n --> EN
 Contact --> Store

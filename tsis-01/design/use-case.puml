@@ -5,7 +5,7 @@ actor "Course teacher" as T
 actor "Visitor\n(employer, classmate)" as V
 actor "Muhammad\n(site owner)" as O
 
-rectangle "Personal website (tg / ru / en)" {
+rectangle "Personal website (kk / ru / en)" {
   usecase "Read profile, study,\ninterests and plans" as UC1
   usecase "Browse projects" as UC2
   usecase "Switch language\n(stay on the same page)" as UC3

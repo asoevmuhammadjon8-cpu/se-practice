@@ -22,12 +22,12 @@ for f in lang/*.json; do python3 -m json.tool "$f" >/dev/null && echo "$f OK"; d
 ## Conventions
 
 - **Text**: every visible string, `<title>`, meta description and aria-label
-  lives in `lang/tg.json`, `lang/ru.json`, `lang/en.json`. All three files must
+  lives in `lang/kk.json`, `lang/ru.json`, `lang/en.json`. All three files must
   have exactly the same keys. Templates call `te('key')` (escaped) — never
   hard-code text in PHP or JS.
-- **Translations**: Tajik in correct Tajik Cyrillic (ғ ӣ қ ӯ ҳ ҷ), natural
-  wording; Russian neutral; English plain. Name: Muhammad / Муҳаммад (tg) /
-  Мухаммад (ru). "KBTU" in tg and en, "КБТУ" in ru. Levels B2, B1 as is.
+- **Translations**: Kazakh in correct Kazakh Cyrillic (ә ғ қ ң ө ұ ү һ і), natural
+  wording; Russian neutral; English plain. Name: Muhammad / Мұхаммад (kk) /
+  Мухаммад (ru). "KBTU" in kk and en, "КБТУ" in ru. Levels B2, B1 as is.
 - **Output**: escape everything with `e()` / `te()` (htmlspecialchars). Never
   echo raw input.
 - **Pages**: set `$page`, `$titleKey`, `$descKey`, then
@@ -45,7 +45,7 @@ for f in lang/*.json; do python3 -m json.tool "$f" >/dev/null && echo "$f OK"; d
 |----|-------|---------------------|
 | AC-01 | US-01 | Given the URL, when opened over HTTP, then it redirects to HTTPS and Home loads without certificate warnings |
 | AC-02 | US-01 | Given any language, when visiting About, Projects, Contact, Privacy, then education/major, interests, academic interests, hobbies, projects, plans, contact and privacy are found |
-| AC-03 | US-02 | Given Projects in English, when ТОҶ is chosen, then Projects is shown in Tajik and `<html lang>` is "tg" |
+| AC-03 | US-02 | Given Projects in English, when ҚАЗ is chosen, then Projects is shown in Kazakh and `<html lang>` is "kk" |
 | AC-04 | US-02 | Given Russian chosen earlier, when coming back without ?lang, then the site opens in Russian (cookie `lang`) |
 | AC-05 | US-03 | Given About, when read, then KBTU, Information Systems, 2nd year, Almaty, languages and the career goal are shown |
 | AC-06 | US-04 | Given Projects, when the se-practice link is clicked, then the GitHub repository opens in a new tab |
