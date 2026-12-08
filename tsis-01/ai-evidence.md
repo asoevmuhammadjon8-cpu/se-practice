@@ -153,3 +153,103 @@ Keep every cell to one or two sentences.
 Kept: the baseline, 12 FR, 7 NFR covering all seven qualities with measurable thresholds, 9 stories, 13 Given/When/Then criteria and the backlog; they match my facts and invent nothing. Changed before committing (report §2): the draft assumed a purely static site, but its own closing risk showed that a static form sends nothing. InfinityFree runs PHP, so the stack became HTML/CSS/JS with small PHP templates; FR-03 uses a cookie (the server can read it) instead of localStorage; FR-09 adds server-side validation; FR-10 stores the message in a file blocked by .htaccess; NFR-05 uses htmlspecialchars instead of textContent. Verified by reading every row against my facts and running python tests/check_tsis.py (L2, L3 PASS).
 
 ---
+
+
+## Exchange 2
+
+| | |
+| --- | --- |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | implementation |
+| Tool and model | Claude (claude.ai agent session) — sub-agent, model Claude Opus 5.5 (claude-opus-5-5), with a shell and file tools |
+| Date | 2026-12-08 |
+| Context given (files, requirements, constraints) | Facts and privacy decisions; FR-01..FR-12 and NFR-01..NFR-07 from report §2; the approved design tokens and layout from the Design canvas; target folder, allowed commands and the hosting (InfinityFree, PHP) |
+
+### Prompt
+
+```text
+Build the first version of a personal website. Write all files into the folder /home/claude/work/first-output/site/ (create it). Do not touch any other folder, do not use git, do not install anything. When you finish, run `php -l` on every PHP file and `python3 -m json.tool` on every JSON file, then reply with a short list of the files you created and anything you could not do.
+
+WHO: Muhammad, 2nd-year Information Systems student at KBTU (Kazakh-British Technical University), Almaty. Use ONLY these facts; invent nothing (no awards, jobs, grades, extra projects).
+- Languages: Tajik (native), English B2, Russian B1.
+- Academic interests: Software Engineering, Artificial Intelligence, Programming, Information Systems, Discrete Mathematics, Mathematical Statistics, Technology and Business.
+- Hobbies: gym and fitness, boxing, learning new technologies, programming and software development, business and entrepreneurship, personal and professional development.
+- Goal: become a professional software engineer and IT specialist; interested in AI, software development and business; wants to build his own technology company and useful products one day.
+- Projects: (1) this personal portfolio website (trilingual, built through a documented AI-assisted engineering process for the KBTU course AI-Driven Software Engineering); (2) se-practice, his GitHub repository of weekly software-engineering labs, https://github.com/asoevmuhammadjon8-cpu/se-practice ; (3) an empty card: "coming soon".
+- GitHub: https://github.com/asoevmuhammadjon8-cpu . No LinkedIn. No photo. NEVER publish: hometown, school name, e-mail, phone, address, student ID, grades.
+
+REQUIREMENTS (from the report; IDs must stay):
+FR-01 six pages: index.php (Home), about.php, projects.php, contact.php, privacy.php, 404.php; all but 404 in the main navigation.
+FR-02 a tg / ru / en switch on every page that reloads the SAME page in that language (links to the current page with ?lang=xx, keeping no other parameters).
+FR-03 remember the language in a cookie "lang" (1 year, path /, SameSite=Lax, HttpOnly); default en.
+FR-04 every interface string (navigation, buttons, headings, labels, validation messages, confirmation, <title>, meta description, aria-labels) comes from lang/tg.json, lang/ru.json, lang/en.json; no hard-coded visible text in the PHP templates. Same keys in all three files.
+FR-05 <html lang="tg|ru|en"> for the language shown; <meta charset="utf-8">.
+FR-06 About: KBTU, Information Systems, 2nd year, Almaty, languages with levels, academic interests, hobbies, future plans.
+FR-07 Projects: the three cards above; external links target=_blank rel="noopener noreferrer".
+FR-08 Contact: form (name, email, message) + GitHub link; no phone or address.
+FR-09 validation in the browser (JS, translated messages taken from the page, not hard-coded in JS) AND on the server (PHP): name required 2-80 chars, valid e-mail (filter_var), message 10-1000 chars; inline translated errors next to each field; aria-invalid and aria-describedby. Keep a hidden honeypot field "website" (if filled, pretend success, store nothing). Add a CSRF token in the PHP session.
+FR-10 on valid POST: append one JSON line {time, lang, name, email, message} to data/messages.log (create data/.htaccess with "Require all denied" and "Deny from all"), then redirect (POST-redirect-GET) to contact.php?sent=1 showing a translated confirmation. If writing fails, show a translated error instead of crashing.
+FR-11 Privacy page: what is shown (first name, city, university, interests, GitHub), what is not collected (no tracking, no analytics; only the cookie "lang" for the language and the PHP session cookie for the form), how messages are kept and that they are used only to reply.
+FR-12 root .htaccess: ErrorDocument 404 /404.php; force HTTPS with a 301 (RewriteCond %{HTTPS} off plus X-Forwarded-Proto check for proxies); Options -Indexes; basic security headers (X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, X-Frame-Options SAMEORIGIN). 404.php sends http_response_code(404).
+NFR-01 responsive, no horizontal scroll at 320/768/1024/1440 px; below 768 px the nav collapses into a menu button (aria-expanded, aria-controls) toggled by JS; without JS the links must still be reachable.
+NFR-03 WCAG AA: contrast >= 4.5:1, labels for every field, visible focus outlines, a "skip to content" link, aria-current="page" on the active link, landmark elements (header, nav, main, footer).
+NFR-05 escape every output with htmlspecialchars; never echo raw input.
+NFR-06 light: no frameworks, no images except inline SVG; fonts from Google Fonts with display=swap; total page < 500 KB.
+NFR-07 maintainable: includes/i18n.php (functions current_lang(), t($key) with en fallback, lang_url($lang)), includes/header.php, includes/footer.php, includes/contact_store.php; assets/css/style.css (CSS custom properties for colours); assets/js/main.js; README.md (what, how to run: php -S localhost:8000, how to deploy to InfinityFree htdocs via FTP/File Manager, licences) and AGENTS.md (scope, commands, conventions, acceptance criteria AC-01..AC-13 summary).
+
+DESIGN (approved mockup): dark "night ink" theme. Colours: background #0E131C, surface #161D2A, border #263044, stronger border #3A4660, text #E8ECF2, secondary text #B4BECD, muted #9AA6B8, accent apricot #F4A259 (text on accent #1A1206), status mint #7FD1B9, error #F09A86. Fonts: Unbounded 500/700 (headings), Onest 400/500/600 (body), JetBrains Mono 400/500 (small labels like "01 / study"). Logo text "muhammad." with the dot in apricot. Header: logo left, nav centre, language pill right (labels ТОҶ / РУС / ENG, active one filled apricot). Home: small mono greeting "// Салом · Привет · Hello", big H1 "I'm Muhammad — an Information Systems student at KBTU, on my way to software engineering." (translated) with KBTU in apricot, an intro line, two buttons (projects filled apricot, contact outlined), and a profile card on the right: a square apricot tile with a big "M" (no photo) and a definition list (studying / city / languages / now: building this site, with a mint dot). Under the hero a thin band with a repeating diamond ornament (inline SVG pattern, decorative, aria-hidden). Then sections numbered "01 / study", "02 / projects", "03 / outside class", "04 / next", each with a short teaser on Home and a link to the full page. Cards: rounded 16px, 1px border. Chips for interests and hobbies. Future plans card filled apricot. Footer: © 2026 Muhammad, Privacy, Source (GitHub link), language links.
+
+TRANSLATIONS: Tajik must use correct Tajik Cyrillic letters (ғ ӣ қ ӯ ҳ ҷ), natural wording, not word-for-word. Russian natural and neutral. English plain. Name: Muhammad / Муҳаммад (tg) / Мухаммад (ru). KBTU stays "KBTU" in tg and en, "КБТУ" in ru. Language level labels: B2, B1 kept as is.
+```
+
+### Response
+
+```text
+I built the first version of the site in /home/claude/work/first-output/site/ (18 files). `php -l` passes on all 10 PHP files and `python3 -m json.tool` passes on all 3 JSON files. Nothing outside that folder was touched, no git was used and nothing was installed.
+
+**Files created**
+- Pages: `index.php`, `about.php`, `projects.php`, `contact.php`, `privacy.php`, `404.php`
+- `includes/i18n.php`: `current_lang()`, `t()` (falls back to English), `lang_url()`, plus `e()`/`te()` for escaping and the two GitHub URL constants
+- `includes/header.php`, `includes/footer.php`
+- `includes/contact_store.php`: session, CSRF, validation, honeypot, saving to `data/messages.log`, redirect after sending
+- `lang/tg.json`, `lang/ru.json`, `lang/en.json`: 158 keys, identical in all three files
+- `assets/css/style.css` (colours as CSS custom properties), `assets/js/main.js` (menu toggle and form validation; error messages come from `data-msg` attributes in the page)
+- `.htaccess` (root) and `data/.htaccess` (`Require all denied` and `Deny from all`)
+- `README.md`, `AGENTS.md`
+
+**What I checked with a local `php -S` server**
+- All 6 pages × 3 languages: correct `<html lang>` and translated `<title>`; `404.php` returns status 404.
+- The `lang` cookie is set with a 1-year expiry, path `/`, HttpOnly and SameSite=Lax.
+- Invalid form input shows translated inline errors with `aria-invalid="true"`.
+- A wrong CSRF token shows a translated error.
+- Submitted values are escaped when shown again (`<script>` came back as `&lt;script&gt;`).
+- A filled honeypot gives a 303 redirect to `contact.php?sent=1` and stores nothing.
+- A valid post writes one UTF-8 JSON line, redirects, and shows the translated confirmation.
+- A failed write (forced) shows the translated error instead of crashing.
+- I deleted the test `messages.log` afterwards; `data/` now holds only `.htaccess`.
+
+**What I could not do or check**
+- **No browser:** layout at 320/768/1024/1440 px, the mobile menu, JS validation and colour contrast were not tested in a browser. The colour pairs used for text should pass 4.5:1, but I did not measure them.
+- **No Apache:** the `.htaccess` rules (HTTPS 301, ErrorDocument, headers, `Options -Indexes`) were not run on Apache. The PHP built-in server ignores them.
+- **Fonts:** I believe Unbounded and Onest include the Tajik letters (Cyrillic-ext), but I did not confirm it. If not, the browser uses a system font for those letters.
+- **AC-01..AC-13:** I didn't have the report's wording, so the table in `AGENTS.md` is my own summary built from the FR/NFR list. Check it against the report.
+- **Code licence:** not specified, so the README says none has been chosen yet. The font licences (SIL OFL 1.1) are listed.
+
+**Decisions to confirm**
+- The footer "Source" link points to the GitHub profile (https://github.com/asoevmuhammadjon8-cpu), because the site's own repository URL wasn't given.
+- The Privacy page also says fonts load from Google Fonts, so the browser connects to Google. I added this so the "no tracking" statement stays accurate.
+- The site assumes it lives at the domain root, because links and `ErrorDocument` use `/` paths. That fits InfinityFree `htdocs`.
+- The root `.htaccess` also blocks web access to `includes/` and `data/`. This wasn't in the requirements.
+- The README warns to turn on InfinityFree's SSL before uploading, because the HTTPS redirect would otherwise show visitors a certificate warning.
+
+**Translations to review:** Tajik "Донишгоҳи техникии Қазоқистону Бритониё" for Kazakh-British Technical University, and "Алмаато" for Almaty in Tajik ("Алматы" in Russian). A native speaker should proofread the Tajik.
+
+[The 18 files themselves are not repeated here: the folder site/ as committed in 25d0fe9, "tsis-01: first AI output, unchanged".]
+```
+
+### My evaluation
+
+<!-- What was right, what was wrong, what you used, what you changed, how you verified it. Write below this line -->
+
+Right: all 18 files work on php -S; every text is in lang/*.json with the same 158 keys; output is escaped with htmlspecialchars; CSRF, honeypot, POST-redirect-GET and a graceful storage error are there; it listed what it could not test. Wrong or missing: the confirmation says the message was "sent" although it is stored; the profile card lost "native" after Tajik; CSS hyphens:auto split "stu-dent" in the H1; AGENTS.md summarised AC-01..AC-13 in its own words instead of the report's; the footer "Source" link went to my profile, not to the site's code. I committed it unchanged as 25d0fe9 and fixed these in the clean-up (report §5.2). Verified by screenshots at 1440 px (en) and 390 px (tg) and by reading the en.json texts against my facts.
+
+---
