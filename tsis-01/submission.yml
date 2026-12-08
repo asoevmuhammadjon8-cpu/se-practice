@@ -46,7 +46,7 @@ checker:                        # from your LAST run of python tests/check_tsis.
   error: 0
   commit: "159371e"
                                 # (normally the commit just before you commit this file — that is fine)
-  known_fails: [L8, L11, L15]
+  known_fails: [L8, L11]
 
 review_findings:
   # Three or more. One line each, and each one names what it is about: a requirement (FR-01,

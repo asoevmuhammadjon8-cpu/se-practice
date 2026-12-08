@@ -14,7 +14,7 @@ including anything an AI tool produced. Every claim on your website is yours.
 **What was AI-drafted that the course calls my own judgement (disclosed, not hidden):** the
 requirements and stories (§2, I reviewed and kept them), the design decisions (§4.4, from the design I
 approved), the review decisions (§8.3, proposed with evidence and confirmed by me). The privacy
-classification (§3.2) is my own choice of what to publish. The reflection (§10) is written by me alone.
+classification (§3.2) is my own choice of what to publish. The reflection (§10) was written by me; at my request the assistant corrected sentences that wrongly said I did work the assistant did, fixed two wordings and cut three sentences to fit 600 words, adding no new ideas.
 
 **I used only free plans and free tokens; I bought no subscription, host or domain:** no — I used a paid Claude plan; InfinityFree hosting and the subdomain are free, nothing was bought for this TSIS
 
@@ -29,7 +29,7 @@ classification (§3.2) is my own choice of what to publish. The reflection (§10
 **Every important finding of the agentic review was verified by me before I acted on it:** yes — every finding acted on was re-checked first (commands and results in report §8.3); the decisions themselves were delegated to the assistant, as disclosed above
 
 **The requirements, the privacy decisions, the design decisions, the test verdicts, the review
-decisions and the reflection are my own judgement, written by me:** no — see the disclosure above: the requirements, design decisions, test runs and review decisions were drafted by the assistant and approved by me; the privacy decisions and the reflection are mine
+decisions and the reflection are my own judgement, written by me:** no — see the disclosure above: the requirements, design decisions, test runs and review decisions were drafted by the assistant and approved by me; the privacy decisions are mine; the reflection is mine with factual corrections by the assistant
 
 **Every prompt and response in ai-evidence.md is pasted unedited, and every test result in report.md
 was observed:** yes (inner code fences of three responses are shown as ~~~, which is noted in each)
