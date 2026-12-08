@@ -1,8 +1,8 @@
 # SIS #06 — Report
 
-**Name:**
-**Group:**
-**Date:**
+**Name:** Asoev Muhammadjon
+**Group:** Monday 16:00-19:00
+**Date:** 2026-12-08
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -13,14 +13,14 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Application (name, and what it does in one line) | |
-| The feature (one line) | |
-| Starting version (`new`, or the commit hash of the unchanged starting version) | |
-| Code-based stack (language, framework) | |
-| Low-code platform and plan | |
-| Assistant (tool) | |
-| Exact model (with its version, or `not displayed`) | |
-| Environment (OS, browser, editor, runtime versions) | |
+| Application (name, and what it does in one line) | ClassSpot - books spots in one small gym class ("Boxing Basics, Saturday 10:00", 12 places) |
+| The feature (one line) | Book 1-4 spots for a member, with name and spot rules, one booking per member and no overbooking |
+| Starting version (`new`, or the commit hash of the unchanged starting version) | new |
+| Code-based stack (language, framework) | JavaScript (ES modules), plain HTML page, no framework, no dependencies; Node.js runs the case script |
+| Low-code platform and plan | Google Sheets (formulas only), free Google account |
+| Assistant (tool) | Claude (claude.ai, agent session with a shell, GitHub and my computer's built-in browser) |
+| Exact model (with its version, or `not displayed`) | claude-opus-5-5 (Claude Opus 5.5) |
+| Environment (OS, browser, editor, runtime versions) | code: Linux container of the Claude session, Node.js v22.23.5, Python 3.13.18, headless Chromium (Playwright) for the screenshot; low-code: Claude desktop app built-in browser on my computer |
 
 ---
 
@@ -31,6 +31,14 @@ grader find your answers by them. You can add rows to any table, but never remov
 <!-- 150-250 words: who uses it, what problem it solves, what the feature does, what is in scope
      and what is out of scope. Write below this line -->
 
+I go to boxing classes, and small gyms often take bookings for a group class through chat messages: people write "+2 for Saturday", nobody counts properly, the class gets overbooked, and the same person ends up booked twice. **ClassSpot** is a tiny app for the person who runs one class (the coach or an administrator): a member's name and a number of spots go in, and the app either books them or explains why not.
+
+**The feature** is "book spots": a member asks for 1 to 4 spots (themselves plus up to three friends) in the class *Boxing Basics, Saturday 10:00*, which has 12 places. The app checks the name, checks the number of spots, refuses a second booking under the same name, and refuses a request that does not fit into the places left. Every answer shows the status, a message the user can act on, and how many places are left. A refused request changes nothing.
+
+**In scope:** one class, its capacity of 12, two fictional seed bookings (Aigerim 4, Daniyar 3, so 5 places left), the five rules of the contract, and the list of bookings.
+
+**Out of scope:** several classes or dates, cancelling or editing a booking, payments, accounts and log-in, e-mail or SMS, a real database, and any real member data. All names are fictional.
+
 ### 2.2 Acceptance criteria
 
 Four to six, AC1–AC6. **Kind:** `normal`, `invalid input` or `failure`. At least one `invalid input`
@@ -38,27 +46,29 @@ and one `failure`.
 
 | ID | Observable criterion | Kind | How I check it |
 | --- | --- | --- | --- |
-| AC1 | | | |
-| AC2 | | | |
-| AC3 | | | |
-| AC4 | | | |
+| AC1 | From the seed state (5 left), `Asel`, 2 spots shows **BOOKED**, "Booked 2 spots for Asel. 3 spots left." and Asel appears in the list | normal | T1 on both sides |
+| AC2 | 4 spots is accepted and 5 spots shows "Choose 1 to 4 spots." with places left unchanged | normal | T2, T3 |
+| AC3 | An empty, too short or non-letter name shows "Enter a name of 2-30 letters." and an invalid spot count (empty, 0, 5, 2.5, text) shows "Choose 1 to 4 spots."; nothing is added | invalid input | T3, T4, T5, T8 |
+| AC4 | A second request under a name already booked (case and spaces ignored) shows "Asel already has a booking." and places left stay the same | invalid input | T6 |
+| AC5 | A request for more spots than are left shows **REJECTED**, "Only 1 spot left." (or "Only N spots left.") and books nothing | failure | T7 |
 
 ### 2.3 Feature contract
 
 | Part | Specification |
 | --- | --- |
-| Inputs (types, allowed ranges) | |
-| Outputs | |
-| Rules | |
-| Error feedback | |
+| Inputs (types, allowed ranges) | `name`: text; after trimming outer spaces 2-30 characters, only letters (any alphabet), single spaces and hyphens. `spots`: whole number 1-4, given as text (`"2"`); `""`, `"0"`, `"5"`, `"2.5"`, `"two"` are invalid. State: capacity 12; seed bookings Aigerim 4, Daniyar 3 (5 spots left). |
+| Outputs | `status`: `BOOKED` or `REJECTED`; `message`: one sentence; `left`: places left after the request (whole number). On BOOKED the booking (name, spots) is added to the list. |
+| Rules | Checked in this order, the first that fails decides: R1 name valid; R2 spots valid; R3 no booking yet under the same name (compared trimmed, case-insensitive); R4 spots <= places left; R5 otherwise book it. A REJECTED request changes nothing. |
+| Error feedback | R1: "Enter a name of 2-30 letters." R2: "Choose 1 to 4 spots." R3: "<Name> already has a booking." R4: "Only N spots left." ("Only 1 spot left." for one; "The class is full." for zero). Success: "Booked N spots for <Name>. M spots left." (singular "spot" for 1). |
 
 Example data, at least three rows:
 
 | # | Input | Expected result |
 | --- | --- | --- |
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | seed state; `Asel`, `2` | BOOKED, "Booked 2 spots for Asel. 3 spots left.", left 3 |
+| 2 | seed state; `Asel`, `5` | REJECTED, "Choose 1 to 4 spots.", left 5 |
+| 3 | after Bek 4 (1 left); `Mira`, `2` | REJECTED, "Only 1 spot left.", left 1 |
+| 4 | seed state; `aigerim `, `1` | REJECTED, "Aigerim already has a booking.", left 5 |
 
 ---
 
@@ -143,14 +153,14 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | | |
-| T2 | | | | | | | |
-| T3 | | | | | | | |
-| T4 | | | | | | | |
-| T5 | | | | | | | |
-| T6 | | | | | | | |
-| T7 | | | | | | | |
-| T8 | | | | | | | |
+| T1 | normal | seed state; `Asel`, `2` | BOOKED, "Booked 2 spots for Asel. 3 spots left.", left 3 | (to run) |  | (to run) |  |
+| T2 | boundary | seed state; `Timur`, `4` (largest allowed) | BOOKED, "Booked 4 spots for Timur. 1 spot left.", left 1 | (to run) |  | (to run) |  |
+| T3 | boundary | seed state; `Timur`, `5` (one past the largest) | REJECTED, "Choose 1 to 4 spots.", left 5 | (to run) |  | (to run) |  |
+| T4 | invalid | seed state; name empty, `1` | REJECTED, "Enter a name of 2-30 letters.", left 5 | (to run) |  | (to run) |  |
+| T5 | invalid | seed state; `Asel`, `2.5` | REJECTED, "Choose 1 to 4 spots.", left 5 | (to run) |  | (to run) |  |
+| T6 | repeated | seed state; `Asel`, `2`, then the same `Asel`, `2` again | 1st BOOKED (left 3); 2nd REJECTED, "Asel already has a booking.", left 3, Asel listed once | (to run) |  | (to run) |  |
+| T7 | error | seed state; `Bek`, `4` (left 1), then `Mira`, `2` | Bek BOOKED (left 1); Mira REJECTED, "Only 1 spot left.", left 1 | (to run) |  | (to run) |  |
+| T8 | error | seed state; `<b>Ali</b>`, `1` (markup in the name) | REJECTED, "Enter a name of 2-30 letters.", left 5, no markup rendered | (to run) |  | (to run) |  |
 
 ---
 
