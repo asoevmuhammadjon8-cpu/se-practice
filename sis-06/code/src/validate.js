@@ -8,7 +8,8 @@ const NAME_PATTERN = /^\p{L}+(?:[ -]\p{L}+)*$/u;
 const SPOTS_PATTERN = /^[1-4]$/;
 
 export function validateName(raw) {
-  const name = String(raw ?? "").trim();
+  // NFC first: "José" typed as e + combining accent becomes one letter (finding 5).
+  const name = String(raw ?? "").normalize("NFC").trim();
   if (name.length < 2 || name.length > 30 || !NAME_PATTERN.test(name)) {
     return { ok: false, rule: "R1", message: NAME_ERROR };
   }
