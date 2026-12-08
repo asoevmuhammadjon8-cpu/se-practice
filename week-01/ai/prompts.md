@@ -1,69 +1,94 @@
 # Week 01 — Rocket prompt log
 
 **Tool:** Rocket (rocket.new), web version, free tier
-**Outcome:** I could not get past Rocket's sign-in, so no project was ever created.
-Everything below records what I tried and what happened.
+**Session:** 10 September 2026, about 17:49–18:12 (times taken from the screenshot files)
 
 ---
 
-## 1. Prompt I planned to paste (exactly as given in the README)
+## 1. Prompt I typed (exactly as given in the README)
 
 ```
 Build a small program that processes a list of student marks and prints:
 average, highest, lowest, and pass rate.
 ```
 
-**Status:** never submitted. The prompt box is only available after sign-in.
+## 2. Rocket's first reaction — screenshot #1
 
-## 2. Sign-in attempts
+`screenshots/01-prompt-score-and-question.png`
 
-| # | When (local, UTC+5) | Browser | Method | Result | Screenshot |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 7 Dec, ~22:20 | Claude desktop built-in browser | — | Sign-in dialog opened, not signed in | — |
-| 2 | 7 Dec, ~22:59 | Chrome | Continue with Google | Pop-up opened as blank `about:blank`, then "Something went wrong." | `screenshots/01-signin-error-google-chrome.png`, `screenshots/02-google-popup-blank.png` |
-| 3 | 8 Dec, ~21:23 | Chrome | Email + Terms box ticked + Continue | "Something went wrong." | `screenshots/03-signin-error-email-chrome.png` |
-| 4 | 8 Dec, ~21:25 | Chrome | Email, retry | "Something went wrong." | `screenshots/04-signin-error-email-retry.png` |
-| 5 | 8 Dec, ~22:55 | Claude desktop built-in browser (clean profile, no extensions) | Email + Terms + Continue, twice | "Something went wrong." | (same error as 03/04) |
+- **Agent detected prompt score: 63%**
+- Rocket said the score was good enough to build, but offered questions to make the
+  prompt more complete. It did not refuse to build.
 
-**What I found while debugging attempt 5:** the browser's network log shows no
-sign-in or OTP request leaving the page after clicking Continue. The only requests are
-page assets and analytics, plus one `GET /api/auth/session-status → 200`. The console showed no
-errors. The failure happens client-side, before Rocket's server is ever asked to send the
-one-time code. Because it also fails in a clean browser with no extensions, this is
-probably not caused by my ad blocker or cookies. It is more likely a bot or region check
-for my network in Almaty (Kazakhstan). I can't confirm that, because Rocket shows no
-reason.
+## 3. Questions Rocket asked me, and my answers
 
-## 3. Questions Rocket asked me
+| # | Rocket's question | Options offered | My answer |
+| --- | --- | --- | --- |
+| 1 | How do you want to enter the student marks? | Type them in manually · Upload a file (CSV/Excel) · Both options available · Other | **Type them in manually** ("Enter marks one by one or as a list in the app") |
+| 2 | What the project is for (purpose / audience) | — (not captured in a screenshot) | **Personal / learning project** ("Just for practice or personal use, no real users"). This answer is visible in screenshot #2 |
 
-None. Rocket never reached the prompt-scoring step.
+Other questions between these two were not captured in screenshots.
 
-## 4. Rocket's rewritten / enhanced prompt
+**Note (requirements engineering):** Rocket asked how the data gets in and who it is
+for. It never asked what counts as a valid mark, what the pass threshold is, how to
+round, or what to do with an empty or invalid list. Those are exactly the rules from
+Part 1 that decide correctness.
 
-Not produced, for the same reason.
+## 4. Rocket's rewritten / enhanced prompt — screenshot #2
 
-## 5. What the tool added that I never asked for
+`screenshots/02-rewritten-prompt-and-built-app.png`
 
-Cannot be observed. No app was generated.
+Final prompt score: **80%**. Rocket's text, word for word:
+
+> **Rocket Enhanced**
+>
+> A personal student marks calculator web app where you manually enter a list of marks
+> and instantly see computed statistics — average score, highest mark, lowest mark, and
+> pass rate — all displayed in a clean, easy-to-read results view.
+>
+> Building with Next.js and TypeScript.
+
+### What Rocket added by itself (never asked for)
+
+- **Tech stack:** a Next.js + TypeScript **web app**. I asked for "a small program".
+- **A name and branding:** "MarksCalc — Student marks statistics calculator".
+- **An adjustable pass threshold slider** (0–100, default 50). The spec fixes it at 50.
+- **A grade distribution bar chart** with its own letter bands it invented:
+  A (90–100), B (75–89), C (60–74), D (50–59), F (0–49).
+- **Pass / Fail badges** on every mark, a "Clear all" button, and a summary bar
+  (Total students / Passing / Failing / Pass threshold).
+- **Decimal marks** accepted (e.g. 84.5).
+
+## 5. Build and preview — screenshot #3
+
+`screenshots/03-app-running-case-A.png`. The running app with case A entered.
 
 ## 6. Test results on the Rocket app
 
-| Case | Input | Rocket output | Matches spec? |
+| Case | Input | What the app showed | Matches spec? |
 | --- | --- | --- | --- |
-| A | `85, 23, 45, 90, 92` | not run (no app) | — |
-| B | `88, 47, -5, 101, abc, 73, 50, , 100` | not run (no app) | — |
-| C | `10, 20, 30` | not run (no app) | — |
-| D | `abc, , xyz` | not run (no app) | — |
+| A | `85, 23, 45, 90, 92` | Total students 5 · Average **67.0%** · Highest 92 · Lowest 23 · Pass rate 60.0% (3 passing · 2 failing) | **Partly.** Values are correct, but the average is shown with 1 decimal (spec: 2, `67.00`) and with a `%` sign, although an average mark is not a percentage |
+| B | `88, 47, -5, 101, abc, 73, 50, , 100` | Not tested | — |
+| C | `10, 20, 30` | Not tested | — |
+| D | `abc, , xyz` | Not tested | — |
+
+**Why B–D are hard to test here:** the app takes one mark at a time in a numeric field
+labelled "Mark (0 – 100)". You cannot paste the list from case B or D, and a number
+field may not even let you type `abc` or an empty value. Whether it rejects `-5` and
+`101` or silently accepts them was not checked.
 
 ## 7. Follow-up fix prompt
 
-Not possible without an app.
+Not done. No follow-up prompt was sent. The defect I would fix first is the average
+format: `67.0%` should be `67.00`.
 
 ## 8. Code download
 
-None. There is no generated code and no preview link.
+Not downloaded. Evidence is the screenshots above.
 
-## 9. Next step
+## 9. Later sign-in attempts (December)
 
-I will ask in the course Teams channel whether another AI app builder may be used for Week 01.
-If allowed, I will redo Part 2 with it and update this file in the same PR.
+When I came back to finish this week in December, Rocket's sign-in failed every time
+("Something went wrong.", Google and email, two browsers). The network log showed no
+sign-in request ever being sent. Screenshots: `screenshots/signin-errors-dec/`. So I
+could not go back to test cases B–D or send the fix prompt.
