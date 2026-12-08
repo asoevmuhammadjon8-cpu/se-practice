@@ -20,7 +20,7 @@ Write GitHub's real issue and pull request numbers (`#4`, not "Issue 1") whereve
 | Test command | `cd week-13/app && npm test` |
 | My GitHub username | asoevmuhammadjon8-cpu |
 | My reviewer's GitHub username (reviews my PR) | nurassylgalym |
-| The classmate whose PR I review (GitHub username) | (to fill in: classmate not yet confirmed) |
+| The classmate whose PR I review (GitHub username) | nurassylgalym |
 | AI chat for Parts 7–8 (tool) | Claude (a separate chat context, no tools, no file access) |
 | Its exact model (with its version, or `not displayed`) | claude-opus-5-5 |
 
@@ -226,6 +226,7 @@ One row per commit on the branch. The message is the one you wrote, copied.
 | --- | --- |
 | Before (baseline) | A booking can last at most 120 minutes. |
 | After (branch) | 121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split the booking. |
+| After the merge (week-13, merge commit da702e4) | 121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split the booking. |
 
 ---
 
@@ -401,6 +402,152 @@ ok 21 - C7: bookings unchanged after the C2 and C3 checks
 # duration_ms 119.151029
 ```
 
+The same suite on `week-13` **after the merge** of PR #14 (merge commit da702e4, run at ac086fc, which only adds the `.gitignore`/package-name fixes from the review on #15): 21 tests, 21 pass, 0 fail.
+
+```text
+$ cd week-13/app && npm test
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: T1 valid free interval
+ok 1 - T1 valid free interval
+  ---
+  duration_ms: 0.979119
+  type: 'test'
+  ...
+# Subtest: T2 overlap with B1
+ok 2 - T2 overlap with B1
+  ---
+  duration_ms: 0.171756
+  type: 'test'
+  ...
+# Subtest: T3 blocked room
+ok 3 - T3 blocked room
+  ---
+  duration_ms: 0.083567
+  type: 'test'
+  ...
+# Subtest: T4 duration 0
+ok 4 - T4 duration 0
+  ---
+  duration_ms: 0.065484
+  type: 'test'
+  ...
+# Subtest: T5 duration 121
+ok 5 - T5 duration 121
+  ---
+  duration_ms: 0.13359
+  type: 'test'
+  ...
+# Subtest: T6 past start
+ok 6 - T6 past start
+  ---
+  duration_ms: 0.091144
+  type: 'test'
+  ...
+# Subtest: T7 adjacent to B2
+ok 7 - T7 adjacent to B2
+  ---
+  duration_ms: 0.110376
+  type: 'test'
+  ...
+# Subtest: T8 bookings unchanged after T1-T7
+ok 8 - T8 bookings unchanged after T1-T7
+  ---
+  duration_ms: 2.113787
+  type: 'test'
+  ...
+# Subtest: rule order: invalid_time before past_time (08:00, 0 min)
+ok 9 - rule order: invalid_time before past_time (08:00, 0 min)
+  ---
+  duration_ms: 0.467467
+  type: 'test'
+  ...
+# Subtest: rule order: past_time before too_long (08:00, 121 min)
+ok 10 - rule order: past_time before too_long (08:00, 121 min)
+  ---
+  duration_ms: 0.485884
+  type: 'test'
+  ...
+# Subtest: rule order: too_long before room_blocked
+ok 11 - rule order: too_long before room_blocked
+  ---
+  duration_ms: 0.253565
+  type: 'test'
+  ...
+# Subtest: rule order: room_blocked before overlap
+ok 12 - rule order: room_blocked before overlap
+  ---
+  duration_ms: 0.137326
+  type: 'test'
+  ...
+# Subtest: hostile or malformed durations are invalid_time
+ok 13 - hostile or malformed durations are invalid_time
+  ---
+  duration_ms: 0.198991
+  type: 'test'
+  ...
+# Subtest: end after 24:00 is invalid_time, ending exactly 24:00 is allowed
+ok 14 - end after 24:00 is invalid_time, ending exactly 24:00 is allowed
+  ---
+  duration_ms: 0.11346
+  type: 'test'
+  ...
+# Subtest: start equal to now is past_time
+ok 15 - start equal to now is past_time
+  ---
+  duration_ms: 0.078809
+  type: 'test'
+  ...
+# Subtest: ending exactly when B1 starts is not an overlap
+ok 16 - ending exactly when B1 starts is not an overlap
+  ---
+  duration_ms: 0.079724
+  type: 'test'
+  ...
+# Subtest: validateRequest is pure and returns minutes
+ok 17 - validateRequest is pure and returns minutes
+  ---
+  duration_ms: 0.094088
+  type: 'test'
+  ...
+# Subtest: C3: 121 minutes is too_long and says the limit
+ok 18 - C3: 121 minutes is too_long and says the limit
+  ---
+  duration_ms: 1.073008
+  type: 'test'
+  ...
+# Subtest: C3: the message names the duration that was typed, not a fixed number
+ok 19 - C3: the message names the duration that was typed, not a fixed number
+  ---
+  duration_ms: 0.173188
+  type: 'test'
+  ...
+# Subtest: C2: 120 minutes, the limit, is still available (ends 13:30)
+ok 20 - C2: 120 minutes, the limit, is still available (ends 13:30)
+  ---
+  duration_ms: 1.970352
+  type: 'test'
+  ...
+# Subtest: C7: bookings unchanged after the C2 and C3 checks
+ok 21 - C7: bookings unchanged after the C2 and C3 checks
+  ---
+  duration_ms: 0.720573
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132.563594
+```
+
 ### 5.3 Before and after
 
 <!-- What evidence/before.png and evidence/after.png show. Write below this line -->
@@ -474,33 +621,45 @@ After:
 
 | | |
 | --- | --- |
-| Reviewer (GitHub username) | |
+| Reviewer (GitHub username) | nurassylgalym |
 
 Copy each comment as written. **Changed:** what you changed in reply, or `no` and why.
 
 | # | The reviewer's comment | My answer | Changed |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | In `duration-feedback.test.js`, the two `assert.match` lines after the exact `assert.equal` on the message don't add anything — the equal already pins both numbers. Could drop them or keep them as documentation, either way. | Agreed that they are redundant while the exact `assert.equal` (line 15) stays. Kept on purpose: they document which part of the sentence is the limit (`120 minutes`) and which is what was typed (`^121 minutes`), and they still guard both if the exact sentence is ever relaxed. A new commit would also have landed after the approval at 031a1fa. ([reply on #14](https://github.com/asoevmuhammadjon8-cpu/se-practice/pull/14#issuecomment-7526777814)) | no: kept as documentation (the reviewer allowed either); the merged commit is exactly the approved 031a1fa |
+| 2 | The base is `week-13`, so #12 and #13 won't auto-close — don't forget to close them by hand after the merge, like you wrote. | Agreed: after merging I close both by hand with "Fixed by #14". ([reply on #14](https://github.com/asoevmuhammadjon8-cpu/se-practice/pull/14#issuecomment-7526777814)) | no code change: #12 and #13 closed by hand with "Fixed by #14" right after the merge da702e4 |
 
-**Decision:** approve / request changes / reject
+**Decision:** approve
 
 <!-- The reviewer's justification, as written on the PR. Write below this line -->
+
+Diff is small, focused, nothing outside `week-13/app/`. Approving.
+
+([review on #14](https://github.com/asoevmuhammadjon8-cpu/se-practice/pull/14#pullrequestreview-6246254731), APPROVED at 031a1fa, 8 December 2026. Before approving he ran `npm test` on the branch, 21/21, and checked C3, the C2 boundary, the rule order and the inputs `'0121'`, `'+121'` and `99999`.)
 
 ### 7.2 The review I gave
 
 | | |
 | --- | --- |
-| The pull request I reviewed (URL) | |
+| The pull request I reviewed (URL) | https://github.com/nurassylgalym/se-practice/pull/21 |
 
 | # | My comment | The author's answer | Changed |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | `check.test.ts` lines 73–74: the two `toContain` lines add nothing after the exact `toBe` on line 72, and on their own they are weak (`toContain('120')` passes for "1200" or "11:20"); drop them or word-bound them, e.g. `toMatch(/\b120 minutes\b/)` and `toMatch(/^121 minutes\b/)`. Not blocking. | no reply yet (checked 8 December 2026, 23:35) | not yet |
+| 2 | `check.test.ts` line 76: C2 is the boundary, but only the code, `isAvailable` and the message length are checked; pin the exact `Room A-101 is available 11:30-13:30.` so an off-by-one in `end` would be caught. | no reply yet (checked 8 December 2026, 23:35) | not yet |
+| 3 | `rules.ts` line 20: the number is the parsed duration (`'0121'` and `' 121 '` give "121 minutes", 150 gives "150 minutes"), good; but `120` is now a literal in the message and separately in `booking.ts` line 21 (`end - start > 120`), so the rule and the message could drift with no failing test; a shared `MAX_DURATION` would prevent it. Not blocking for #19. | no reply yet (checked 8 December 2026, 23:35) | not yet |
+| 4 | (review summary) `'+121'` is `invalid_time` "Enter a duration from 1 to 120 minutes." on both branches because `validation.ts` uses `/^-?\d+$/`; unchanged by the PR, but is it intended? If not, a separate issue. | no reply yet (checked 8 December 2026, 23:35) | not yet |
 
-**Decision:** approve / request changes / reject
+What I ran before deciding: `cd week-13/app && npm ci && npm test` on `week-13` (dba9eb9): 3 files, 86 passed; on `fix/duration-feedback` (7823527): 3 files, 88 passed; `tsc --noEmit` clean. C1–C7 by calling `checkRoom` on both branches: identical reason codes (C1 `invalid_time`, C2 `available` 11:30-13:30, C3 `too_long`, C4 `overlap`, C5 `room_blocked`, C6 `available` 13:00-14:00, C7 B1/B2 unchanged), only C3's message new. Unusual inputs: `'0121'` → `too_long` "121 minutes…", `'+121'`, `'1.5'` and `''` → `invalid_time`, all the same codes as on `week-13`. `booking.ts` (rule order) and `data.ts` (B1/B2) are not in the diff.
+
+**Decision:** approve
 
 <!-- My justification, as I wrote it on the PR. Write below this line -->
+
+All 88 tests pass, every C1–C7 reason code is identical before and after, and the diff is two focused files inside `week-13/app/src/check/` that change only the C3 message and add its regression test.
+
+([review on #21](https://github.com/nurassylgalym/se-practice/pull/21#pullrequestreview-6246896352), APPROVED at 7823527 with three inline comments. On his submission PR #22 I also left a COMMENT review ([link](https://github.com/nurassylgalym/se-practice/pull/22#pullrequestreview-6246936588)): `.gitignore` only covers `app/`, the package name `vite-react-typescript-starter`, a stale `app/AGENTS.md`, the A4 check failing after `npm ci`, the report and `submission.yml` now out of date after the review, and §10 disclosed as written by the assistant.)
 
 ---
 
@@ -785,22 +944,31 @@ The agent opens the PR as a **draft** and stops there. A person reviews the diff
 | Gate (deck slide 29) | Met | Evidence |
 | --- | --- | --- |
 | Issue is clear and linked to the PR | yes | #12 and #13 each have current and expected behaviour and acceptance criteria; PR #14's Problem section names both, and both issues show the PR link |
-| Diff is focused; no secrets or unrelated changes | yes | evidence/fix.diff: 3 files, all in week-13/app/, +42/-6; no key-like strings; booking logic and B1/B2 untouched |
-| Required tests pass and evidence is visible | yes | `npm test` on the branch: 21 tests, 21 pass, 0 fail (5.2); C1-C7 before and after in 5.1 and in the PR; before.png and after.png |
-| Reviewer questions are answered | no | no human review yet: the reviewer nurassylgalym was invited as a collaborator on 8 December and has not reviewed yet, so there are no questions to answer |
-| Human reviewer approves before merge | no | PR #14 shows "No reviews" (evidence/pr-opened.png); nobody may approve their own PR |
+| Diff is focused; no secrets or unrelated changes | yes | evidence/fix.diff: 3 files, all in week-13/app/, +42/-6; no key-like strings; booking logic and B1/B2 untouched; the reviewer confirmed "nothing outside `week-13/app/`" |
+| Required tests pass and evidence is visible | yes | `npm test` on the branch: 21 tests, 21 pass, 0 fail (5.2), confirmed by the reviewer's own run; C1-C7 before and after in 5.1 and in the PR; before.png and after.png; after the merge `week-13` also passes 21/21 (5.2) |
+| Reviewer questions are answered | yes | both points of the review on #14 answered in https://github.com/asoevmuhammadjon8-cpu/se-practice/pull/14#issuecomment-7526777814 (7.1); the five points of his review on #15 (https://github.com/asoevmuhammadjon8-cpu/se-practice/pull/15#pullrequestreview-6246235303) answered in https://github.com/asoevmuhammadjon8-cpu/se-practice/pull/15#issuecomment-7526835724, two fixed in ac086fc, two left with the reason |
+| Human reviewer approves before merge | yes | nurassylgalym APPROVED PR #14 at 031a1fa on 8 December 2026: https://github.com/asoevmuhammadjon8-cpu/se-practice/pull/14#pullrequestreview-6246254731; merged afterwards at exactly that head, no commit after the approval |
 
-**Decision:** NO MERGE
+**Decision:** MERGED
 
 | | |
 | --- | --- |
-| Merge commit (if merged) | none |
-| Blocker and next step (if NO MERGE) | Blocker: no review by a classmate yet. Next step: add the classmate as a collaborator, request their review on PR #14, answer every comment, and merge only after they approve |
+| Merge commit (if merged) | da702e4 (Merge pull request #14 from asoevmuhammadjon8-cpu/fix/duration-feedback, a regular merge commit into week-13); #12 and #13 then closed by hand with "Fixed by #14" |
+| Blocker and next step (if NO MERGE) | none: every gate is yes |
 
 `git log --oneline --graph -n 12` on `week-13`, after the decision:
 
 ```text
-* abe4145 week-13: evidence - issues #12/#13, the 121-minute message before and after, fix.diff
+* ac086fc week-13: untrack tests/__pycache__, ignore it one level up, rename package to smart-campus-week-13 (review on #15)
+*   da702e4 Merge pull request #14 from asoevmuhammadjon8-cpu/fix/duration-feedback
+|\  
+| * 031a1fa Add the C3 regression test for 121 minutes (#13)
+| * f56109a Explain the 120-minute limit for long requests (#12)
+* | 3612f24 week-13: record the reviewer nurassylgalym (invited as a collaborator)
+* | e998e5e week-13: submission.yml from the checker run at 5e5a2bd
+* | 5e5a2bd week-13: lab report sections 1-9, AI review and agent task, NO MERGE until the classmate review, AI disclosure
+* | abe4145 week-13: evidence - issues #12/#13, the 121-minute message before and after, fix.diff
+|/  
 * 58ed856 week-13: baseline with README and .gitignore
 * ce87bef Create week-01
 * b453cd7 Initial commit
@@ -810,13 +978,13 @@ The agent opens the PR as a **draft** and stops there. A person reviews the diff
 
 | | |
 | --- | --- |
-| Issue IDs | #12, #13 |
+| Issue IDs | #12, #13 (both closed by hand: "Fixed by #14") |
 | Branch | fix/duration-feedback (from week-13 at 58ed856) |
-| Commit IDs | f56109a (#12), 031a1fa (#13) |
+| Commit IDs | f56109a (#12), 031a1fa (#13), merge commit da702e4 |
 | Pull request | #14 https://github.com/asoevmuhammadjon8-cpu/se-practice/pull/14 (week-13 ← fix/duration-feedback) |
-| Reviewer | pending: no classmate review yet |
-| Test result | 21 tests, 21 pass, 0 fail; C1-C7 7/7 PASS, reason codes unchanged |
-| Final merge status | NO MERGE (PR #14 open, waiting for the classmate's approval) |
+| Reviewer | nurassylgalym, approve: https://github.com/asoevmuhammadjon8-cpu/se-practice/pull/14#pullrequestreview-6246254731 |
+| Test result | 21 tests, 21 pass, 0 fail on the branch and on week-13 after the merge; C1-C7 7/7 PASS, reason codes unchanged |
+| Final merge status | merged into week-13 as da702e4 |
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
@@ -824,14 +992,9 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| A1 | the C3 regression test is on fix/duration-feedback (031a1fa); PR #14 is NO MERGE, so week-13/app does not contain it yet. It turns PASS when PR #14 is merged after review |
-| L4 | same cause: 4.3 names app/tests/duration-feedback.test.js, which exists only on the unmerged branch |
-| L1 | my reviewer is nurassylgalym (invited as a collaborator on 8 December); the classmate whose PR I review is not confirmed yet |
-| L7 | no review received yet on PR #14 (no reviewer) |
-| L8 | I have not reviewed a classmate's PR yet |
-| L13 | the reflection is written by me, without the assistant, after the review |
+| L13 | section 10 (the reflection) is still empty at this run: it must be written by me, in my own words and without the assistant, so it was deliberately left blank. It turns PASS once I write it; I then rerun the checker and update `submission.yml` |
 
-The same unmerged branch is why `validate_submission.py` reports D12 now: 8.2 has 5 findings, 3 confirmed, but the checker counts only the 3 rows whose file exists on week-13 (two rows point at app/tests/duration-feedback.test.js). D12 also waits for the reviewer's username and the URL of the PR I review.
+A1, L1, L4, L7 and L8 from the previous run now PASS: PR #14 was merged after the classmate's approval (da702e4), so the C3 test is on `week-13`, and 1, 7.1 and 7.2 are filled in from the real reviews.
 
 ---
 
