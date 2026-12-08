@@ -73,7 +73,7 @@ require __DIR__ . '/includes/header.php';
                                    aria-describedby="<?= e($errId) ?>" aria-invalid="<?= $hasError ? 'true' : 'false' ?>"
                                    data-msg="<?= te('err.' . $name) ?>">
                         <?php endif; ?>
-                        <p class="field-error" id="<?= e($errId) ?>"><?= $hasError ? te($errors[$name]) : '' ?></p>
+                        <p class="field-error" id="<?= e($errId) ?>" aria-live="polite"><?= $hasError ? te($errors[$name]) : '' ?></p>
                     </div>
                 <?php endforeach; ?>
 

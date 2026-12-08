@@ -374,8 +374,9 @@ a:hover { color: var(--text); }
 .field input:focus-visible,
 .field textarea:focus-visible { border-color: var(--accent); }
 .field [aria-invalid="true"] { border-color: var(--error); }
-.field-error { margin: 0; min-height: 0; font-size: .9rem; color: var(--error) !important; }
-.field-error:empty { display: none; }
+/* FR-09: the error line always keeps its space (one line, even when empty), so
+   showing a message never moves the fields or the Send button below it. */
+.field-error { margin: 0; min-height: 1.6em; font-size: .9rem; color: var(--error) !important; }
 .contact-form .btn { justify-self: start; }
 
 .notice {

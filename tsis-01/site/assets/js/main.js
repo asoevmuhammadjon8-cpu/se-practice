@@ -66,9 +66,34 @@
         var fields = Array.prototype.slice.call(form.querySelectorAll('[data-msg]'));
         var status = document.getElementById('form-status');
 
+        // A blur caused by pressing the mouse/finger on another control (e.g. Send)
+        // happens between pointerdown and pointerup. Changing the layout then would
+        // move that control away from the pointer, and the click would be lost.
+        // So blur checks wait until the press is over (after its click has run).
+        var pointerHeld = false;
+        var pendingBlur = [];
+        function flushBlurChecks() {
+            var queue = pendingBlur;
+            pendingBlur = [];
+            queue.forEach(function (field) {
+                if (field.value.trim() !== '') { showFieldState(field, isValid(field)); }
+            });
+        }
+        document.addEventListener('pointerdown', function () { pointerHeld = true; }, true);
+        ['pointerup', 'pointercancel'].forEach(function (type) {
+            document.addEventListener(type, function () {
+                pointerHeld = false;
+                setTimeout(flushBlurChecks, 0); // runs after this press's click/submit
+            }, true);
+        });
+
         fields.forEach(function (field) {
             // Re-check on blur, and live once a field has been marked invalid.
             field.addEventListener('blur', function () {
+                if (pointerHeld) {
+                    if (pendingBlur.indexOf(field) === -1) { pendingBlur.push(field); }
+                    return;
+                }
                 if (field.value.trim() !== '') { showFieldState(field, isValid(field)); }
             });
             field.addEventListener('input', function () {

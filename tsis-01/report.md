@@ -334,24 +334,32 @@ looked.
 At least eight rows. **Kind:** `navigation`, `button`, `validation`, `metadata` or `content`: the
 first four each at least once. Use the columns of your three languages.
 
-| Element | Kind | Kazakh | Russian | English |
+| Element | Kind | Tajik | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Main navigation: Home (`nav.home`) | navigation | Асосӣ | Главная | Home |
+| Main navigation: About (`nav.about`) | navigation | Дар бораи ман | Обо мне | About |
+| Main navigation: Projects (`nav.projects`) | navigation | Лоиҳаҳо | Проекты | Projects |
+| Main navigation: Contact (`nav.contact`) | navigation | Тамос | Контакты | Contact |
+| Mobile menu button (`nav.menu`) | navigation | Меню | Меню | Menu |
+| Home button to projects (`home.cta_projects`) | button | Лоиҳаҳои ман | Мои проекты | See my projects |
+| Contact form submit button (`form.submit`) | button | Фиристодан | Отправить | Send message |
+| Validation: name (`err.name`) | validation | Номатонро ворид кунед (аз 2 то 80 аломат). | Введите имя (от 2 до 80 символов). | Please enter your name (2–80 characters). |
+| Validation: e-mail (`err.email`) | validation | Суроғаи дурусти почтаи электрониро ворид кунед. | Введите корректный адрес электронной почты. | Please enter a valid e-mail address. |
+| Validation: message length (`err.message`) | validation | Паёме аз 10 то 1000 аломат нависед. | Напишите сообщение длиной от 10 до 1000 символов. | Please write a message of 10–1000 characters. |
+| Confirmation after sending (`contact.sent`) | validation | Ташаккур! Паёми шумо қабул шуд. Ба почтаи электронии шумо ҷавоб медиҳам. | Спасибо! Ваше сообщение получено. Я отвечу вам по электронной почте. | Thank you! Your message has been received. I will reply by e-mail. |
+| Home page `<title>` (`home.title`) | metadata | Муҳаммад — донишҷӯи «Системаҳои иттилоотӣ» дар KBTU | Мухаммад — студент направления «Информационные системы» в КБТУ | Muhammad — Information Systems student at KBTU |
+| Home meta description (`home.description`) | metadata | Сомонаи шахсии Муҳаммад, донишҷӯи курси дуюми равияи «Системаҳои иттилоотӣ» дар KBTU, шаҳри Алмаато. | Личный сайт Мухаммада, студента второго курса направления «Информационные системы» в КБТУ, Алматы. | Personal website of Muhammad, a second-year Information Systems student at KBTU in Almaty. |
+| About lead sentence (`about.lead`) | content | Номам Муҳаммад аст. Ман донишҷӯи курси дуюми равияи «Системаҳои иттилоотӣ» дар KBTU (Донишгоҳи техникии Қазоқистону Бритониё) дар шаҳри Алмаато ҳастам. | Меня зовут Мухаммад, я студент второго курса направления «Информационные системы» в КБТУ (Казахстанско-Британский технический университет) в Алматы. | I'm Muhammad, a second-year Information Systems student at KBTU (Kazakh-British Technical University) in Almaty. |
+| 404 heading (`notfound.h1`) | content | Саҳифа ёфт нашуд | Страница не найдена | Page not found |
+| Privacy: omitted details (`privacy.omitted`) | content | Ман акс, зодгоҳ, мактаб, суроғаи почтаи электронӣ, рақами телефон, суроғаи хона, рақами донишҷӯӣ ва баҳоҳои худро нашр намекунам. | Я не публикую своё фото, родной город, школу, адрес электронной почты, номер телефона, домашний адрес, номер студенческого билета и оценки. | I do not publish my photo, hometown, school, e-mail address, phone number, home address, student ID or grades. |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
 | How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
+| How the switch keeps the visitor on the same page | The switch in the header of every page links to the same script with only ?lang=tg/ru/en (`lang_url()` in includes/i18n.php uses the current script name), the server renders that page in the chosen language and stores it in the cookie "lang"; tests T-02 and T-03 |
+| `lang` attribute per language | `<html lang="tg">`, `<html lang="ru">`, `<html lang="en">`, written by the server from current_lang(); the switch links also carry hreflang and lang; test T-12 |
 | UTF-8 and Kazakh letters checked on the deployed site | |
 
 ---
