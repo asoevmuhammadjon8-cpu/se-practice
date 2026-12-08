@@ -62,7 +62,7 @@ review_findings:
 
 honesty:
   free_plans_only: no
-  content_truthful: yes
+  content_truthful: no
   no_private_data_published: yes
   permissions_obtained: yes
   translations_reviewed: no

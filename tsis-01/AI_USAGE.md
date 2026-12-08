@@ -18,7 +18,7 @@ classification (§3.2) is my own choice of what to publish. The reflection (§10
 
 **I used only free plans and free tokens; I bought no subscription, host or domain:** no — I used a paid Claude plan; InfinityFree hosting and the subdomain are free, nothing was bought for this TSIS
 
-**Every fact about me on the website is true, and I checked every sentence the AI wrote about me:** TO BE ANSWERED BY MUHAMMAD
+**Every fact about me on the website is true, and I checked every sentence the AI wrote about me:** no — I checked most of the facts, but I still need to double-check some details, especially my English level, to make sure everything is accurate.
 
 **No student ID, home address, phone number, grades or documents are published:** yes
 
@@ -38,7 +38,7 @@ was observed:** yes (inner code fences of three responses are shown as ~~~, whic
 
 **Anything I accepted from the AI without fully understanding it:**
 <!-- Name the file and the part. You will be asked to explain your code at the defence. -->
-TO BE ANSWERED BY MUHAMMAD
+I accepted some AI suggestions about PHP security, CSRF protection, session and cookie settings, and .htaccess rules without fully understanding every technical detail. I understand their general purpose, but I still need to learn more about how they work. (Files: `site/includes/contact_store.php`, `site/includes/i18n.php`, `site/.htaccess`.)
 
 Signed: Asoev Muhammadjon
-Date: TO BE SIGNED BY MUHAMMAD
+Date: 2026-12-08
