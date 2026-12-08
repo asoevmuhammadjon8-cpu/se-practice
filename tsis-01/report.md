@@ -322,7 +322,7 @@ looked.
 | Unused code | Searched every PHP function, CSS rule group and JS handler for a caller (`grep -rhow`): all functions are used; removed the CSS `hyphens: auto` rule, which split "stu-dent" in the English H1 |
 | Placeholder text | `grep -rniE "lorem|todo|john doe|placeholder"` found none; the third project card is a deliberate, translated "coming soon" card (AC-07) |
 | Fabricated claims | Read all 159 keys of en.json against my facts: no invented awards, jobs or projects. Fixed: "Your message has been sent" (it is stored, not sent) → "received" in tg/ru/en; restored "(native)" after Tajik in the profile card; added the list of omitted details to the Privacy page (AC-11) |
-| Exposed secrets | `grep -rnE "sk-|ghp_|AKIA|password|api[_-]?key|secret" site` found nothing; no credentials, .env or keys; the checker's W2 passes |
+| Exposed secrets | `grep -rnE "sk-|ghp_|AKIA|password|api[_-]?key|secret" site` found only one README line telling me to use the FTP password from the hosting panel (an instruction, no value); no credentials, .env or keys; the checker's W2 passes |
 | Unnecessary packages | none found: no package.json, composer.json or vendor folder; no CSS or JS framework; only Google Fonts are loaded |
 
 ---
@@ -372,33 +372,46 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | NFR-05 | T-11 | AC01_RESULT |
+| AC-02 | FR-01, FR-06, FR-07, FR-08, FR-11 | T-01, T-15 | PASS |
+| AC-03 | FR-02, FR-05 | T-02 | PASS |
+| AC-04 | FR-03 | T-03 | PASS |
+| AC-05 | FR-06 | T-15 | PASS |
+| AC-06 | FR-07 | T-05 | PASS |
+| AC-07 | FR-07 | T-15 | PASS |
+| AC-08 | FR-09 | T-06 | PASS |
+| AC-09 | FR-10 | T-07 | PASS |
+| AC-10 | NFR-01, NFR-02 | T-04 | PASS |
+| AC-11 | FR-11, NFR-04 | T-13 | PASS |
+| AC-12 | FR-04, NFR-07 | T-14 | PASS |
+| AC-13 | FR-12 | T-10 | PASS |
 
 ### 7.2 Executed tests
 
 At least 12. **Category:** navigation, language switching, responsive layout, links, forms,
 accessibility, browser compatibility, error handling, deployed-site: all nine at least once.
-**Result:** `PASS` or `FAIL`, as observed.
+**Result:** `PASS` or `FAIL`, as observed. Automated in `tests/site_test.py`
+(`python3 tests/site_test.py --base <url> --axe <axe.min.js>`). First run: 11 PASS, 3 FAIL (T-06, T-08,
+T-12), fixed in commits 9bd05a0 and 75ed8a1 (ai-evidence.md, Exchanges 3–5); the results below are the
+run after the review fixes (824d2f5).
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | navigation | From each of the 5 main pages follow every main-menu link | Each target shows its own h1 | 25 links followed from 5 pages, every h1 as expected | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-02 | language switching | Open /projects.php?lang=en, click ТОҶ | Still /projects.php, html lang="tg", h1 from tg.json | path=/projects.php, lang=tg, h1 "Лоиҳаҳо" | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-03 | language switching | Open /about.php?lang=ru, then /index.php without ?lang | Russian page; cookie lang HttpOnly, SameSite=Lax, 1 year | lang=ru, Russian nav labels, cookie lang=ru HttpOnly, Lax, 365 days | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-04 | responsive layout | 5 pages at 320, 360, 768, 1024, 1440 px; at 360 px open the menu | No horizontal scroll; menu button toggles aria-expanded and shows 5 links | 25 combinations without horizontal scroll; aria-expanded false→true, 5 links visible | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-05 | links | Collect every link on all pages in 3 languages and request internal ones | Internal links 200; new-tab links have noopener noreferrer | 30 anchors, 21 internal URLs all 200, 3 new-tab links with noopener noreferrer | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-06 | forms | /contact.php?lang=tg: empty name, e-mail "abc", click Send; again with JavaScript off | Blocked; both fields aria-invalid and Tajik errors; nothing stored | Blocked with JS and by the server without JS; Tajik err.name and err.email; log unchanged (first run FAIL: lost click, fixed) | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-07 | forms | Valid name, e-mail and 20-character message, Send | Redirect to ?sent=1, confirmation, empty fields, one stored line | Redirect to /contact.php?sent=1, en confirmation, fields empty, 1 line stored (then removed) | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-08 | accessibility | Run axe-core 4.14 on 6 pages in en and tg | No serious or critical violation | 12 runs, no serious or critical violations (first run FAIL: label-content-name-mismatch, fixed) | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-09 | browser compatibility | Home page and language switch in desktop Chrome and Chrome with the Pixel 7 profile | Loads, switch works, no console errors | Works in both, no console errors; Firefox and Safari not available in this environment | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-10 | error handling | Request /404.php?lang=ru (locally; /abc on the live site, see §9.2) | Status 404, html lang="ru", link to Home | HTTP 404, lang=ru, 1 Home link | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-11 | deployed-site | Request http://<host>/ without following redirects, then https://<host>/ | 301 to https, then 200 | T11_OBSERVED | T11_RESULT | T11_ENV |
+| T-12 | deployed-site | 6 pages × 3 languages on the live site | 200 (404 page: 404), right lang, utf-8, translated title, Tajik letters | T12_OBSERVED | T12_RESULT | T12_ENV |
+| T-13 | privacy | Search the visible text of 18 pages for excluded data | None of Vahdat/Ваҳдат, Balami, gmail, +7, +992, 25B; privacy.omitted present | 18 pages, none found; omitted-details sentence present in tg, ru, en | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-14 | maintainability | Change "about.h1" in ru.json, reload /about.php?lang=ru, restore | New text shows without any HTML change | h1 "Обо мне (тест T-14)", ru.json restored byte-for-byte | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
+| T-15 | content | Read About and Projects in en | All facts, interests, hobbies, plans; 3 cards, 3rd "coming soon" | 22 required items present; 3 cards, card 3 = "The next project will appear here." | PASS | Local: php -S (PHP 8.3), Chrome 158 headless via Playwright, Linux, 2026-12-08 |
 
 ### 7.3 Automated checks
 
@@ -406,10 +419,28 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| Lighthouse 12.8.2 (local, Chrome headless) | Performance, accessibility, best practices, SEO of 5 pages (404 not scored: Lighthouse refuses a 404 status) | 100 / 100 / 100 / 100 on every page; LCP 1.4 s; 23–26 KiB per page (Google Fonts were blocked in the test sandbox, so font bytes are not included) |
+| W3C Nu HTML Checker (vnu.jar, via html5validator) | 18 rendered pages (6 × tg/ru/en) | First run: 18 errors (spaces in the favicon data: URL) and 36 aria-label warnings; after fixes: 0 errors, 0 warnings |
+| axe-core 4.14.1 (in T-08) | WCAG A/AA rules on 6 pages in en and tg | First run: label-content-name-mismatch (serious) on every page; after fixes: no serious or critical violations |
+| Link check (T-05) | Every link on 18 pages | 21 internal URLs, all HTTP 200; external links rel="noopener noreferrer" |
+| php -l and JSON key parity | Syntax of every PHP file; same keys in tg/ru/en | No syntax errors; 159 identical keys |
 
 ```text
-(paste here)
+$ lighthouse http://127.0.0.1:8000/index.php?lang=tg --only-categories=performance,accessibility,best-practices,seo
+index    {'performance': 100, 'accessibility': 100, 'best-practices': 100, 'seo': 100}  LCP 1.4 s  Total size was 26 KiB
+about    {'performance': 100, 'accessibility': 100, 'best-practices': 100, 'seo': 100}  LCP 1.4 s  Total size was 25 KiB
+projects {'performance': 100, 'accessibility': 100, 'best-practices': 100, 'seo': 100}  LCP 1.4 s  Total size was 24 KiB
+contact  {'performance': 100, 'accessibility': 100, 'best-practices': 100, 'seo': 100}  LCP 1.4 s  Total size was 26 KiB
+privacy  {'performance': 100, 'accessibility': 100, 'best-practices': 100, 'seo': 100}  LCP 1.4 s  Total size was 23 KiB
+
+$ html5validator --root rendered/ --format text     (first run, before the fix)
+Error: Bad value  for attribute "href" on element "link": Illegal character in scheme data: space is not allowed.   (x18, line 14)
+$ java -jar vnu.jar --skip-non-html rendered/       (after commit 824d2f5)
+(no output) exit 0
+
+$ python3 tests/site_test.py --base http://127.0.0.1:8000 --axe axe.min.js     (after commit 824d2f5)
+T-08 | PASS | 12 page/language runs, no serious or critical violations
+SUMMARY | 15 tests: 14 PASS, 0 FAIL, 1 SKIP | base http://127.0.0.1:8000
 ```
 
 ### 7.4 Manual user test
@@ -424,16 +455,19 @@ With at least one other person. Their role, not their name.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| HTTPS | HTTPS_STATUS | .htaccess 301 redirect to https (honours InfinityFree's X-Forwarded-Proto) and HSTS; test T-11 on the live site |
+| Input validation | done | Browser and server checks (name 2–80, valid e-mail via filter_var, message 10–1000, CRLF counted as one character); non-string or invalid UTF-8 rejected; CSRF token; honeypot; 1 message per visitor per minute and a 1 MB log cap; T-06, T-07, review R-01/R-04 |
+| Secret handling | done | No credentials, keys or .env anywhere in the repository (checker W2; grep in §5.2); the hosting password is typed only by me in the browser and never committed |
+| Authentication (`none`, or the threat model) | none | The site has no login; there is no private content to protect. The only stored data (messages) is outside the web: data/.htaccess and a root rewrite deny it |
+| Graceful failure | done | A failed write shows a translated error (err.store) instead of a crash; missing translation keys fall back to English; unknown URLs get the translated 404 page; the menu works even if main.js fails (R-02); no images that can break |
+| Backup of source files | done | Every change is committed to GitHub (branch tsis-01, PR #16); the deployed files are a copy of tsis-01/site at the release tag |
 
 ---
 
 ## 8. Task 7 — AI workflow and agentic review
+
+> **Disclosure.** The decisions in §8.3 were proposed by the assistant with its reasons and the
+> evidence; REVIEW_CONFIRMATION. They are listed in AI_USAGE.md.
 
 ### 8.1 Context engineering
 
@@ -441,10 +475,10 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | Every prompt after planning quoted the IDs and text of FR-01..FR-12 and NFR-01..NFR-07 (Exchange 2) or pointed to report.md §2.2–2.3 with the acceptance criteria AC-01..AC-13 (Exchanges 3, 6) |
+| Repository map | The paths of the site files (pages, includes/, lang/, assets/, .htaccess, data/) and of tests/site_test.py, the working folder and the files allowed to change (Exchanges 2–6) |
+| Constraints | Free InfinityFree hosting (PHP, Apache, mail() disabled), no frameworks or new dependencies, every text in lang/*.json, facts only from my list, private details never published, no git in the sub-agents |
+| Relevant files | The failing test output, the validator line and the exact markup in question (Exchanges 4, 5); the design tokens and layout of the approved design canvas (Exchange 2); the last test result for the reviewer (Exchange 6) |
 
 ### 8.2 The agentic review
 
@@ -452,8 +486,21 @@ The prompt you sent the reviewing agent, exactly. It reviews the code against yo
 security, accessibility and maintainability.
 
 ```text
-(paste here)
+You are a senior code reviewer. Review the code of a small trilingual personal website before it is deployed. Do NOT change any file; this is a read-only review.
+
+Code: /home/claude/se-practice/tsis-01/site/ (PHP 8 templates, lang/tg.json, ru.json, en.json, assets/css/style.css, assets/js/main.js, .htaccess, data/.htaccess, README.md, AGENTS.md). Requirements and acceptance criteria: /home/claude/se-practice/tsis-01/report.md sections 2.2 (FR-01..FR-12, NFR-01..NFR-07) and 2.3 (AC-01..AC-13). Tests: /home/claude/se-practice/tsis-01/tests/site_test.py (last local run: 14 PASS, 0 FAIL, 1 SKIP). A local copy runs at http://127.0.0.1:8000 (php -S; it ignores .htaccess). Target host: InfinityFree free hosting (Apache, PHP 8, HTTPS via its free certificate, PHP mail() disabled).
+
+Review against four areas and be concrete:
+1. Requirements: does the code meet each FR and NFR and each AC? Name any that are not met or only partly met.
+2. Security: input validation, output escaping (XSS), CSRF, session and cookie flags, the honeypot, file storage of messages (path, locking, size limits, log injection, denial of service by filling the disk), .htaccess (HTTPS redirect behind InfinityFree's proxy, protection of data/ and includes/, security headers), information leaks in errors.
+3. Accessibility: WCAG 2.1 AA — landmarks, headings order, labels, error announcement, focus management, keyboard use of the mobile menu, contrast of the colours in style.css, lang attributes, reduced motion.
+4. Maintainability: structure, duplication, naming, comments, how easy it is to add a fourth language or change a text, dead code, README/AGENTS accuracy.
+
+Output format: a numbered list of findings. For each: an ID (R-01, R-02, ...), severity (high / medium / low), the file and line(s), what is wrong, the evidence (quote the code or a command you ran and its output), and a concrete suggested fix. Then a short list of things you checked and found fine. Do not pad: only report findings you have verified in the code; say "not verified" if you are guessing.
 ```
+
+The reviewer was a separate sub-agent that had not written the code; its complete answer is Exchange 6
+in ai-evidence.md. Every finding acted on was re-checked first (commands and results in the Evidence column).
 
 ### 8.3 Suggestions and decisions
 
@@ -461,11 +508,16 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | R-01: limit how many messages can be stored (disk could be filled by a bot) | accepted | Free hosting has a small quota; a 1 MB cap and one message per visitor per minute (hashed IP) stop a flood | 824d2f5 includes/contact_store.php; two posts in a row: 1st → ?sent=1, 2nd → "Please wait a minute…" |
+| 2 | R-02: the mobile menu is dead if main.js fails to load | accepted | NFR-01 says links must stay reachable without JS; the js class is now set by main.js itself | 824d2f5; main.js blocked in Chrome at 360 px → nav links visible: True |
+| 3 | R-03: form field borders 1.97:1, WCAG 1.4.11 needs 3:1 | accepted | NFR-03 (WCAG AA); new --field-border #6B7A95 | 824d2f5 style.css; T-08 PASS |
+| 4 | R-04: browser and server count line breaks differently | accepted | A valid 999-character message could be refused by the server (FR-09) | 824d2f5 post_field() normalises CRLF to LF |
+| 5 | R-05, R-07, R-08, R-11: HSTS and CSP headers, strict session mode, hide X-Powered-By and deny .md/.log, hide the decorative arrow from screen readers | accepted | Cheap hardening matching NFR-05 and NFR-03; CSP needs no inline script after R-02 | 824d2f5 .htaccess, contact_store.php, style.css; vnu 0 errors |
+| 6 | R-09: focus order on mobile; the reviewer said to move the language nav before the main nav in the DOM | corrected | Moving it in the DOM would break the focus order on desktop, where the language switch is on the right; instead the mobile CSS puts the switch after the opened menu, so DOM, focus and visual order match on both | 824d2f5 style.css; Tab order at 360 px: Home, About, Projects, Contact, Privacy, ТОҶ, РУС, ENG |
+| 7 | R-12: add a retention period and self-host the fonts | corrected | Retention sentence added in all three languages; self-hosting three font families was not done now (disclosed on the Privacy page; listed as a known limitation) | 824d2f5 lang/*.json privacy.messages.text |
+| 8 | R-13: move language names out of the JSON files into a PHP map | rejected | FR-04 requires all interface text in lang/*.json; a fourth language is not planned, so the duplication of 6 endonyms is acceptable | report §2.2 FR-04 |
+| 9 | R-14, R-15: generate cards and lists from arrays, add a router.php for local runs, drop the AC table from AGENTS.md | rejected | Working, tested code close to the deadline; a router.php would be a file that is never used in production; the 404 path is tested on the live site instead (§9.2) | 14 PASS / 0 FAIL locally; §9.2 |
+| 10 | Exchange 3 (testing): T-12 should demand all six Tajik letters on every page | rejected | Short pages have no word with ғ or ӯ; the check now requires the six letters across all Tajik pages | 75ed8a1 tests/site_test.py; T-12 PASS |
 
 ---
 
