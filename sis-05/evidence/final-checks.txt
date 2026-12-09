@@ -1,0 +1,42 @@
+$ node --version
+v22.23.5
+$ npm test
+> classspot@1.0.0 test
+> node --test tests/contract.test.js tests/risks.test.js
+ok 1 - R1 contract T1
+ok 2 - R1 contract T2
+ok 3 - R1 contract T3
+ok 4 - R1 contract T4
+ok 5 - R1 contract T5
+ok 6 - R1 contract T6
+ok 7 - R1 contract T7
+ok 8 - R1 contract T8
+ok 9 - R1 a rejected request leaves the seed bookings unchanged
+ok 10 - R1 the class can be filled exactly to 12 and then reports full
+ok 11 - R2 'İsa' then 'isa' is one person: the second booking is rejected
+ok 12 - R2 'isa' then 'İSA' is one person too
+ok 13 - R2 the fix does not merge different names: 'Żaneta' and 'Zaneta' both book
+ok 14 - R2 plain case-insensitive matching still holds: 'ASEL' after 'Asel' is rejected
+# tests 14
+# pass 14
+# fail 0
+exit code: 0
+$ node run-cases.mjs | grep -c "^MATCH"; node run-cases.mjs | tail -1
+10
+all steps match the expected results
+$ (Node 18) node --version; node --test tests/contract.test.js tests/risks.test.js | grep "^# "
+v18.20.8
+# tests 14
+# pass 14
+# fail 0
+$ (Node 18) node run-cases.mjs | tail -1
+all steps match the expected results
+$ python3 -m http.server 8000 --bind 127.0.0.1   (README run command after the fix, in the background)
+$ curl -s http://127.0.0.1:8000/ | grep -o "<title>.*</title>"
+<title>ClassSpot - Boxing Basics</title>
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/src/logic.js
+200
+--- server log:
+Serving HTTP on 127.0.0.1 port 8000 (http://127.0.0.1:8000/) ...
+127.0.0.1 - - [09/Dec/2026 18:06:53] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:06:53] "GET /src/logic.js HTTP/1.1" 200 -
