@@ -5,7 +5,7 @@
 
   Rules the checker relies on:
   - Do not delete, rename or renumber the ## headings, the ### headings, or the **Label:** words.
-  - Replace every "(write here)" and "(paste here)". None may be left when you submit.
+  - Replace every template marker. None may be left when you submit.
   - Comments like this one are ignored by the word counter. Delete them or leave them.
 -->
 
@@ -37,7 +37,17 @@
 <!-- 350–400 words. Your answer to the question, the trade-offs, and how it applies to your
      scenario. Explain at least two engineering decisions and why they fit the scenario. -->
 
-(write here)
+Engineering methods reduce MarkCheck's total cost mainly by making the later, longer phase cheaper, not by making the first version faster. Two costs must be kept apart: the developers' time (constraint 1: two students, one semester, no budget) and the harm to users, where a false "you are safe" result can mean a failed course. Fast, unchecked code looks cheaper only if the second cost is ignored.
+
+For custom software, Sommerville reports that maintenance usually costs more than development (verification row 1). MarkCheck will change every academic year (constraint 2), and change costs money because finished work has to be redone (verification row 2). I assume a three-year life (fictional) and a one-page handover note, because the two developers will move on.
+
+**Decision 1 — one validated rules file.** All weights and pass thresholds live in one versioned file, read by one calculation function. A rule change means editing that file, visible in Git history. I rejected a coordinator editing screen: it needs a server, login and a database that one semester cannot pay for, and a typo there could itself produce the dangerous false result. The file is checked on load: weights must add up to 100% and thresholds must be in range, otherwise the app refuses to calculate. Trade-off: the coordinator depends on a developer for each yearly update.
+
+**Decision 2 — tests aimed at the risk, with answers from the coordinator.** Tests cover worked examples, scores exactly at the pass threshold, rounding, missing scores and wrong scales (a score out of 30 typed as a percentage). The expected answers come from the coordinator, so a developer's misreading of a rule is not copied into the tests. Running tests is cheap; writing them and updating each year's expected values is not, so that time is planned. Trade-off: fewer features in the first semester.
+
+**Decision 3 — no stored data.** Everything is calculated in the browser and no grades are saved, which removes hosting, security and personal-data costs. The "minimum final score needed" is shown as "at least X", rounded upward, with the rules version.
+
+Is AI code generation always cheaper? No. It can shorten the writing of interface boilerplate, but it does not shorten reading, testing and maintaining the code, where most of a custom system's cost lies. If the same AI writes the code and its tests, both can share one wrong reading of a rule.
 
 ## 3. Review
 
@@ -45,20 +55,36 @@
      checks and your two substantive revisions, each with a reason. Point at the rows of the
      tables in section 9 ("verification row 2", "change-log row 1"). -->
 
-(write here)
+Prompt B (exchange B2) raised fifteen points. I accepted ten (1, 2, 3, 4, 6, 7, 8, 10, 13, 15), qualified four and rejected one. The decisions were proposed by the assistant and accepted by me without change; AI_USAGE.md says so.
+
+The qualified points: the lifetime is unknown, so I assume three years instead of claiming one (5); re-running tests is cheap but maintaining them is not (9); AI does save time on boilerplate (11); a coordinator spreadsheet is a fair alternative, but it checks neither inputs nor rules, so MarkCheck stays, kept small (12). I rejected point 14 on substance: it said my five ideas were not visible, but they were in Prompt A; the reviewer only saw the draft.
+
+Source checks. Row 1: the draft said maintenance is "a large share" of cost; Sommerville ch. 9 says maintenance usually exceeds development, but only for custom systems — qualified. Row 2: the draft said separating rules from code makes updates cheaper; Sommerville 2.3 supports only that change causes rework, so the design benefit is labelled as my reasoning — qualified. I removed every cost multiplier (point 15) because no source I checked gives one.
+
+Revisions. Change-log row 1: the coordinator "settings table" became one validated rules file, because of constraint 1 and the typo risk. Row 2: "tests re-run at almost no cost" became a planned cost, with expected answers from the coordinator. Row 3: "much of the cost comes after release" is now limited to custom software, with an assumed lifetime.
+
+Known fail W6: my reflection is my own answers translated, and I did not pad it to 150 words.
 
 ## 4. Conclusion
 
 <!-- 100–150 words. Your recommendation for the scenario and its main limitation. -->
 
-(write here)
+I recommend building MarkCheck small: one validated rules file, test cases whose answers come from the coordinator, and calculation in the browser with no stored grades. Time saved on features goes into tests and the handover note. This answers the question: engineering methods lower the total cost by making the yearly rule changes cheap and by preventing the false "you are safe" result, and AI-generated code is not automatically cheaper, because review, testing and maintenance remain.
+
+The main limitation is evidence. Sommerville supports only that maintenance dominates the cost of custom systems and that change causes rework; the claim that the rules file pays off is my reasoning, with no real numbers. The real KBTU grading rules were not checked, so the 30/30/40 weighting stays fictional.
 
 ## 5. Reflection
 
 <!-- 150–200 words. NOT part of the main total. Written by you, not by the assistant:
      what helped, what you changed, what you learned. Specific beats flattering. -->
 
-(write here)
+AI helped me understand the topic faster, find ideas and prepare the structure of the project. It also helped me by explaining difficult points in simple words.
+
+I decided not to accept all AI answers without checking. I understood that some decisions have to be checked independently and changed if they do not fit the project.
+
+I understood that developing a program is not only writing code. Planning, testing, checking the results and further updating the application are also important.
+
+<!-- Translated from Muhammad's own answers in Russian by Claude, without adding content. Under 150 words: declared as known fail W6. -->
 
 ## 6. References
 
