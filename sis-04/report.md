@@ -160,199 +160,251 @@ test first where there is a rule, `npx vitest run` after every step.
 
 ### 4.1 What I added
 
-<!-- Short: the catalog (how many rooms, which equipment), how the filter is chosen on the page,
-     what the empty state says, what happens to an old result when the room changes. -->
-
-(write here)
+- **Catalog** (`src/rooms.ts`): 5 fictional rooms — Room A-101 (8 seats, projector + whiteboard, the week-08 bookings 10:00–11:00 and 13:00–14:00), Seminar Room B-204 (20, projector, whiteboard, video-conference; 09:00–10:00, 15:00–17:00), Computer Lab C-310 (30, projector, computers; 12:00–14:00), Study Pod D-012 (4, whiteboard; no bookings), Lecture Hall E-150 (120, projector, microphone, video-conference; **blocked**). Equipment names: projector, whiteboard, video-conference, computers, microphone. `NOW = 480` (08:00) replaces the real clock.
+- **Filter on the page**: an "Attendees" number field and one checkbox per equipment item. The list shows only `filterRooms(ROOMS, { attendees, equipment })`; each room shows seats, equipment and today's bookings, and a blocked room carries a red "Blocked" label.
+- **Empty state (F4)**: "No rooms match these requirements. Lower the number of attendees or untick some equipment." The time form is hidden while the list is empty.
+- **Room switching (F5)**: "Check" stores the requested times; the result is derived from those times **and** the selected room, so choosing another room recomputes it immediately with `checkRoom(ROOMS, selectedId, …)` for that room. If the selected room is filtered out, the selection and the result disappear. The button names the room it will check.
 
 ### 4.2 Demonstration
 
-<!-- One row per screenshot in evidence/. Say what is on it: the filter values, the rooms shown,
-     the room selected, the times entered and the result. -->
+All five were taken with headless Chrome (Playwright) against `npx vite preview` of the final build.
 
 | Screenshot | What it shows |
 | --- | --- |
-| `evidence/filter-match.png` | (write here) |
-| `evidence/filter-empty.png` | (write here) |
-| `evidence/switch-a.png` | (write here) |
-| `evidence/switch-b.png` | (write here) |
-| `evidence/narrow.png` | (write here) |
+| `evidence/filter-match.png` | Attendees 6 + projector ticked: 4 rooms listed (A-101, B-204, C-310, and E-150 with its Blocked label); D-012 (4 seats, no projector) is gone |
+| `evidence/filter-empty.png` | Attendees 25 + whiteboard + computers: no room has both, so the empty-state message is shown and the time form is hidden (F4) |
+| `evidence/switch-a.png` | Room A-101 selected, 15:00–16:00, Check: "Available: Room A-101 is free from 15:00 to 16:00." |
+| `evidence/switch-b.png` | Same 15:00–16:00, Seminar Room B-204 selected afterwards, no other action: "Unavailable: Seminar Room B-204 cannot be booked from 15:00 to 16:00." because of its 15:00–17:00 booking (F5) |
+| `evidence/narrow.png` | 390×844 portrait phone viewport: filters, room cards and the form stack in one column, full-width button; A-101, 11:00–13:00 → Available (touching both bookings, AC4) |
 
 ## 5. Refactoring (Task 3)
-
-<!-- The diagrams are diagrams/before.puml and diagrams/after.puml (README section 8). -->
 
 ### 5.1 Module responsibilities after
 
 | Module or component | Responsibility |
 | --- | --- |
-| `src/rooms.ts` | (write here) |
-| `src/booking.ts` | (write here) |
-| `src/filter.ts` | (write here) |
-| (write here) | (write here) |
+| `src/rooms.ts` | Data only: `Room`/`Booking` types, `ROOMS` (5 fictional rooms), the fixed clock `NOW`, the `EQUIPMENT` names for the checkboxes |
+| `src/booking.ts` | Booking rules: `canBook` (AC1–AC5, byte-for-byte as in week-08), `checkRoom` (finds the chosen room and calls `canBook` with its own `blocked` and `bookings`: F3, F5), `message` (feedback with the room name), `formatRange`, `toMinutes`, `toHHMM` |
+| `src/filter.ts` | `filterRooms`: F1 capacity ≥ attendees and F2 every selected item; keeps blocked rooms |
+| `src/App.tsx` | Page state only (attendees, equipment, selected room, times, last asked times); derives the list and the result by calling `filterRooms` and `checkRoom` |
+| `src/components/RoomFilters.tsx`, `RoomList.tsx`, `ResultMessage.tsx` | Presentation: the inputs, the room cards + F4 empty state, the Available/Unavailable status line |
 
 ### 5.2 Design decisions
 
-<!-- At least two. The alternative is what you could have done instead (often what the assistant
-     proposed). The why names an AC, an F-rule, a test or a risk from 3.1. -->
-
 | Decision | Alternative I did not take | Why |
 | --- | --- | --- |
-| (write here) | (write here) | (write here) |
-| (write here) | (write here) | (write here) |
+| Blocked rooms stay in the filtered list with a "Blocked" label, and only `checkRoom` decides they are Unavailable | Hide blocked rooms inside `filterRooms` | F3 then lives in one place (`canBook` via `checkRoom`), `filterRooms` stays exactly F1+F2, and the user sees why a large room is not offered; the F3 test (`RB`) and INT test prove a listed blocked room is never Available |
+| The result is derived from (last asked times, selected room) on every render, not stored by the Check handler | Store the result string in state inside `check()` as week-08 did | Stored state goes stale when the room changes, which is exactly what F5 forbids (risk 1 / assistant's R6); the rendered test `INT F5` switches A-101 → B-204 and sees the new result without pressing Check again |
+| The fixed clock `NOW = 480` is exported from `rooms.ts` and passed in by the page | Keep `nowMinutes()` reading `new Date()` | The scenario says "a fixed current time" (risk 2); with the real clock the screenshots and the rendered tests would depend on when they run |
 
 ### 5.3 Duplication removed
 
-<!-- One row per duplicated location that is gone. Count what you can point at, nothing else. -->
-
 | Before (file / function, what was repeated) | After (where it lives now) |
 | --- | --- |
-| (write here) | (write here) |
+| `src/booking.ts` `message()`: the literal `Room A-101` twice, repeating `ROOM_NAME` from `src/data.ts` | `message(ok, roomName, …)` takes the name; the name exists once per room in `ROOMS` |
+| `src/booking.ts`: `DAY_END = 1440` and `MAX_DURATION = 120` repeated the literals inside `canBook` and were never used | removed; the limits exist once, in `canBook` (unchanged) |
+| `src/booking.ts` `interface Interval` and the inline bookings shape in `src/data.ts` repeated the booking type | one `Booking` type in `src/rooms.ts`, used by `Room` and imported (type-only) by `booking.ts`, `filter.ts`, `RoomList` |
+| `src/data.ts` (`ROOM_NAME`, `ROOM_BLOCKED`, `bookings`) held a second copy of the room's data next to what the catalog needs | `data.ts` deleted; A-101's data exists once in `ROOMS` |
 
 ## 6. Automated tests (Task 4)
 
 ### 6.1 Test plan
 
-<!-- One row per required ID. A test may carry several IDs in its title,
-     e.g. test('T06 B1 AC2: exactly 120 minutes is available', …) covers B1 and AC2. -->
+Fixed catalog in `filter.test.ts` / `room.test.ts`: R8 (8 seats, projector+whiteboard, 10:00–11:00), R12 (12, projector, none), R20 (20, projector+whiteboard+video-conference, 15:00–16:00), RB (30, projector+whiteboard, **blocked**). `now = 480`.
 
 | ID | Test title (as in the file) | Input → expected |
 | --- | --- | --- |
-| AC1 | (write here) | (write here) |
-| AC2 | (write here) | (write here) |
-| AC3 | (write here) | (write here) |
-| AC4 | (write here) | (write here) |
-| AC5 | (write here) | (write here) |
-| F1 | (write here) | (write here) |
-| F2 | (write here) | (write here) |
-| F3 | (write here) | (write here) |
-| F4 | (write here) | (write here) |
-| F5 | (write here) | (write here) |
-| B1 | (write here) | (write here) |
-| B2 | (write here) | (write here) |
-| B3 | (write here) | (write here) |
-| B4 | (write here) | (write here) |
-| B5 | (write here) | (write here) |
-| B6 | (write here) | (write here) |
-| INT | (write here) | (write here) |
+| AC1 | `AC1: checkRoom rejects a request in the past (07:00-07:30) even in a free room` (+ T03–T06, X1, X2 in booking.test.ts) | R12, 420–450, now 480 → false |
+| AC2 | `T07 B1 AC2: exactly 120 minutes (15:00-17:00) is Available` | canBook 900–1020 → true |
+| AC3 | `F3 AC3: a blocked room with no bookings is never available (15:00-16:00)` (+ T13) | RB, 900–960 → false |
+| AC4 | `B3 AC4: checkRoom on R8, 11:00-12:00 touching its 10:00-11:00 booking is available` (+ T01, T02, T09–T12, T14, BUG-A) | R8, 660–720 → true |
+| AC5 | `AC5: checkRoom does not change any room or booking in the catalog` (+ AC5, BUG-B in booking.test.ts) | two checks → catalog `toEqual` its clone |
+| F1 | `F1: 12 attendees keeps only rooms with capacity >= 12` | 12, [] → [R12, R20, RB] |
+| F2 | `F2: projector + whiteboard needs ALL items, so the projector-only room is out` | 1, [projector, whiteboard] → [R8, R20, RB] |
+| F3 | `F3 AC3: a blocked room with no bookings is never available (15:00-16:00)` | RB, 900–960 → false |
+| F4 | `F4: 50 attendees matches no room and returns an empty list`; `F4: 500 attendees shows the empty state and no Check button` (rendered) | 50, [] → []; page shows "No rooms match…" and no Check button |
+| F5 | `F5: the same 15:00-16:00 request is available in R8 and not in R20 (R20 has 15:00-16:00)` | R8 900–960 → true, R20 900–960 → false |
+| B1 | `B1 AC2: checkRoom on R12, exactly 120 minutes (12:00-14:00) is available` (+ T07) | R12, 720–840 → `toBe(true)` |
+| B2 | `B2 AC2: checkRoom on R12, 121 minutes (12:00-14:01) is unavailable` (+ T08) | R12, 720–841 → `toBe(false)` |
+| B3 | `B3 AC4: checkRoom on R8, 11:00-12:00 touching its 10:00-11:00 booking is available` (+ T01) | R8, 660–720 → `toBe(true)` |
+| B4 | `B4 AC4: checkRoom on R8, 10:30-11:30 overlapping its 10:00-11:00 booking is unavailable` (+ T11) | R8, 630–690 → `toBe(false)` |
+| B5 | `B5 F1: capacity exactly equal to attendees (8 of 8) is included` | 8 attendees → contains R8 |
+| B6 | `B6 F1: capacity one below attendees (8 for 9) is excluded` | 9 attendees → no R8 |
+| INT | `INT F1 F2 F3 F5: filter 10 people + projector, then check 15:00-16:00 on each room returned`; `INT F5: same 15:00-16:00, switching from A-101 to B-204 refreshes the result to Unavailable` (rendered) | filter → [R12, R20, RB], available → [R12]; page text Available A-101 → Unavailable B-204 |
+
+The week-08 titles used "B1"/"B2" as names of the two bookings; I renamed those words to "booking 1"/"booking 2" so they do not collide with the boundary IDs, and added B1/B2/B3/B4 to T07/T08/T01/T11, which already prove those boundaries. No expected value was changed.
+
+**Do the tests catch wrong rules?** I temporarily changed `filter.ts` and ran the suite (not committed):
+`every` → `some`: 4 failed | 34 passed (38) — both F2 tests, F1 and B5 failed (with no equipment selected, `[].some()` is false, so every room disappeared). `>=` → `>`: 2 failed | 36 passed (38) — F1 and B5 failed. Restored: 38 passed.
 
 ### 6.2 Commands
 
-<!-- The commands exactly as you typed them, from app/. -->
-
 ```text
-(paste here)
+cd sis-04/app
+npm install
+npx vitest run
+npm i -D @testing-library/react@16 @testing-library/dom@10 jsdom@25
+npx vitest run
+npx tsc --noEmit -p .
+npm run build
+npx vitest run
 ```
 
 ### 6.3 Final run
 
-<!-- The REAL output of the full run on your final code. Every test passes, and the number of
-     tests equals what your test files hold (R2). -->
-
 ```text
-(paste here)
+$ npx vitest run
+ RUN  v2.1.9 /home/claude/se-practice/sis-04/app
+
+ ✓ src/room.test.ts (12 tests) 3ms
+ ✓ src/booking.test.ts (19 tests) 3ms
+ ✓ src/filter.test.ts (8 tests) 3ms
+ ✓ src/App.test.tsx (2 tests) 100ms
+
+ Test Files  4 passed (4)
+      Tests  41 passed (41)
+   Start at  18:17:57
+   Duration  1.18s (transform 95ms, setup 0ms, collect 223ms, tests 110ms, environment 316ms, prepare 150ms)
 ```
 
 ## 7. Quality evaluation (Task 5)
 
-<!-- Original = your baseline commit. Final = what you submit. "How I obtained it" says how you
-     measured, so someone else could repeat it: "1.1 and 6.3 runs", "counted in 5.3",
-     "git ls-files app/src". Do not invent a metric. Tests: write passed/total, e.g. 19/19. -->
-
 | Measure | Original | Final | How I obtained it |
 | --- | --- | --- | --- |
-| Automated tests passed / total | (write here) | (write here) | (write here) |
-| Duplicated logic locations removed | (write here) | (write here) | (write here) |
-| Code structure: modules and their responsibilities | (write here) | (write here) | (write here) |
-| Remaining limitation | (write here) | (write here) | (write here) |
+| Automated tests passed / total | 19/19 | 41/41 | `Tests` line of the baseline run (§1.1, commit 0daeea4) and of the final run (§6.3), both `npx vitest run` in `sis-04/app` |
+| Duplicated logic locations removed | 0 | 4 | the four rows of §5.3, each visible in `git diff 0daeea4 -- sis-04/app/src` |
+| Code structure: modules and their responsibilities | 4 source files (`App.tsx`, `booking.ts`, `data.ts`, `main.tsx`) + 1 test file; rules, data and page wiring mixed (page chose `blocked`/`bookings`, read the clock) | 8 source files (`rooms.ts`, `filter.ts`, `booking.ts`, `App.tsx`, `main.tsx`, 3 components) + 4 test files; responsibilities as in §5.1 | `git ls-tree -r --name-only 0daeea4 sis-04/app/src` vs `git ls-files sis-04/app/src` (`.css` excluded), read against §5.1 |
+| Remaining limitation | single room, real clock | `canBook` still contains the stale week-08 comment "keep the room's list current with the slot that was just found free" (it does not change anything; I left the function unchanged on purpose), and the time inputs show the browser's 12-hour format (03:00 PM in `switch-b.png`) while the feedback uses 24-hour 15:00 | read in `src/booking.ts` lines 24–29 and seen in `evidence/switch-b.png` |
 
 ## 8. AI evidence appendix
 
-<!-- At least three exchanges, one ### 8.N block each: the analysis (Task 1), the plan, and at
-     least one implementation, refactoring or test exchange. Copy the block for more.
-     The prompt as you sent it; the output may be cut to the part you used, with "[…]" where
-     you cut. Verified by: the test, run, file or check that confirmed it — not "it looked right". -->
-
 ### 8.1 Exchange 1
 
-**Tool and model:** (write here)
-**Date:** (write here)
-**Purpose:** (write here)
+**Tool and model:** Claude (fresh claude.ai agent sub-session that saw only this message), Claude Opus 5.5
+**Date:** 2026-12-09
+**Purpose:** codebase analysis (Task 1): risks with file/function and a plan, no code
 
 **Prompt:**
 
 ```text
-(paste here)
+(the context message of §2.2, sent unchanged)
 ```
 
 **Output used:**
 
 ```text
-(paste here)
+| R1 | The app uses the real clock, but the spec says the current time is fixed. [...] | App.tsx → nowMinutes(), check() | nowMinutes() reads new Date(), and check() passes it as now. [...] | High |
+| R2 | The room name is hard-coded in the output text. [...] | booking.ts → message(ok, start, end) | It returns the literal text Available: Room A-101 ... [...] | High |
+| R3 | The UI is tied to single-room globals. [...] | App.tsx → check(); data.ts | check() = canBook({ ..., blocked: ROOM_BLOCKED, bookings }) [...] | High |
+| R4 | The limits are written twice. [...] | booking.ts → canBook, DAY_END, MAX_DURATION | canBook uses the literals 1440 and 120 [...] | Medium |
+| R5 | Tests only cover canBook. [...] | Medium |
+| R6 | The result is only recalculated when check() runs [...] changing the room can leave an out-of-date result on screen (breaks F5). | Medium |
+[...]
+2. Use the named constants in canBook (R4). Replace the literals 1440 and 120 with DAY_END and MAX_DURATION. [...]
+3. Use a fixed current time (R1). [...]
+6. Add src/filter.ts with filterRooms and its tests (F1, F2). [...] Decide on purpose that filterRooms does not hide blocked rooms. F3 is enforced by checkRoom [...]
 ```
 
-**Problems found:** (write here)
-**Changes made:** (write here)
-**Verified by:** (write here)
+**Problems found:** Step 2 would edit `canBook`, which the brief fixes as unchanged and which all AC1–AC5 tests protect. R6 is about code that does not exist yet (the selector), so I folded it into risk 1 / design decision 2 rather than listing it as a current risk.
+**Changes made:** kept R1–R5 after checking each in the files (§3.1); rejected step 2 (§3.3) and removed the unused constants instead.
+**Verified by:** reading `App.tsx`, `booking.ts`, `data.ts`, `booking.test.ts` at commit 0daeea4 and `grep -rn "MAX_DURATION\|DAY_END" src` (only the two definitions).
 
 ### 8.2 Exchange 2
 
-**Tool and model:** (write here)
-**Date:** (write here)
-**Purpose:** (write here)
+**Tool and model:** Claude (same sub-session as 8.1), Claude Opus 5.5
+**Date:** 2026-12-09
+**Purpose:** the improvement plan, revised after my decisions
 
 **Prompt:**
 
 ```text
-(paste here)
+Thanks. I checked each risk in the code. I am REJECTING your step 2 (replace 1440/120 in canBook with DAY_END/MAX_DURATION): the course brief says canBook must stay unchanged from Practice #08, and it is the function every AC1-AC5 test protects, so I don't want to touch it at all. I'll remove the unused DAY_END/MAX_DURATION exports instead, so the limits live in exactly one place (canBook). I am also modifying step 9: the result should be computed when the user presses Check and then recomputed automatically whenever the selected room changes (F5), not on every keystroke in the time fields. Two more facts: blocked rooms will stay in the list with a "Blocked" label (never Available), and "now" will be a fixed constant NOW = 480 (08:00) in rooms.ts.
+
+Please give me the revised plan as a numbered list of commit-sized steps (one commit each, test first where there is a rule), still with no code. Reply only with the plan.
 ```
 
 **Output used:**
 
 ```text
-(paste here)
+1. Remove the unused DAY_END and MAX_DURATION exports from booking.ts. [...] still 19 passing tests, and canBook is unchanged.
+3. Create src/rooms.ts with the Room type, ROOMS (4 or more rooms) and NOW = 480 [...]
+5. Add src/filter.ts with filterRooms (test first, F1 and F2). [...] capacity exactly equal to attendees passes; one seat short fails [...] a room with only some of the selected equipment is excluded [...]
+6. Add checkRoom(rooms, roomId, { start, end, now }) to booking.ts (test first, F3 and F5). [...] Tests, using ROOMS and NOW: [...]
+9. Wire up when the result is computed (F5). [...] Changing the selected room recomputes automatically using those submitted times. [...]
+10. Add the empty state and responsive layout (F4, AC6). [...]
 ```
 
-**Problems found:** (write here)
-**Changes made:** (write here)
-**Verified by:** (write here)
+**Problems found:** step 6 tests "using ROOMS and NOW" — the brief requires a fixed catalog inside the test file, so a change to the demo data cannot change a test result. Step 2 (message tests) and step 7 (switch App first, UI later) were more commits than the change needed.
+**Changes made:** tests use their own `catalog()` (§3.3, second row); I merged the App switch and the component split into one commit; the plan in §3.2 is the result.
+**Verified by:** `git log --oneline` shows the plan commit e6f1c36 before the first `app/src` change; `room.test.ts` and `filter.test.ts` import no `ROOMS`.
 
 ### 8.3 Exchange 3
 
-**Tool and model:** (write here)
-**Date:** (write here)
-**Purpose:** (write here)
+**Tool and model:** Claude (a second fresh sub-session that saw only this message), Claude Opus 5.5
+**Date:** 2026-12-09
+**Purpose:** implementation of `filterRooms` and `checkRoom`, after the tests were written and seen failing
 
 **Prompt:**
 
 ```text
-(paste here)
+Smart Campus Room Availability Checker (TypeScript, Vitest). I need two small functions, nothing else — no UI, no refactoring of other code.
+
+Existing, must stay UNCHANGED (src/booking.ts):
+export function canBook({ start, end, now, blocked, bookings }: { start: number; end: number; now: number; blocked: boolean; bookings: { start: number; end: number }[] }): boolean  // AC1-AC5, times in minutes after midnight
+
+Existing src/rooms.ts:
+export type Booking = { start: number; end: number };
+export type Room = { id: string; name: string; capacity: number; equipment: string[]; blocked: boolean; bookings: Booking[] };
+
+Rules:
+F1 room capacity >= requested attendees.
+F2 the room must contain ALL selected equipment items.
+F3 a blocked room is never reported available.
+F5 the availability check uses the chosen room's own bookings.
+AC5 nothing may change the rooms or bookings.
+
+Wanted:
+1. src/filter.ts: export function filterRooms(rooms: Room[], criteria: { attendees: number; equipment: string[] }): Room[]
+2. To add to src/booking.ts: export function checkRoom(rooms: Room[], roomId: string, request: { start: number; end: number; now: number }): boolean — finds the room by id and calls canBook with that room's blocked and bookings; an unknown id returns false.
+
+Blocked rooms should stay in the filterRooms result (the page labels them). Give me just the two code blocks with a one-line explanation each.
 ```
 
 **Output used:**
 
 ```text
-(paste here)
+export function filterRooms(rooms: Room[], criteria: { attendees: number; equipment: string[] }): Room[] {
+  return rooms.filter(
+    (room) =>
+      room.capacity >= criteria.attendees &&
+      criteria.equipment.every((item) => room.equipment.includes(item))
+  );
+}
+[...]
+  const room = rooms.find((r) => r.id === roomId);
+  if (!room) return false;
+  return canBook({ start: request.start, end: request.end, now: request.now,
+                   blocked: room.blocked, bookings: room.bookings });
 ```
 
-**Problems found:** (write here)
-**Changes made:** (write here)
-**Verified by:** (write here)
+**Problems found:** none in the logic. It said nothing about an empty "Attendees" field: `Number('')` is 0 and NaN would filter out every room, so I handle the input in `RoomFilters` (`Number(value) || 0`). I also checked that the tests would have caught a wrong version (§6.1: `some` → 4 failures, `>` → 2 failures).
+**Changes made:** comments naming F1/F2/F3/F5/AC5; the `import type` placed after the file's header comment.
+**Verified by:** `npx vitest run`: 38 passed (38) right after adding it (filter 8, room 11, booking 19), `npx tsc --noEmit -p .` clean, then the mutation runs in §6.1.
 
 ## 9. Checker results and known fails
 
-<!-- Every check still FAIL or ERROR in your last run of python tests/check_sis.py, and why.
-     The same IDs go in submission.yml known_fails. None left? Write: none. -->
-
 | Check | Why it still fails |
 | --- | --- |
-| (write here) | (write here) |
+| none | `python tests/check_sis.py` reports 33 PASS (run with `app/node_modules` moved out of the folder, as in a fresh clone of the PR) |
 
 ## 10. AI reflection (Task 6)
 
-<!-- 200–300 words, your own words, no assistant. Answer all five:
-     What context did you provide the AI assistant? Which generated suggestions were useful or
-     incorrect? What did you personally verify? How did tests influence your engineering
-     decisions? What would you improve next? -->
+*Draft written by the Claude agent that did this work, not by me; see AI_USAGE.md.*
 
-(write here)
+The context was one message: the repository map, the abridged canBook, AC1–AC6, F1–F5, the fixed module names and the scope limits, with an explicit "no code, no rewrite". That framing worked: the first answer was a risk table pointing at real lines, such as nowMinutes() reading new Date() and the literal "Room A-101" inside message(), instead of a new App.tsx.
+
+Useful suggestions were keeping blocked rooms in the filter result so F3 lives only in checkRoom, and deriving the result from the selected room so F5 cannot go stale. The incorrect one was replacing 120 and 1440 in canBook with constants: harmless-looking, but it edits the one function the brief freezes. A smaller miss was planning checkRoom tests on the demo ROOMS, which would let a data edit change a test result.
+
+What was verified: every risk was read in the week-08 files before it went into §3.1, the tests for filterRooms and checkRoom were written and seen failing before the code existed, and the suite was run after each commit. The tests decided things directly: the old titles used B1/B2 as booking names, which clashed with the boundary IDs, and the mutation runs showed that every→some breaks four tests and >= → > breaks two, so the F2 and B5 tests really guard the rules.
+
+Next I would show times in 24-hour form in the inputs too, remove the stale comment in canBook in a separate, explained change, and test keyboard-only use of the room list.
