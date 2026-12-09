@@ -7,9 +7,6 @@ export interface Interval {
   end: number;
 }
 
-export const DAY_END = 1440;
-export const MAX_DURATION = 120;
-
 export function toMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number);
   return h * 60 + m;
