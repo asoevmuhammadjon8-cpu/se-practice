@@ -6,80 +6,155 @@
 
 ## 1. Setup and starting point
 
-<!-- Model: the exact model with its version, as the tool shows it ("ChatGPT" is a tool, not a
-     model). If the tool does not show it, write: not displayed
-     Starting point: week-08 | week-07 | sis-03 | starter   (README section 3)
-     Baseline commit: the commit that brings your starting point into sis-04/app/ UNCHANGED —
-     git rev-parse --short HEAD right after that commit. It is your "initial version". -->
+> **Disclosure.** This SIS was carried out end to end by an AI agent (Claude, in the claude.ai app,
+> with access to my GitHub repository and a Linux workspace) on my instruction, under the course's
+> Level D policy. "I" in sections 1–9 is the agent working for me. The analysis and plan exchanges
+> in §2 and §8 were sent to a **separate, fresh** Claude session that saw only the context message.
+> See `AI_USAGE.md`.
 
 | Item | Value |
 | --- | --- |
-| Assistant (tool) | (write here) |
-| Assistant model | (write here) |
-| Starting point | (write here) |
-| Baseline commit | (write here) |
-| Language (ts or js) | (write here) |
-| Vitest version | (write here) |
-| Where I ran the tests | (write here) |
+| Assistant (tool) | Claude (claude.ai agent session with GitHub access) |
+| Assistant model | Claude Opus 5.5 (claude-opus-5-5) |
+| Starting point | week-08 |
+| Baseline commit | 0daeea4 |
+| Language (ts or js) | ts |
+| Vitest version | 2.1.9 |
+| Where I ran the tests | Linux cloud workspace of the agent session, Node v22.23.5, npm 10.9.9 |
 
 ### 1.1 Baseline run
 
-<!-- Before you change anything: run the tests of your starting point inside app/ and paste the
-     REAL output. No tests yet (starter, sis-03)? Paste the run anyway: Vitest prints
-     "No test files found". That is your honest "original" number, 0/0. -->
+Run in `sis-04/app` right after `npm install`, before the baseline commit:
 
 ```text
-(paste here)
+$ npx vitest run
+
+ RUN  v2.1.9 /home/claude/se-practice/sis-04/app
+
+ ✓ src/booking.test.ts (19 tests) 3ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  18:11:47
+   Duration  188ms (transform 34ms, setup 0ms, collect 33ms, tests 3ms, environment 0ms, prepare 38ms)
 ```
 
 ## 2. Context for the assistant
 
 ### 2.1 Repository map
 
-<!-- The concise map you gave the assistant: the files that matter and one line each on what
-     they do. A tree is fine:  src/App.tsx — the page, holds the rooms and the form … -->
-
 ```text
-(paste here)
+sis-04/app/  (React 18 + Vite 5 + TypeScript 5.6, Vitest 2.1 — brought in unchanged from week-08)
+├── package.json          scripts: dev (vite), build, test (vitest run)
+├── index.html            Vite entry, mounts #root
+└── src/
+    ├── main.tsx          createRoot(...).render(<App />), imports App.css
+    ├── App.tsx           the page: start/end <input type="time">, check() calls canBook with
+    │                     ROOM_BLOCKED + bookings from data.ts and now = nowMinutes() (real clock),
+    │                     renders the room name, the bookings list and the result message
+    ├── App.css           layout; flex-wrap form, one @media (min-width: 600px) rule
+    ├── booking.ts        toMinutes(), toHHMM(), canBook({start,end,now,blocked,bookings}) = AC1-AC5,
+    │                     message(ok,start,end) builds "Available/Unavailable: Room A-101 ..." text
+    ├── data.ts           ONE fictional room: ROOM_NAME, ROOM_BLOCKED = false, bookings[] (600-660, 780-840)
+    └── booking.test.ts   19 Vitest tests on canBook (T01-T14, X1, X2, AC5, BUG-A, BUG-B)
 ```
 
 ### 2.2 The context message as sent
 
-<!-- The whole first message of your analysis chat: the map, AC1–AC6, F1–F5 and the constraints
-     (no login, payments, live APIs or database; fictional data only). Unedited. -->
-
 ```text
-(paste here)
+You are helping me evolve a small existing app. Do NOT write code yet and do NOT propose a full rewrite. I want (1) maintainability risks in the current code, each with a file or function reference, and (2) a numbered plan of small, safe steps (smallest first), where the test suite is run after every step.
+
+PROJECT: Smart Campus Room Availability Checker (course project). Fictional bookings, a fixed current time. No login, payments, live APIs or database. Fictional data only.
+
+REPOSITORY MAP
+sis-04/app/  (React 18 + Vite 5 + TypeScript 5.6, Vitest 2.1 — brought in unchanged from week-08)
+├── package.json          scripts: dev (vite), build, test (vitest run)
+├── index.html            Vite entry, mounts #root
+└── src/
+    ├── main.tsx          createRoot(...).render(<App />), imports App.css
+    ├── App.tsx           the page: start/end <input type="time">, check() calls canBook with
+    │                     ROOM_BLOCKED + bookings from data.ts and now = nowMinutes() (real clock),
+    │                     renders the room name, the bookings list and the result message
+    ├── App.css           layout; flex-wrap form, one @media (min-width: 600px) rule
+    ├── booking.ts        toMinutes(), toHHMM(), canBook({start,end,now,blocked,bookings}) = AC1-AC5,
+    │                     message(ok,start,end) builds "Available/Unavailable: Room A-101 ..." text
+    ├── data.ts           ONE fictional room: ROOM_NAME, ROOM_BLOCKED = false, bookings[] (600-660, 780-840)
+    └── booking.test.ts   19 Vitest tests on canBook (T01-T14, X1, X2, AC5, BUG-A, BUG-B)
+
+CURRENT SOURCE (abridged)
+booking.ts canBook:
+  if (!(0 <= start && start < end && end <= 1440)) return false;
+  if (!(start > now)) return false;
+  if (end - start > 120) return false;
+  if (blocked) return false;
+  for (const b of bookings) { if (start < b.end && end > b.start) return false; }
+  return true;
+booking.ts message(): returns `Available: Room A-101 is free from ...` / `Unavailable: Room A-101 cannot be booked ...`
+booking.ts also exports DAY_END = 1440 and MAX_DURATION = 120 (unused by canBook).
+App.tsx: nowMinutes() reads new Date(); check() = canBook({ start, end, now: nowMinutes(), blocked: ROOM_BLOCKED, bookings })
+
+REQUIREMENTS THAT MUST NOT CHANGE MEANING
+AC1 Reject start >= end and requests in the past.
+AC2 Enforce the maximum allowed duration (120 minutes).
+AC3 Reject a blocked room.
+AC4 Reject overlaps; allow bookings that only touch at endpoints.
+AC5 Return Available / Unavailable without changing booking data.
+AC6 Clear, responsive feedback on desktop and mobile.
+
+NEW FEATURE: a catalog of at least 4 fictional rooms, each with id, name, capacity, equipment list, blocked status and its own bookings. Show only rooms that satisfy the user's requirements; the availability check must use the chosen room's bookings.
+F1 Capacity filter: room capacity >= requested attendees.
+F2 Equipment filter: the room must contain ALL selected items.
+F3 A blocked room cannot be reported as available.
+F4 Clear empty state when no rooms match.
+F5 Changing the selected room refreshes the availability result; the check uses THAT room's bookings.
+
+FIXED TARGET LAYOUT (names are given by the course, not negotiable)
+src/rooms.ts   type Room = { id, name, capacity, equipment: string[], blocked, bookings: {start,end}[] }; const ROOMS: Room[] (4+)
+src/filter.ts  filterRooms(rooms, { attendees, equipment }): Room[]
+src/booking.ts canBook({ start, end, now, blocked, bookings }): boolean (UNCHANGED) and checkRoom(rooms, roomId, { start, end, now }): boolean which calls canBook
+App.tsx + components: import these; no room data and no rule of their own.
+
+CONSTRAINTS: no network calls, no localStorage/sessionStorage, no backend, no login, no payments. Tests: Vitest, real modules, no mocks, no .skip/.only/.each.
+
+Please answer with: a table of 3-6 risks (risk, file/function, evidence in the code, priority), then a numbered plan of 6-10 small steps. No code.
 ```
 
 ## 3. Codebase analysis (Task 1)
 
 ### 3.1 Maintainability risks
 
-<!-- At least three, found in YOUR starting code. "Where" names a file or a function(),
-     e.g. src/App.tsx, check(). Evidence is what you saw, not what the assistant said.
-     Priority: High / Medium / Low. -->
+The assistant proposed six risks (§8.1). I opened each file and kept the four I could confirm
+in the week-08 code myself; the evidence column is what is actually in the file.
 
 | # | Risk | Where (file / function) | Evidence | Priority |
 | --- | --- | --- | --- | --- |
-| 1 | (write here) | (write here) | (write here) | High / Medium / Low |
-| 2 | (write here) | (write here) | (write here) | High / Medium / Low |
-| 3 | (write here) | (write here) | (write here) | High / Medium / Low |
+| 1 | The page decides which room's `blocked` and `bookings` go into the check, so there is no per-room data and F3/F5 cannot hold | `src/App.tsx`, `check()`; `src/data.ts` | `check()` calls `canBook({ …, blocked: ROOM_BLOCKED, bookings })` with module-level single-room globals imported from `data.ts`; there is no room id anywhere | High |
+| 2 | The result depends on the real clock, while the scenario says "a fixed current time" | `src/App.tsx`, `nowMinutes()` | `nowMinutes()` returns `new Date().getHours()*60+…`; the same 09:00–10:00 request is Available at 08:00 and Unavailable at 09:30, so screenshots and manual checks cannot be repeated | High |
+| 3 | The room name is hard-coded in the feedback text, duplicating `ROOM_NAME` | `src/booking.ts`, `message()` | both branches contain the literal `Room A-101`; `data.ts` also defines `ROOM_NAME = 'Room A-101'`. With a catalog every room would be reported as A-101 (AC6 feedback would lie) | High |
+| 4 | Limits written twice: exported constants that the rule never uses | `src/booking.ts`, `DAY_END`, `MAX_DURATION` | `DAY_END = 1440`, `MAX_DURATION = 120` are exported, but `canBook` uses the literals `1440` and `120`; `grep -rn "MAX_DURATION\|DAY_END" src` finds only the definitions | Medium |
+| 5 | Only `canBook` is tested; nothing protects the code that will change | `src/booking.test.ts` | all 19 tests import only `canBook`; `message()`, the page wiring and (soon) the filter have no test | Medium |
 
 ### 3.2 Improvement plan — before editing
 
-<!-- Numbered, in the order you will do it, smallest safe step first. Written BEFORE you change
-     code: the commit that adds this section comes before the commit that changes app/src. -->
+Written from the assistant's revised plan (§8.2) after my changes in §3.3; each step is one commit,
+test first where there is a rule, `npx vitest run` after every step.
 
-1. (write here)
-2. (write here)
-3. (write here)
+1. Remove the unused `DAY_END` / `MAX_DURATION` exports from `booking.ts`; leave `canBook` byte-for-byte unchanged (risk 4).
+2. Create `src/rooms.ts`: the `Room` type, `ROOMS` (5 fictional rooms, one blocked, A-101 kept with its week-08 bookings) and the fixed clock `NOW = 480` (08:00) (risks 1, 2).
+3. Test first: write F1, F2, F4, B5, B6 tests on a fixed catalog inside the test file, see them fail, then add `src/filter.ts` with `filterRooms` (every selected item, `capacity >= attendees`).
+4. Test first: write F3, F5, AC5 and INT tests on `checkRoom`, see them fail, then add `checkRoom(rooms, roomId, { start, end, now })` to `booking.ts`, calling the unchanged `canBook` with that room's `blocked` and `bookings`.
+5. Make `message()` take the room name (risk 3) and add one shared `formatRange()` used by both the message and the bookings list.
+6. Split the page: `RoomFilters`, `RoomList`, `ResultMessage` components; `App.tsx` uses `filterRooms`, `checkRoom`, `NOW`; delete `data.ts` and `nowMinutes()` (risks 1, 2).
+7. Result rule on the page: computed on "Check", and recomputed for the new room when the selection changes (F5); empty state when the filter leaves nothing (F4); blocked rooms listed with a "Blocked" label.
+8. Responsive CSS for the new controls (AC6), then screenshots, diagrams, final run, report.
 
 ### 3.3 One AI suggestion I rejected or modified
 
 | Suggestion (as the assistant made it) | Decision | Why — with the AC, F-rule, test or file behind it |
 | --- | --- | --- |
-| (write here) | Rejected / Modified | (write here) |
+| "Use the named constants in `canBook` (R4). Replace the literals 1440 and 120 with `DAY_END` and `MAX_DURATION`." (§8.1, plan step 2) | Rejected | The brief fixes `canBook` as unchanged from Practice #08, and it is the function the 19 AC1–AC5 regression tests (T01–T14, X1, X2, AC5, BUG-A, BUG-B) protect. I removed the two unused exports instead, so the limit lives in one place without touching the rule. |
+| Revised plan step 6: "`checkRoom` tests, using `ROOMS` and `NOW`" (§8.2) | Modified | The brief requires a fixed catalog inside the test file, so a change to the demo rooms in `src/rooms.ts` cannot change a test result. My F3/F5/INT tests build their own `CATALOG`. |
+
 
 ## 4. Feature extension (Task 2)
 
