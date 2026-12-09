@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Campus — Room availability</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Smart Campus availability</h1>
+    <p class="sub"><span id="room"></span> · fictional data only</p>
+
+    <form id="checker" novalidate>
+      <label>Start time <input type="time" id="start" name="start" value="11:30" required></label>
+      <label>Duration (minutes)
+        <input type="text" id="durationMinutes" name="durationMinutes" inputmode="numeric" value="60"></label>
+      <label>Room blocked
+        <select id="roomBlocked" name="roomBlocked">
+          <option value="no" selected>no</option>
+          <option value="yes">yes</option>
+        </select></label>
+      <label>Current time (now) <input type="time" id="now" name="now" value="09:00" required></label>
+      <button type="submit">Check availability</button>
+    </form>
+
+    <section id="result" hidden aria-live="polite">
+      <p id="decision" class="decision"></p>
+      <dl>
+        <dt>isAvailable</dt><dd id="isAvailable"></dd>
+        <dt>reasonCode</dt><dd id="reasonCode"></dd>
+        <dt>message</dt><dd id="message"></dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Existing bookings (read only)</h2>
+      <ul id="bookings"></ul>
+    </section>
+  </main>
+  <script type="module" src="src/ui.js"></script>
+</body>
+</html>
