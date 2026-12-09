@@ -1,6 +1,7 @@
 // Booking rules for the Smart Campus Room Availability Checker (AC1-AC5).
 // Times are minutes after midnight for one day (0-1440). "now" is passed in so the rules
 // can be tested with a fixed clock.
+import type { Room } from './rooms';
 
 export interface Interval {
   start: number;
@@ -38,4 +39,22 @@ export function message(available: boolean, start: number, end: number): string 
   return available
     ? `Available: Room A-101 is free from ${toHHMM(start)} to ${toHHMM(end)}.`
     : `Unavailable: Room A-101 cannot be booked from ${toHHMM(start)} to ${toHHMM(end)}.`;
+}
+
+// F3, F5: the availability of ONE chosen room, using that room's own blocked flag and bookings.
+// An unknown id is not available. Nothing is changed (AC5): canBook only reads.
+export function checkRoom(
+  rooms: Room[],
+  roomId: string,
+  request: { start: number; end: number; now: number },
+): boolean {
+  const room = rooms.find((r) => r.id === roomId);
+  if (!room) return false;
+  return canBook({
+    start: request.start,
+    end: request.end,
+    now: request.now,
+    blocked: room.blocked,
+    bookings: room.bookings,
+  });
 }

@@ -9,11 +9,11 @@ const fresh = () => [
 ];
 const req = (start: number, end: number, blocked = false) => ({ start, end, now: NOW, blocked, bookings: fresh() });
 
-test('T01 AC4: a request that starts when B1 ends (11:00-12:00) is Available', () => {
+test('T01 B3 AC4: a request that starts when booking 1 ends (11:00-12:00) is Available', () => {
   expect(canBook(req(660, 720))).toBe(true);
 });
 
-test('T02 AC4: a request that ends when B2 starts (12:00-13:00) is Available', () => {
+test('T02 AC4: a request that ends when booking 2 starts (12:00-13:00) is Available', () => {
   expect(canBook(req(720, 780))).toBe(true);
 });
 
@@ -33,27 +33,27 @@ test('T06 AC1: a request that starts exactly now is Unavailable', () => {
   expect(canBook(req(480, 540))).toBe(false);
 });
 
-test('T07 AC2: exactly 120 minutes (15:00-17:00) is Available', () => {
+test('T07 B1 AC2: exactly 120 minutes (15:00-17:00) is Available', () => {
   expect(canBook(req(900, 1020))).toBe(true);
 });
 
-test('T08 AC2: 121 minutes is Unavailable', () => {
+test('T08 B2 AC2: 121 minutes is Unavailable', () => {
   expect(canBook(req(900, 1021))).toBe(false);
 });
 
-test('T09 AC4: a request inside B1 (10:10-10:50) is Unavailable', () => {
+test('T09 AC4: a request inside booking 1 (10:10-10:50) is Unavailable', () => {
   expect(canBook(req(610, 650))).toBe(false);
 });
 
-test('T10 AC4: a request covering B1 (09:50-11:10) is Unavailable', () => {
+test('T10 AC4: a request covering booking 1 (09:50-11:10) is Unavailable', () => {
   expect(canBook(req(590, 670))).toBe(false);
 });
 
-test('T11 AC4: a request overlapping the start of B1 (09:30-10:10) is Unavailable', () => {
+test('T11 B4 AC4: a request overlapping the start of booking 1 (09:30-10:10) is Unavailable', () => {
   expect(canBook(req(570, 610))).toBe(false);
 });
 
-test('T12 AC4: a request identical to B1 is Unavailable', () => {
+test('T12 AC4: a request identical to booking 1 is Unavailable', () => {
   expect(canBook(req(600, 660))).toBe(false);
 });
 
@@ -80,7 +80,7 @@ test('AC5: an Available check (11:00-12:00) leaves the bookings unchanged', () =
   expect(bookings).toEqual(before);
 });
 
-test('BUG-A AC4: a request touching B1 and B2 on both sides (11:00-13:00) is Available', () => {
+test('BUG-A AC4: a request touching booking 1 and booking 2 on both sides (11:00-13:00) is Available', () => {
   expect(canBook(req(660, 780))).toBe(true);
 });
 
