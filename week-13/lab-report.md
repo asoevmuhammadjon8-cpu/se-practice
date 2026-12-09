@@ -646,10 +646,10 @@ Diff is small, focused, nothing outside `week-13/app/`. Approving.
 
 | # | My comment | The author's answer | Changed |
 | --- | --- | --- | --- |
-| 1 | `check.test.ts` lines 73–74: the two `toContain` lines add nothing after the exact `toBe` on line 72, and on their own they are weak (`toContain('120')` passes for "1200" or "11:20"); drop them or word-bound them, e.g. `toMatch(/\b120 minutes\b/)` and `toMatch(/^121 minutes\b/)`. Not blocking. | no reply yet (checked 8 December 2026, 23:35) | not yet |
-| 2 | `check.test.ts` line 76: C2 is the boundary, but only the code, `isAvailable` and the message length are checked; pin the exact `Room A-101 is available 11:30-13:30.` so an off-by-one in `end` would be caught. | no reply yet (checked 8 December 2026, 23:35) | not yet |
-| 3 | `rules.ts` line 20: the number is the parsed duration (`'0121'` and `' 121 '` give "121 minutes", 150 gives "150 minutes"), good; but `120` is now a literal in the message and separately in `booking.ts` line 21 (`end - start > 120`), so the rule and the message could drift with no failing test; a shared `MAX_DURATION` would prevent it. Not blocking for #19. | no reply yet (checked 8 December 2026, 23:35) | not yet |
-| 4 | (review summary) `'+121'` is `invalid_time` "Enter a duration from 1 to 120 minutes." on both branches because `validation.ts` uses `/^-?\d+$/`; unchanged by the PR, but is it intended? If not, a separate issue. | no reply yet (checked 8 December 2026, 23:35) | not yet |
+| 1 | `check.test.ts` lines 73–74: the two `toContain` lines add nothing after the exact `toBe` on line 72, and on their own they are weak (`toContain('120')` passes for "1200" or "11:20"); drop them or word-bound them, e.g. `toMatch(/\b120 minutes\b/)` and `toMatch(/^121 minutes\b/)`. Not blocking. | Agreed the exact `toBe` already pins both numbers and `toContain('120')` would pass on "1200"; kept them out of #21 so the merged commit stays the approved 7823527, and moved the word-bounded `toMatch` version into follow-up #24. ([reply](https://github.com/nurassylgalym/se-practice/pull/21#discussion_r4845948821)) | no in #21: moved to follow-up issue #24 |
+| 2 | `check.test.ts` line 76: C2 is the boundary, but only the code, `isAvailable` and the message length are checked; pin the exact `Room A-101 is available 11:30-13:30.` so an off-by-one in `end` would be caught. | Agreed C2 is the boundary and only checks the code; he got the same `Room A-101 is available 11:30-13:30.`; not changed so the approved commit doesn't move, pinning the exact C2 message is the first item in #24. ([reply](https://github.com/nurassylgalym/se-practice/pull/21#discussion_r4845951034)) | no in #21: first item of follow-up #24 |
+| 3 | `rules.ts` line 20: the number is the parsed duration (`'0121'` and `' 121 '` give "121 minutes", 150 gives "150 minutes"), good; but `120` is now a literal in the message and separately in `booking.ts` line 21 (`end - start > 120`), so the rule and the message could drift with no failing test; a shared `MAX_DURATION` would prevent it. Not blocking for #19. | Agreed he hadn't noticed the separate `120` in `booking.ts`; one `MAX_DURATION` used by both would stop them drifting, but it touches `availabilityReason`, which #19 deliberately didn't, so it is its own change in #24. ([reply](https://github.com/nurassylgalym/se-practice/pull/21#discussion_r4845951737)) | no in #21: separate change in follow-up #24 |
+| 4 | (review summary) `'+121'` is `invalid_time` "Enter a duration from 1 to 120 minutes." on both branches because `validation.ts` uses `/^-?\d+$/`; unchanged by the PR, but is it intended? If not, a separate issue. | Intended for this week: rule 1 (README 3.3) requires a whole number and `validation.ts` has used `/^-?\d+$/` since Week 12, so `+121` was `invalid_time` before and after; changing it would change C1-style inputs; whether to accept a leading `+` is the last item in #24. ([reply](https://github.com/nurassylgalym/se-practice/pull/21#issuecomment-7527513870)) | no: behaviour intended for Week 13; question recorded in #24 |
 
 What I ran before deciding: `cd week-13/app && npm ci && npm test` on `week-13` (dba9eb9): 3 files, 86 passed; on `fix/duration-feedback` (7823527): 3 files, 88 passed; `tsc --noEmit` clean. C1–C7 by calling `checkRoom` on both branches: identical reason codes (C1 `invalid_time`, C2 `available` 11:30-13:30, C3 `too_long`, C4 `overlap`, C5 `room_blocked`, C6 `available` 13:00-14:00, C7 B1/B2 unchanged), only C3's message new. Unusual inputs: `'0121'` → `too_long` "121 minutes…", `'+121'`, `'1.5'` and `''` → `invalid_time`, all the same codes as on `week-13`. `booking.ts` (rule order) and `data.ts` (B1/B2) are not in the diff.
 
@@ -659,7 +659,7 @@ What I ran before deciding: `cd week-13/app && npm ci && npm test` on `week-13` 
 
 All 88 tests pass, every C1–C7 reason code is identical before and after, and the diff is two focused files inside `week-13/app/src/check/` that change only the C3 message and add its regression test.
 
-([review on #21](https://github.com/nurassylgalym/se-practice/pull/21#pullrequestreview-6246896352), APPROVED at 7823527 with three inline comments. On his submission PR #22 I also left a COMMENT review ([link](https://github.com/nurassylgalym/se-practice/pull/22#pullrequestreview-6246936588)): `.gitignore` only covers `app/`, the package name `vite-react-typescript-starter`, a stale `app/AGENTS.md`, the A4 check failing after `npm ci`, the report and `submission.yml` now out of date after the review, and §10 disclosed as written by the assistant.)
+([review on #21](https://github.com/nurassylgalym/se-practice/pull/21#pullrequestreview-6246896352), APPROVED at 7823527 with three inline comments. He answered all four points on 8 December and merged #21 himself at exactly 7823527, the commit I approved. On his submission PR #22 I also left a COMMENT review ([link](https://github.com/nurassylgalym/se-practice/pull/22#pullrequestreview-6246936588)): `.gitignore` only covers `app/`, the package name `vite-react-typescript-starter`, a stale `app/AGENTS.md`, the A4 check failing after `npm ci`, the report and `submission.yml` now out of date after the review, and §10 disclosed as written by the assistant.)
 
 ---
 
@@ -992,9 +992,9 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L13 | section 10 (the reflection) is still empty at this run: it must be written by me, in my own words and without the assistant, so it was deliberately left blank. It turns PASS once I write it; I then rerun the checker and update `submission.yml` |
+| none | the run is clean: 21 PASS / 0 FAIL / 0 ERROR |
 
-A1, L1, L4, L7 and L8 from the previous run now PASS: PR #14 was merged after the classmate's approval (da702e4), so the C3 test is on `week-13`, and 1, 7.1 and 7.2 are filled in from the real reviews.
+A1, L1, L4, L7, L8 and L13 from earlier runs now PASS: PR #14 was merged after the classmate's approval (da702e4), sections 1, 7.1 and 7.2 hold the real reviews, and section 10 is written.
 
 ---
 
@@ -1009,3 +1009,5 @@ A1, L1, L4, L7 and L8 from the previous run now PASS: PR #14 was merged after th
      it is the student's own input. Issue #5's test now pins both the code and the limit." -->
 
 <!-- Write your reflection below this line -->
+
+The review caught what my own checks missed. On PR #15 nurassylgalym found `week-13/tests/__pycache__/check_workflow.cpython-313.pyc` committed: my `.gitignore` lived in `app/` and did not cover the folder above it, although my PR description called the `.gitignore` verified. I fixed it in ac086fc. His comment that #12 and #13 would not auto-close, because the base is `week-13`, made me close them by hand after da702e4. Gate 5 also changed my order of work: PR #14 stayed NO MERGE until he approved 031a1fa, and I merged exactly that commit instead of adding changes after the approval. Reviewing his PR #21 showed me the other side: his C2 test checked only the reason code, so an off-by-one in the end time would still pass. Next time I pin the boundary message, not only the code.
