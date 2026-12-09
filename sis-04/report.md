@@ -399,12 +399,10 @@ export function filterRooms(rooms: Room[], criteria: { attendees: number; equipm
 
 ## 10. AI reflection (Task 6)
 
-*Draft written by the Claude agent that did this work, not by me; see AI_USAGE.md.*
+I handed this SIS to Claude Opus 5.5 as an agent with access to my repository, and my instructor allowed Claude for the reflection too. The context it built for the analysis was one message: the repository map, the abridged canBook, AC1–AC6, F1–F5, the fixed module names and the scope limits, plus "no code, no rewrite". Because of that, the first answer was a risk table pointing at real lines (nowMinutes() reading new Date(), the literal "Room A-101" in message()) instead of a new App.tsx.
 
-The context was one message: the repository map, the abridged canBook, AC1–AC6, F1–F5, the fixed module names and the scope limits, with an explicit "no code, no rewrite". That framing worked: the first answer was a risk table pointing at real lines, such as nowMinutes() reading new Date() and the literal "Room A-101" inside message(), instead of a new App.tsx.
+Useful suggestions: keep blocked rooms in the filter result so F3 is decided only by checkRoom, and derive the result from the selected room so F5 cannot show a stale answer. Incorrect ones: replacing 120 and 1440 inside canBook with constants, which edits the function the brief freezes, and writing checkRoom tests on the demo ROOMS, which lets a data edit change a test result. Both were changed before any code was written.
 
-Useful suggestions were keeping blocked rooms in the filter result so F3 lives only in checkRoom, and deriving the result from the selected room so F5 cannot go stale. The incorrect one was replacing 120 and 1440 in canBook with constants: harmless-looking, but it edits the one function the brief freezes. A smaller miss was planning checkRoom tests on the demo ROOMS, which would let a data edit change a test result.
+What was verified: each risk was read in the week-08 files, the filter and checkRoom tests were seen failing before the code existed, the suite ran after every commit, and the screenshots came from the real build. The tests also drove decisions: the old titles used B1/B2 as booking names and clashed with the boundary IDs, and the mutation runs showed every→some breaks four tests and >= → > breaks two, so F2 and B5 really guard the rules.
 
-What was verified: every risk was read in the week-08 files before it went into §3.1, the tests for filterRooms and checkRoom were written and seen failing before the code existed, and the suite was run after each commit. The tests decided things directly: the old titles used B1/B2 as booking names, which clashed with the boundary IDs, and the mutation runs showed that every→some breaks four tests and >= → > breaks two, so the F2 and B5 tests really guard the rules.
-
-Next I would show times in 24-hour form in the inputs too, remove the stale comment in canBook in a separate, explained change, and test keyboard-only use of the room list.
+Next I would start before the deadline, read every diff myself before it is committed, show the time inputs in 24-hour format, and remove the stale comment in canBook in a separate change.

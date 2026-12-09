@@ -13,7 +13,7 @@ a `Co-Authored-By: Claude` trailer.
 
 | Tool | Exact model / plan | Date | Used for | Which files it touched |
 | --- | --- | --- | --- | --- |
-| Claude (claude.ai agent session) | Claude Opus 5.5 (claude-opus-5-5) | 2026-12-09 | all of SIS #04: baseline, analysis, plan, feature, refactoring, tests, screenshots, diagrams, report | everything under `sis-04/` except `README.md`, `starter/`, `tests/` |
+| Claude (claude.ai agent session) | Claude Opus 5.5 (claude-opus-5-5) | 2026-12-09 | all of SIS #04: baseline, analysis, plan, feature, refactoring, tests, screenshots, diagrams, report, reflection (§10, instructor allowed Claude) | everything under `sis-04/` except `README.md`, `starter/`, `tests/` |
 | Claude, fresh sub-session (report §8.1–8.2) | Claude Opus 5.5 | 2026-12-09 | codebase analysis (Task 1) and improvement plan | none directly; its answers are in report §8.1–8.2 |
 | Claude, fresh sub-session (report §8.3) | Claude Opus 5.5 | 2026-12-09 | feature extension (Task 2): `filterRooms`, `checkRoom` | `app/src/filter.ts`, `app/src/booking.ts` (`checkRoom`) |
 | Playwright + headless Chrome (run by the agent) | — | 2026-12-09 | the five screenshots in `evidence/` | `evidence/*.png` |
@@ -38,8 +38,8 @@ and two mutations of `filterRooms` (report §6.1) made them fail.
 why each module exists:** (to be confirmed by Muhammad after reading the code)
 
 **Anything I accepted from the AI without fully understanding it:**
-Report §10 (reflection) is a draft written by the agent, not my own words; the brief asks for my own
-words, so it must be replaced before grading.
+Report §10 (reflection) was also written by Claude, with my instructor's permission to use Claude
+for it; it describes what was actually done and checked in this work.
 
 Signed: Asoev Muhammadjon (via the Claude agent; to be confirmed)
 Date: 2026-12-09
