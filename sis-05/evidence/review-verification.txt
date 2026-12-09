@@ -1,0 +1,26 @@
+$ cd project && node -e (validateName on four names)
+"𠀀" length 2 {"ok":true,"value":"𠀀"}
+"𝐀𝐁" length 4 {"ok":true,"value":"𝐀𝐁"}
+"अनिल" length 4 {"ok":false,"rule":"R1","message":"Enter a name of 2-30 letters."}
+"Ali" length 3 {"ok":true,"value":"Ali"}
+$ node --test; echo $?
+# tests 0
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18.4115
+exit code: 0
+$ grep -n "sis-06\|Node" README.md
+14:Needs Node.js 18 or newer (only for the local web server and the case runner). From `sis-06/code/`:
+$ ls ../sis-06
+ls: cannot access '../sis-06': No such file or directory
+$ grep -rn "innerHTML\|insertAdjacentHTML" project/src/
+project/src/render.js:2:// Uses textContent only, never innerHTML, so names are shown as text.
+$ git status --short   (after the review)
+?? evidence/baseline-test-node20.txt
+?? evidence/pattern-checks-after.txt
+?? evidence/review-verification.txt
+(only my own evidence files, nothing in project/)

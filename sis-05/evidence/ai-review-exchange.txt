@@ -1,0 +1,81 @@
+AI risk review (Task 4) - 9 Dec 2026, ~18:05 Almaty
+Tool: Claude "Explore" sub-agent (read-only: it has no Edit or Write tool), started by the main Claude agent
+Model: claude-opus-5-5 (Claude Opus 5.5), the same model as the main agent
+
+==================== PROMPT (sent exactly) ====================
+You are doing a READ-ONLY risk review of a small project. Do not modify, create, delete, move or format any file, do not run git commands that change anything, do not install anything. You may only read files. Do not invent test results: do not claim a test passed or failed and do not paste output you did not see; if you would need to run something to know, say "unverified".
+
+Project: /home/claude/src/se-practice/sis-05/project/ (ClassSpot: books 1-4 spots in one 12-place gym class; plain HTML + ES modules, no dependencies). Read every file in it: README.md, AGENTS.md, index.html, run-cases.mjs, src/app.js, src/logic.js, src/render.js, src/validate.js.
+
+Propose 6 to 9 candidate risks. Spread them across these categories: correctness, maintainability, security, dependency, agent operations (at least three categories). For each risk give:
+- an ID (F1, F2, ...)
+- the category
+- the file and line number(s) it is about
+- cause -> event -> consequence in one sentence
+- how a human could check it (a command or an input to try)
+- your confidence (high / medium / low)
+
+Also say in one line which single issue you would fix first and why. Plain text, no preamble. Do not modify anything.
+
+==================== ANSWER (unedited) ====================
+I propose 8 candidate risks across all five categories. I only read files and ran nothing beyond `ls`, `git rev-parse` and `node --version`. Every runtime outcome below is unverified. Line numbers are relative to /home/claude/src/se-practice/sis-05/project/.
+
+F1
+- Category: correctness
+- Where: src/validate.js lines 12-13
+- Cause -> event -> consequence: R1 counts the name's length in UTF-16 code units (`name.length`) rather than letters, so a name made of letters outside the Basic Multilingual Plane counts each letter as 2. A one-letter name such as "𠀀" (U+20000) then passes the 2-letter minimum, and a 16-letter name in such a script fails the 30 maximum, so R1's "2–30 letters" is enforced wrongly in both directions.
+- How to check: `node -e 'import("./src/validate.js").then(m=>console.log(m.validateName("\u{20000}")))'` and expect ok:false. Also try a single mathematical letter, "𝐀" (U+1D400).
+- Confidence: high
+
+F2
+- Category: correctness
+- Where: src/validate.js lines 7 and 12, and src/logic.js line 18
+- Cause -> event -> consequence: NFC normalization does not merge every combining mark, and NAME_PATTERN accepts only \p{L} with no \p{M}. A real name containing a combining mark that has no precomposed form (for example Devanagari "अनिल", or Latin with a dot below that has no precomposed letter) is rejected as "Enter a name of 2-30 letters." A valid user is turned away with a misleading message.
+- How to check: `node -e 'import("./src/validate.js").then(m=>console.log(m.validateName("अनिल")))'`
+- Confidence: medium. Whether such names are in scope is a product decision.
+
+F3
+- Category: security
+- Where: README.md line 18, which contradicts AGENTS.md lines 40 and 71
+- Cause -> event -> consequence: The README tells people to run `python3 -m http.server 8000` without `--bind 127.0.0.1`. That server listens on all interfaces, so a human or agent following the README exposes the whole served folder to the local network. The served folder is the whole project, plus anything else placed in it later. This breaks the AGENTS.md rule "Do not bind the dev server to 0.0.0.0".
+- How to check: run the README command, then `ss -ltnp | grep 8000` and look for `0.0.0.0:8000`. You can also open http://<LAN-IP>:8000/ from another device.
+- Confidence: high
+
+F4
+- Category: agent operations
+- Where: AGENTS.md lines 39 and 58-60
+- Cause -> event -> consequence: The "done" gate requires `node --test` to pass and a test named after each risk ID. However, project/ contains no test files (tests exist only in ../tests/, outside the folder AGENTS.md says to work from), and run-cases.mjs has no AC1-AC2 cases. An agent can run `node --test` from project/, get "0 tests" and report the gate as passed. A fix would then ship with no regression test. I believe that command exits 0 with nothing to run, but that is unverified.
+- How to check: `cd /home/claude/src/se-practice/sis-05/project && node --test; echo $?` and `grep -n AC run-cases.mjs`
+- Confidence: high that the gap exists; the exit code is unverified.
+
+F5
+- Category: maintainability / agent operations
+- Where: README.md line 14 against AGENTS.md lines 28 and 31
+- Cause -> event -> consequence: The README says to run from `sis-06/code/` with Node 18. AGENTS.md says to run from `sis-05/project/` with Node 22. `sis-06/` does not exist in the repo. A human or agent following the README `cd`s into a missing path or picks the wrong Node baseline, and the two documents can no longer both be trusted.
+- How to check: `ls /home/claude/src/se-practice/sis-06` (missing) and `grep -n "Node" README.md AGENTS.md`
+- Confidence: high
+
+F6
+- Category: maintainability / agent operations
+- Where: AGENTS.md line 60, against R1-R5 in AGENTS.md lines 16-17, logic.js and validate.js
+- Cause -> event -> consequence: Fix tests must be "named after the risk ID (`R1 …`)", but R1-R5 are already the business-rule IDs used in result objects (`rule: "R1"`). Risk-fix tests and rule tests would share names, so a reviewer or agent cannot tell whether "R1 ..." covers the name rule or risk 1. Traceability becomes ambiguous and a missing regression test can go unnoticed.
+- How to check: `grep -n "R1" AGENTS.md src/*.js`
+- Confidence: medium
+
+F7
+- Category: security / test coverage
+- Where: run-cases.mjs line 18, src/render.js lines 6 and 13
+- Cause -> event -> consequence: T8 (`<b>Ali</b>`) only proves that validation rejects markup. The only XSS defence in the browser is the `textContent` convention in render.js, and nothing exercises the DOM functions (showResult, showBookings) in Node. If someone loosens NAME_PATTERN or changes a renderer to `innerHTML`, injected markup would render and no case or test would fail.
+- How to check: `grep -rn "innerHTML\|insertAdjacentHTML" src/`. Then, in the browser, temporarily relax the pattern in a scratch copy and book the name `<img src=x onerror=alert(1)>`.
+- Confidence: medium. The current code looks safe; the risk is the missing guard.
+
+F8
+- Category: dependency
+- Where: whole project (no package.json); README.md line 14, AGENTS.md line 28, validate.js line 7
+- Cause -> event -> consequence: Nothing records the runtime version: there is no package.json "engines" field, no .nvmrc and no pinned Python. The \p{L} property and `normalize` behaviour come from each engine's Unicode/ICU tables. Node 18 against 22, or different browsers, can therefore accept or reject different newly encoded letters, and the case runner can pass in Node while the page behaves differently in a browser.
+- How to check: `node --version` on each machine (v22.23.5 here). Run the same `validateName` input on Node 18 and Node 22, and in two browsers.
+- Confidence: low
+
+Fix first: F3. It is the only risk with an effect beyond this machine: following the README exposes the served folder to the network and breaks an explicit AGENTS.md rule, and adding `--bind 127.0.0.1` fixes it.
+
+Not in scope but relevant: sibling files in sis-05/ (AI_USAGE.md, report.md, submission.yml, tests/, evidence/) were not read. run-cases.mjs line 2 refers to report.md, which lives outside project/.
