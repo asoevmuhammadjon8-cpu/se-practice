@@ -1,0 +1,17 @@
+' diagrams/before.puml — the week-08 starting point (baseline commit 0daeea4)
+@startuml
+title Before: week-08 app (one room)
+package "app/src" {
+  component "main.tsx" as Main
+  component "App.tsx\n(page, nowMinutes(), check())" as App
+  component "booking.ts\n(toMinutes, toHHMM, canBook,\nmessage with literal 'Room A-101',\nunused DAY_END / MAX_DURATION)" as Booking
+  component "data.ts\n(ROOM_NAME, ROOM_BLOCKED,\none bookings[] list)" as Data
+  component "booking.test.ts\n(19 tests on canBook)" as Tests
+}
+Main --> App : renders
+App --> Booking : canBook(), message(), toMinutes(), toHHMM()
+App --> Data : ROOM_NAME, ROOM_BLOCKED, bookings
+Data ..> Booking : type Interval
+Tests --> Booking : canBook()
+note right of App : decides which blocked flag and\nbookings go into the check;\nreads the real clock
+@enduml

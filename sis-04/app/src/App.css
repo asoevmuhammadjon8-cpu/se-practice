@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f5f6f8; color: #1d2430; }
+.page { max-width: 720px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 14px; }
+h1 { font-size: 1.5rem; margin: 0; }
+.intro { color: #4a5568; margin: 0; }
+.card { background: #fff; padding: 16px; border-radius: 8px; border: 1px solid #dde1e7; margin: 0; }
+legend { font-weight: 700; padding: 0 4px; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; }
+.attendees { display: flex; flex-direction: column; gap: 4px; font-weight: 600; flex: 0 0 120px; }
+.equipment { display: flex; flex-wrap: wrap; gap: 8px 16px; flex: 1 1 260px; padding-top: 22px; }
+.check { display: flex; align-items: center; gap: 6px; }
+input { font-size: 1rem; }
+.attendees input, .form input { padding: 8px; border: 1px solid #b8c0cc; border-radius: 6px; }
+.rooms { display: flex; flex-direction: column; gap: 8px; }
+.room { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid #dde1e7; border-radius: 6px; cursor: pointer; }
+.room.selected { border-color: #1f5eff; background: #eef3ff; }
+.room input { margin-top: 4px; }
+.room-body { display: flex; flex-direction: column; gap: 2px; }
+.meta { color: #4a5568; font-size: 0.9rem; }
+.tag { display: inline-block; width: fit-content; font-size: 0.75rem; font-weight: 700; color: #9b1c1c;
+  background: #fde8e8; border: 1px solid #f3a9a9; border-radius: 4px; padding: 1px 6px; }
+.empty { color: #7a4b00; background: #fff7e0; border-color: #f0d08a; font-weight: 600; }
+.form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; flex: 1 1 140px; }
+.form button { font-size: 1rem; padding: 10px 16px; border: 0; border-radius: 6px; background: #1f5eff;
+  color: #fff; cursor: pointer; flex: 1 1 100%; }
+.form button:disabled { background: #9aa6b8; cursor: not-allowed; }
+.result { margin: 0; padding: 12px 14px; border-radius: 6px; font-weight: 600; }
+.result.ok { background: #e3f6e8; color: #17672f; border: 1px solid #9fd8ae; }
+.result.no { background: #fde8e8; color: #9b1c1c; border: 1px solid #f3a9a9; }
+@media (min-width: 600px) { .form button { flex: 0 0 auto; } }
