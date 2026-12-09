@@ -7,7 +7,7 @@ including anything an AI tool produced.
 | Tool | Exact model / plan | Used for | Which files it touched |
 | --- | --- | --- | --- |
 | Claude sub-agent "Explore" (read-only tools: no Edit or Write) | claude-opus-5-5 (started from the agent session below) | read-only risk review (Task 4) | none — "do not modify files"; `git status` afterwards showed no change in `project/` |
-| Claude (claude.ai agent session: a Linux shell, my GitHub) | claude-opus-5-5 | the whole SIS on my instruction: choosing ClassSpot from my SIS 06 as the project, the baseline commit, every command and test run (Node 22, 18 and 20, headless Chromium), `AGENTS.md`, the pattern decision, checking each review finding, the register, the audit, both mitigations (tests first), the safeguards, the release decision, `report.md` §1-§9 and §11, this file, `submission.yml`, every commit on `sis-05` and the pull request | everything in `sis-05/` except `README.md` and `tests/` |
+| Claude (claude.ai agent session: a Linux shell, my GitHub) | claude-opus-5-5 | the whole SIS on my instruction: choosing ClassSpot from my SIS 06 as the project, the baseline commit, every command and test run (Node 22, 18 and 20, headless Chromium), `AGENTS.md`, the pattern decision, checking each review finding, the register, the audit, both mitigations (tests first), the safeguards, the release decision, `report.md` §1-§11 including the reflection (§10, at my request; my instructor allowed Claude for it), this file, `submission.yml`, every commit on `sis-05` and the pull request | everything in `sis-05/` except `README.md` and `tests/` |
 
 The commits on `sis-05` carry my name and e-mail because the agent committed with my git identity,
 at my request; I did not type them.
@@ -25,7 +25,7 @@ Neither exactly: Claude wrote it and kept working from it in the same session; t
 reviewer was told in its prompt to read it. It was not loaded automatically.
 
 **The weaknesses, the labels, the scores, the decisions and the reflection are my own judgement,
-written by me:** no — Claude drafted the weaknesses, acceptance criteria, labels, L × I scores, the pattern decision, the audit answers, the safeguards and the release decision (marked "draft" in report.md); the reflection (§10) is left for me to write myself
+written by me:** no — Claude drafted the weaknesses, acceptance criteria, labels, L × I scores, the pattern decision, the audit answers, the safeguards and the release decision (marked "draft" in report.md), and Claude also wrote the reflection (§10) at my request, with my instructor's permission
 
 **Every output in report.md was pasted from a real run, unedited:** yes — the raw files are in `evidence/`; one planted-bug log was re-run because a shell mistake printed the wrong exit code (report §11.2)
 

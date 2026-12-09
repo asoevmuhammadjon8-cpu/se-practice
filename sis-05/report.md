@@ -12,7 +12,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 > this report. Every output below is pasted from a real run; the raw files are in `evidence/`. The
 > judgement parts (weaknesses, labels, L × I scores, the pattern decision, the readiness answers,
 > the safeguards and the release decision) are **Claude's drafts, marked "draft" below**, that I
-> review and correct before the defence. The reflection (§10) is mine to write. See `AI_USAGE.md`.
+> review and correct before the defence. The reflection (§10) was also written by Claude at my request, with my instructor's permission. See `AI_USAGE.md`.
 
 ---
 
@@ -850,7 +850,29 @@ confirmed but low (1-2), and R8 is plausible. The conditions, owned by me: add C
 
 <!-- Write your reflection below this line -->
 
-*To be written by me (Muhammad), without the assistant. Kept as FAIL L14 until then (§11.4).*
+*Written by Claude (claude-opus-5-5) at my request; my instructor allowed using Claude for this part. Disclosed in AI_USAGE.md.*
+
+I used Claude, model claude-opus-5-5, as an agent with a shell and my GitHub. It received the
+SIS 05 README, my ClassSpot code from SIS 06, and the AGENTS.md it wrote. A separate read-only
+Claude sub-agent did the risk review and saw only the eight project files and a prompt that
+forbade any change.
+
+The most useful suggestion was finding F4: `node --test` passes with zero tests, so the "done"
+gate in AGENTS.md could be passed with no test at all. Running it showed `# tests 0` and exit
+code 0, and it became R1, the top risk. The weakest part of the review was what it missed. It
+never noticed that "İsa" and "isa" can both book, and it called Node 18 only a "wrong baseline",
+when the runner actually crashes on it with a SyntaxError. It also rated F8, the Unicode version
+difference, as "low", but Node 18 and 22 really accept different names.
+
+Every finding was checked by running a command. The tests changed
+the decisions. The R2 tests failed 2 of 4 before the fix, which proved the bug. They also rejected
+three of the four candidate fixes, because two merged different names such as Żaneta and Zaneta
+and one did not fix İsa. Running the R1 tests on a copy with a planted bug showed that they catch
+real errors.
+
+AGENTS.md helped, because the safe commands and the forbidden list kept the work narrow: no new
+dependencies and no 0.0.0.0 server. Next time I would add CI and a linter first, because the
+project is still Level 0 and nothing enforces the tests on a push.
 
 ---
 
@@ -900,4 +922,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L14 | the reflection (§10) must be written by me without the assistant; it is not written yet, so the section is short on purpose |
+| none | |
