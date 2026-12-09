@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { checkRoom } from './booking';
+import { checkRoom, message } from './booking';
 import { filterRooms } from './filter';
 import type { Room } from './rooms';
 
@@ -67,4 +67,9 @@ test('INT F1 F2 F3 F5: filter 10 people + projector, then check 15:00-16:00 on e
   expect(shown.map((r) => r.id)).toEqual(['R12', 'R20', 'RB']);
   const available = shown.filter((r) => checkRoom(rooms, r.id, req(900, 960))).map((r) => r.id);
   expect(available).toEqual(['R12']);
+});
+
+test('AC6: the feedback names the chosen room (no hard-coded Room A-101)', () => {
+  expect(message(false, 'Room 20', 900, 960)).toBe('Unavailable: Room 20 cannot be booked from 15:00 to 16:00.');
+  expect(message(true, 'Room 8', 660, 720)).toBe('Available: Room 8 is free from 11:00 to 12:00.');
 });

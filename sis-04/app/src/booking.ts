@@ -3,11 +3,6 @@
 // can be tested with a fixed clock.
 import type { Room } from './rooms';
 
-export interface Interval {
-  start: number;
-  end: number;
-}
-
 export function toMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number);
   return h * 60 + m;
@@ -35,10 +30,17 @@ export function canBook({ start, end, now, blocked, bookings }: {
   return true;
 }
 
-export function message(available: boolean, start: number, end: number): string {
+// "10:00–11:00": how a booking is shown in the room list.
+export function formatRange(range: { start: number; end: number }): string {
+  return `${toHHMM(range.start)}–${toHHMM(range.end)}`;
+}
+
+// AC6 feedback for the chosen room. The room name is now a parameter (it was the literal
+// "Room A-101" twice), so every room in the catalog is named correctly.
+export function message(available: boolean, roomName: string, start: number, end: number): string {
   return available
-    ? `Available: Room A-101 is free from ${toHHMM(start)} to ${toHHMM(end)}.`
-    : `Unavailable: Room A-101 cannot be booked from ${toHHMM(start)} to ${toHHMM(end)}.`;
+    ? `Available: ${roomName} is free from ${toHHMM(start)} to ${toHHMM(end)}.`
+    : `Unavailable: ${roomName} cannot be booked from ${toHHMM(start)} to ${toHHMM(end)}.`;
 }
 
 // F3, F5: the availability of ONE chosen room, using that room's own blocked flag and bookings.
