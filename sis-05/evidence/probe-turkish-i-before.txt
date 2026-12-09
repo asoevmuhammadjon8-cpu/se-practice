@@ -1,0 +1,5 @@
+$ node probe-R2.mjs   # book "İsa", "isa", "ISA" one spot each from the seed state
+"İsa" -> BOOKED | Booked 1 spot for İsa. 4 spots left. | left 4
+"isa" -> BOOKED | Booked 1 spot for isa. 3 spots left. | left 3
+"ISA" -> REJECTED | isa already has a booking. | left 3
+bookings: Aigerim 4, Daniyar 3, İsa 1, isa 1

@@ -1,0 +1,20 @@
+$ node --version
+v18.20.8
+$ node run-cases.mjs
+file:///home/claude/src/se-practice/sis-05/project/run-cases.mjs:4
+import { createClass, book } from "./src/logic.js";
+                      ^^^^
+SyntaxError: Named export 'book' not found. The requested module './src/logic.js' is a CommonJS module, which may not support all module.exports as named exports.
+CommonJS modules can always be imported via the default export, for example using:
+
+import pkg from './src/logic.js';
+const { createClass, book } = pkg;
+
+    at ModuleJob._instantiate (node:internal/modules/esm/module_job:123:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:191:5)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:337:24)
+    at async loadESM (node:internal/process/esm_loader:34:7)
+    at async handleMainPromise (node:internal/modules/run_main:106:12)
+
+Node.js v18.20.8
+exit code: 1
