@@ -1,0 +1,23 @@
+$ node run-cases.mjs   # run again after the pattern decision (no code changed)
+MATCH    T1 "Asel", "2" -> BOOKED | Booked 2 spots for Asel. 3 spots left. | left 3
+         T1 bookings: Aigerim 4, Daniyar 3, Asel 2
+MATCH    T2 "Timur", "4" -> BOOKED | Booked 4 spots for Timur. 1 spot left. | left 1
+         T2 bookings: Aigerim 4, Daniyar 3, Timur 4
+MATCH    T3 "Timur", "5" -> REJECTED | Choose 1 to 4 spots. | left 5
+         T3 bookings: Aigerim 4, Daniyar 3
+MATCH    T4 "", "1" -> REJECTED | Enter a name of 2-30 letters. | left 5
+         T4 bookings: Aigerim 4, Daniyar 3
+MATCH    T5 "Asel", "2.5" -> REJECTED | Choose 1 to 4 spots. | left 5
+         T5 bookings: Aigerim 4, Daniyar 3
+MATCH    T6 "Asel", "2" -> BOOKED | Booked 2 spots for Asel. 3 spots left. | left 3
+MATCH    T6 "Asel", "2" -> REJECTED | Asel already has a booking. | left 3
+         T6 bookings: Aigerim 4, Daniyar 3, Asel 2
+MATCH    T7 "Bek", "4" -> BOOKED | Booked 4 spots for Bek. 1 spot left. | left 1
+MATCH    T7 "Mira", "2" -> REJECTED | Only 1 spot left. | left 1
+         T7 bookings: Aigerim 4, Daniyar 3, Bek 4
+MATCH    T8 "<b>Ali</b>", "1" -> REJECTED | Enter a name of 2-30 letters. | left 5
+         T8 bookings: Aigerim 4, Daniyar 3
+all steps match the expected results
+exit code: 0
+$ git diff --stat 0e1f5b5 -- project/src project/run-cases.mjs
+(empty: no source change)

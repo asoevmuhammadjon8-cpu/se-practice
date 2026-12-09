@@ -1,0 +1,66 @@
+diff --git a/sis-05/project/package.json b/sis-05/project/package.json
+index 1318e2f..705b559 100644
+--- a/sis-05/project/package.json
++++ b/sis-05/project/package.json
+@@ -8,7 +8,7 @@
+     "node": ">=18"
+   },
+   "scripts": {
+-    "test": "node --test tests/contract.test.js",
++    "test": "node --test tests/contract.test.js tests/risks.test.js",
+     "cases": "node run-cases.mjs",
+     "start": "python3 -m http.server 8000 --bind 127.0.0.1"
+   }
+diff --git a/sis-05/project/src/logic.js b/sis-05/project/src/logic.js
+index b4f47a5..0c256c8 100644
+--- a/sis-05/project/src/logic.js
++++ b/sis-05/project/src/logic.js
+@@ -15,7 +15,11 @@ export function spotsLeft(state) {
+   return state.capacity - state.bookings.reduce((sum, b) => sum + b.spots, 0);
+ }
+ 
+-const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
++// Case-insensitive name key. "İ".toLowerCase() is "i" + U+0307 (combining dot above), so without
++// the replace "İsa" and "isa" count as two people (risk R2). Only a dot after "i" is dropped, so
++// "Żaneta" (Z + U+0307 in NFD) and "Zaneta" stay different names.
++const nameKey = (s) => s.trim().toLowerCase().replace(/i\u0307/g, "i");
++const sameName = (a, b) => nameKey(a) === nameKey(b);
+ 
+ // Returns { status, rule, message, left, name, spots }. Mutates state only on BOOKED.
+ export function book(state, rawName, rawSpots) {
+diff --git a/sis-05/project/tests/risks.test.js b/sis-05/project/tests/risks.test.js
+new file mode 100644
+index 0000000..5a377f1
+--- /dev/null
++++ b/sis-05/project/tests/risks.test.js
+@@ -0,0 +1,30 @@
++// Regression tests for risks fixed in SIS 05 (the test name starts with the risk ID).
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { createClass, book } from "../src/logic.js";
++import { formatResult } from "../src/render.js";
++
++test("R2 'İsa' then 'isa' is one person: the second booking is rejected", () => {
++  const state = createClass();
++  assert.match(formatResult(book(state, "İsa", "1")), /^BOOKED /);
++  assert.equal(formatResult(book(state, "isa", "1")), "REJECTED | İsa already has a booking. | left 4");
++  assert.equal(state.bookings.length, 3);
++});
++
++test("R2 'isa' then 'İSA' is one person too", () => {
++  const state = createClass();
++  book(state, "isa", "1");
++  assert.equal(formatResult(book(state, "İSA", "2")), "REJECTED | isa already has a booking. | left 4");
++});
++
++test("R2 the fix does not merge different names: 'Żaneta' and 'Zaneta' both book", () => {
++  const state = createClass();
++  assert.match(formatResult(book(state, "Żaneta", "1")), /^BOOKED /);
++  assert.match(formatResult(book(state, "Zaneta", "1")), /^BOOKED /);
++});
++
++test("R2 plain case-insensitive matching still holds: 'ASEL' after 'Asel' is rejected", () => {
++  const state = createClass();
++  book(state, "Asel", "2");
++  assert.equal(formatResult(book(state, "ASEL", "1")), "REJECTED | Asel already has a booking. | left 3");
++});

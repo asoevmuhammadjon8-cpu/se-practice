@@ -1,0 +1,8 @@
+$ python3 ui-check.py   # headless Chromium (Playwright) against http://127.0.0.1:8000/
+left at load: 5
+'Asel', '2' -> BOOKED: Booked 2 spots for Asel. 3 spots left. (left: 3)
+'isa', '1' -> BOOKED: Booked 1 spot for isa. 2 spots left. (left: 2)
+'İsa', '1' -> REJECTED: isa already has a booking. (left: 2)
+'<b>Ali</b>', '1' -> REJECTED: Enter a name of 2-30 letters. (left: 2)
+bookings: ['Aigerim - 4', 'Daniyar - 3', 'Asel - 2', 'isa - 1']
+bold elements in result/list: 0

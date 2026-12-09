@@ -1,0 +1,5 @@
+$ node --version
+v20.20.2
+$ node run-cases.mjs | tail -1
+all steps match the expected results
+exit code: 0

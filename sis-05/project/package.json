@@ -1,0 +1,15 @@
+{
+  "name": "classspot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Book 1-4 spots in one 12-place gym class (course exercise, no dependencies)",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test tests/contract.test.js tests/risks.test.js",
+    "cases": "node run-cases.mjs",
+    "start": "python3 -m http.server 8000 --bind 127.0.0.1"
+  }
+}

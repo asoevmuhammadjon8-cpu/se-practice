@@ -1,0 +1,4 @@
+A toLocaleLowerCase(tr)              İsa=isa:true  Isa=isa:false  Żaneta=Zaneta:false  José=Jose:false
+B localeCompare base                 İsa=isa:true  Isa=isa:true  Żaneta=Zaneta:true  José=Jose:true
+C localeCompare accent               İsa=isa:false  Isa=isa:true  Żaneta=Zaneta:false  José=Jose:false
+D chosen: toLowerCase + i\u0307->i   İsa=isa:true  Isa=isa:true  Żaneta=Zaneta:false  José=Jose:false

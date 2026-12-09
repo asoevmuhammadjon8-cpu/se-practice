@@ -1,0 +1,15 @@
+$ npm test   # before the R1 fix (baseline project, no package.json)
+npm error code ENOENT
+npm error syscall open
+npm error path /home/claude/src/se-practice/sis-05/project/package.json
+npm error errno -2
+npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/claude/src/se-practice/sis-05/project/package.json'
+npm error enoent This is related to npm not being able to find a file.
+npm error enoent
+npm error A complete log of this run can be found in: /home/claude/.npm/_logs/2026-12-09T13_05_19_181Z-debug-0.log
+exit code: 254
+$ node --test; echo $?
+# tests 0
+# pass 0
+# fail 0
+exit code: 0

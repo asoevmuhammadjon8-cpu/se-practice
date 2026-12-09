@@ -1,0 +1,12 @@
+$ python3 -m http.server 8000   (the README run command, started in the background)
+$ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8000/
+200
+$ curl -s http://localhost:8000/ | grep -o "<title>.*</title>"
+<title>ClassSpot - Boxing Basics</title>
+$ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8000/run-cases.mjs
+200
+--- server log:
+Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ...
+127.0.0.1 - - [09/Dec/2026 18:02:36] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:02:36] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:02:36] "GET /run-cases.mjs HTTP/1.1" 200 -

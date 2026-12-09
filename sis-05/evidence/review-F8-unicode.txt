@@ -1,0 +1,14 @@
+$ node --version; node f8-probe.mjs   # \p{L} on new letters (Ol Onal, Unicode 16; CJK Ext H, Unicode 15)
+v18.20.8
+15.1
+U+41 U+6C U+69   {"ok":true,"value":"Ali"}
+U+905 U+928 U+93F U+932 {"ok":false,"rule":"R1","message":"Enter a name of 2-30 letters."}
+U+1E5D0 U+1E5D1  {"ok":false,"rule":"R1","message":"Enter a name of 2-30 letters."}
+U+31350 U+31351  {"ok":true,"value":"𱍐𱍑"}
+$ node --version; node f8-probe.mjs   # \p{L} on new letters (Ol Onal, Unicode 16; CJK Ext H, Unicode 15)
+v22.23.5
+17.0
+U+41 U+6C U+69   {"ok":true,"value":"Ali"}
+U+905 U+928 U+93F U+932 {"ok":false,"rule":"R1","message":"Enter a name of 2-30 letters."}
+U+1E5D0 U+1E5D1  {"ok":true,"value":"𞗐𞗑"}
+U+31350 U+31351  {"ok":true,"value":"𱍐𱍑"}
