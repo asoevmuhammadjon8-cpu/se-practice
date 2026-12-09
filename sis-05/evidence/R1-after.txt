@@ -1,0 +1,59 @@
+$ npm test   # after the R1 fix
+
+> classspot@1.0.0 test
+> node --test tests/contract.test.js
+
+TAP version 13
+# Subtest: R1 contract T1
+ok 1 - R1 contract T1
+# Subtest: R1 contract T2
+ok 2 - R1 contract T2
+# Subtest: R1 contract T3
+ok 3 - R1 contract T3
+# Subtest: R1 contract T4
+ok 4 - R1 contract T4
+# Subtest: R1 contract T5
+ok 5 - R1 contract T5
+# Subtest: R1 contract T6
+ok 6 - R1 contract T6
+# Subtest: R1 contract T7
+ok 7 - R1 contract T7
+# Subtest: R1 contract T8
+ok 8 - R1 contract T8
+# Subtest: R1 a rejected request leaves the seed bookings unchanged
+ok 9 - R1 a rejected request leaves the seed bookings unchanged
+# Subtest: R1 the class can be filled exactly to 12 and then reports full
+ok 10 - R1 the class can be filled exactly to 12 and then reports full
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91.284133
+exit code: 0
+
+$ npm test   # same tests on a scratch copy with a planted bug: CAPACITY = 13 in src/logic.js (copy deleted afterwards)
+not ok 1 - R1 contract T1
+not ok 2 - R1 contract T2
+not ok 3 - R1 contract T3
+not ok 4 - R1 contract T4
+not ok 5 - R1 contract T5
+not ok 6 - R1 contract T6
+not ok 7 - R1 contract T7
+not ok 8 - R1 contract T8
+ok 9 - R1 a rejected request leaves the seed bookings unchanged
+not ok 10 - R1 the class can be filled exactly to 12 and then reports full
+# tests 10
+# pass 1
+# fail 9
+exit code: 1
+
+$ node --version && node run-cases.mjs | tail -1 && npm test | grep "^# (tests|pass|fail)"   # Node 18 after (side effect on R3)
+v18.20.8
+all steps match the expected results
+# tests 10
+# pass 10
+# fail 0

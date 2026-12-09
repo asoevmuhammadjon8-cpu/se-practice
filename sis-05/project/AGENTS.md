@@ -19,14 +19,16 @@ Engineering): nothing is saved, there is no server-side code, no accounts and no
 | `src/app.js` | Page wiring: reads the form, calls `book`, renders | yes |
 | `index.html` | The page and its inline CSS | — |
 | `run-cases.mjs` | Contract cases T1–T8 against the real modules; exit code 1 on any mismatch | no |
+| `tests/*.test.js` | Automated tests (node:test), run by `npm test`; risk-fix tests start with the risk ID | no |
+| `package.json` | Module type, Node version, scripts. No dependencies | — |
 
 Data flows one way: `app.js` → `logic.book()` → `validate.validateRequest()` → result object →
 `render.js`. Keep validation and logic free of DOM code so they stay testable in Node.
 
 ## Setup
 
-- Node.js 22 or newer (used only to run the cases and the tests). No `npm install` is needed:
-  there are no third-party dependencies.
+- Node.js 18 or newer (used only to run the cases and the tests); `package.json` sets
+  `"type": "module"`. No `npm install` is needed: there are no third-party dependencies.
 - Python 3 (only for the local static web server).
 - Work from this folder (`sis-05/project/`).
 
@@ -35,8 +37,8 @@ Data flows one way: `app.js` → `logic.book()` → `validate.validateRequest()`
 You may run these without asking. They read files, run tests or serve the folder on this machine only.
 
 ```text
-node run-cases.mjs                                 # contract cases T1-T8, exit 0 = all match
-node --test                                        # automated tests (node:test), if any exist
+npm test                                           # automated tests: node --test tests/contract.test.js
+node run-cases.mjs                                 # contract cases T1-T8 printed line by line, exit 0 = all match
 python3 -m http.server 8000 --bind 127.0.0.1       # serve the page at http://127.0.0.1:8000/ (Ctrl+C to stop)
 git status / git diff / git log                    # read-only git
 ```
@@ -56,7 +58,7 @@ git status / git diff / git log                    # read-only git
 A change is done only when:
 
 1. `node run-cases.mjs` prints `all steps match the expected results` and exits 0 (T1–T8, AC1–AC2).
-2. Every automated test passes (`node --test`), and a fix for a risk has a test named after the
+2. `npm test` passes with more than zero tests (a run of 0 tests is a failure, not a pass), and a fix for a risk has a test named after the
    risk ID (`R1 …`) that failed before the fix.
 3. The page still loads from the local server and books, rejects and lists as before.
 4. You report the real command output. Do not claim a test passed if you did not run it.

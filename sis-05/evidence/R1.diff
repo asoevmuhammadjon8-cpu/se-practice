@@ -1,0 +1,145 @@
+diff --git a/sis-05/project/AGENTS.md b/sis-05/project/AGENTS.md
+index 77a9343..1e54ea2 100644
+--- a/sis-05/project/AGENTS.md
++++ b/sis-05/project/AGENTS.md
+@@ -19,14 +19,16 @@ Engineering): nothing is saved, there is no server-side code, no accounts and no
+ | `src/app.js` | Page wiring: reads the form, calls `book`, renders | yes |
+ | `index.html` | The page and its inline CSS | — |
+ | `run-cases.mjs` | Contract cases T1–T8 against the real modules; exit code 1 on any mismatch | no |
++| `tests/*.test.js` | Automated tests (node:test), run by `npm test`; risk-fix tests start with the risk ID | no |
++| `package.json` | Module type, Node version, scripts. No dependencies | — |
+ 
+ Data flows one way: `app.js` → `logic.book()` → `validate.validateRequest()` → result object →
+ `render.js`. Keep validation and logic free of DOM code so they stay testable in Node.
+ 
+ ## Setup
+ 
+-- Node.js 22 or newer (used only to run the cases and the tests). No `npm install` is needed:
+-  there are no third-party dependencies.
++- Node.js 18 or newer (used only to run the cases and the tests); `package.json` sets
++  `"type": "module"`. No `npm install` is needed: there are no third-party dependencies.
+ - Python 3 (only for the local static web server).
+ - Work from this folder (`sis-05/project/`).
+ 
+@@ -35,8 +37,8 @@ Data flows one way: `app.js` → `logic.book()` → `validate.validateRequest()`
+ You may run these without asking. They read files, run tests or serve the folder on this machine only.
+ 
+ ```text
+-node run-cases.mjs                                 # contract cases T1-T8, exit 0 = all match
+-node --test                                        # automated tests (node:test), if any exist
++npm test                                           # automated tests: node --test tests/contract.test.js
++node run-cases.mjs                                 # contract cases T1-T8 printed line by line, exit 0 = all match
+ python3 -m http.server 8000 --bind 127.0.0.1       # serve the page at http://127.0.0.1:8000/ (Ctrl+C to stop)
+ git status / git diff / git log                    # read-only git
+ ```
+@@ -56,7 +58,7 @@ git status / git diff / git log                    # read-only git
+ A change is done only when:
+ 
+ 1. `node run-cases.mjs` prints `all steps match the expected results` and exits 0 (T1–T8, AC1–AC2).
+-2. Every automated test passes (`node --test`), and a fix for a risk has a test named after the
++2. `npm test` passes with more than zero tests (a run of 0 tests is a failure, not a pass), and a fix for a risk has a test named after the
+    risk ID (`R1 …`) that failed before the fix.
+ 3. The page still loads from the local server and books, rejects and lists as before.
+ 4. You report the real command output. Do not claim a test passed if you did not run it.
+diff --git a/sis-05/project/README.md b/sis-05/project/README.md
+index 7962184..69cf735 100644
+--- a/sis-05/project/README.md
++++ b/sis-05/project/README.md
+@@ -11,14 +11,21 @@ modules, no framework and no dependencies.
+ 
+ ## Run it
+ 
+-Needs Node.js 18 or newer (only for the local web server and the case runner). From `sis-06/code/`:
++Needs Node.js 18 or newer (only for the tests, the case runner and nothing else) and Python 3 (only
++for the local web server). There are no dependencies, so there is nothing to install. From
++`sis-05/project/`:
+ 
+ ```text
++npm test
+ node run-cases.mjs
+-python3 -m http.server 8000
++python3 -m http.server 8000 --bind 127.0.0.1
+ ```
+ 
+-`node run-cases.mjs` runs the eight report cases T1-T8 against the real modules and prints each
+-result. The second command serves the folder; open http://localhost:8000/ in a browser (ES modules
+-do not load from `file://`). Stop the server with Ctrl+C. Reload the page to go back to the seed
+-state (Aigerim 4, Daniyar 3; nothing is saved).
++`npm test` runs the automated tests in `tests/contract.test.js` (node:test, the eight cases T1-T8
++and two state checks) and exits 1 if any fails or the file is missing. `node run-cases.mjs` prints
++the same eight cases T1-T8 line by line. The third command serves the folder on this computer only;
++open http://127.0.0.1:8000/ in a browser (ES modules do not load from `file://`). Stop the server
++with Ctrl+C. Reload the page to go back to the seed state (Aigerim 4, Daniyar 3; nothing is saved).
++
++`package.json` declares `"type": "module"`: without it Node 18 loads `src/*.js` as CommonJS and the
++runner fails. Agent instructions are in `AGENTS.md`.
+diff --git a/sis-05/project/package.json b/sis-05/project/package.json
+new file mode 100644
+index 0000000..1318e2f
+--- /dev/null
++++ b/sis-05/project/package.json
+@@ -0,0 +1,15 @@
++{
++  "name": "classspot",
++  "version": "1.0.0",
++  "private": true,
++  "description": "Book 1-4 spots in one 12-place gym class (course exercise, no dependencies)",
++  "type": "module",
++  "engines": {
++    "node": ">=18"
++  },
++  "scripts": {
++    "test": "node --test tests/contract.test.js",
++    "cases": "node run-cases.mjs",
++    "start": "python3 -m http.server 8000 --bind 127.0.0.1"
++  }
++}
+diff --git a/sis-05/project/tests/contract.test.js b/sis-05/project/tests/contract.test.js
+new file mode 100644
+index 0000000..f0d45cb
+--- /dev/null
++++ b/sis-05/project/tests/contract.test.js
+@@ -0,0 +1,43 @@
++// Automated contract tests (node:test). R1: before this file the project had no automated test,
++// so `node --test` passed with 0 tests and `npm test` did not exist. Run: npm test
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { createClass, book } from "../src/logic.js";
++import { formatResult } from "../src/render.js";
++
++// [case, [[name, spots, expected line], ...]] - the same eight cases as run-cases.mjs (T1-T8).
++const cases = [
++  ["T1", [["Asel", "2", "BOOKED | Booked 2 spots for Asel. 3 spots left. | left 3"]]],
++  ["T2", [["Timur", "4", "BOOKED | Booked 4 spots for Timur. 1 spot left. | left 1"]]],
++  ["T3", [["Timur", "5", "REJECTED | Choose 1 to 4 spots. | left 5"]]],
++  ["T4", [["", "1", "REJECTED | Enter a name of 2-30 letters. | left 5"]]],
++  ["T5", [["Asel", "2.5", "REJECTED | Choose 1 to 4 spots. | left 5"]]],
++  ["T6", [["Asel", "2", "BOOKED | Booked 2 spots for Asel. 3 spots left. | left 3"],
++          ["Asel", "2", "REJECTED | Asel already has a booking. | left 3"]]],
++  ["T7", [["Bek", "4", "BOOKED | Booked 4 spots for Bek. 1 spot left. | left 1"],
++          ["Mira", "2", "REJECTED | Only 1 spot left. | left 1"]]],
++  ["T8", [["<b>Ali</b>", "1", "REJECTED | Enter a name of 2-30 letters. | left 5"]]],
++];
++
++for (const [id, steps] of cases) {
++  test(`R1 contract ${id}`, () => {
++    const state = createClass();
++    for (const [name, spots, expected] of steps) {
++      assert.equal(formatResult(book(state, name, spots)), expected);
++    }
++  });
++}
++
++test("R1 a rejected request leaves the seed bookings unchanged", () => {
++  const state = createClass();
++  book(state, "Timur", "5");
++  book(state, "", "1");
++  assert.deepEqual(state.bookings, [{ name: "Aigerim", spots: 4 }, { name: "Daniyar", spots: 3 }]);
++});
++
++test("R1 the class can be filled exactly to 12 and then reports full", () => {
++  const state = createClass(); // 7 of 12 taken
++  assert.match(formatResult(book(state, "Bek", "4")), /^BOOKED .* left 1$/);
++  assert.match(formatResult(book(state, "Mira", "1")), /^BOOKED .* left 0$/);
++  assert.equal(formatResult(book(state, "Dana", "1")), "REJECTED | The class is full. | left 0");
++});
