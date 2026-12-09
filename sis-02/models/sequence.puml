@@ -1,3 +1,72 @@
-' SIS #02 — your FINAL sequence diagram goes here, as PlantUML (@startuml … @enduml).
-' Start from the AI's original in models/original/sequence.puml, apply your accepted review
-' decisions, then render it to models/img/sequence.png (or .svg). README section 5.
+@startuml
+title Course registration – catalog browsing and atomic registration (R1–R5)
+
+actor Student
+boundary CatalogUI
+control RegistrationService
+database EnrollmentStore
+
+== US-01: Browse offerings (R1) ==
+Student -> CatalogUI : open catalog(semester = "Fall 2026")
+CatalogUI -> RegistrationService : listOfferings("Fall 2026")
+RegistrationService -> EnrollmentStore : read offerings(semester = "Fall 2026")
+EnrollmentStore --> RegistrationService : code INF-210, title "Data Structures",\noffering INF-210-A, capacity 2, enrollmentCount 0
+RegistrationService --> CatalogUI : code INF-210, title "Data Structures",\noffering INF-210-A, availablePlaces = 2
+CatalogUI --> Student : show catalog entry
+note right of CatalogUI
+  AC-01. availablePlaces = capacity - enrollmentCount.
+  It is a snapshot only: viewing reserves
+  no place (AC-02, R2).
+end note
+
+== US-02 / US-03: Request registration (R2–R5) ==
+Student -> CatalogUI : register(offeringId = INF-210-A)
+CatalogUI -> RegistrationService : requestRegistration(studentId, INF-210-A)
+
+group atomic operation [one transaction: final checks + creation]
+  RegistrationService -> EnrollmentStore : begin / lock offering INF-210-A
+  RegistrationService -> EnrollmentStore : exists Enrollment(studentId, INF-210-A)?
+  EnrollmentStore --> RegistrationService : yes / no
+  RegistrationService -> EnrollmentStore : current enrollmentCount and capacity of INF-210-A
+  EnrollmentStore --> RegistrationService : enrollmentCount, capacity
+  note right of RegistrationService
+    Assumption 4: the duplicate check takes
+    precedence over the capacity check (R3, R5).
+    "course full" = not enrolled and no places left
+    (enrollmentCount >= capacity).
+    "places left" = enrollmentCount < capacity.
+    The three guards are mutually exclusive.
+  end note
+
+  alt already enrolled
+    RegistrationService -> EnrollmentStore : rollback (nothing written)
+    RegistrationService --> CatalogUI : Rejected("already enrolled")
+    CatalogUI --> Student : "already enrolled"
+    note right of RegistrationService : R3, R5 – AC-06:\nenrollment count unchanged
+  else course full
+    RegistrationService -> EnrollmentStore : rollback (nothing written)
+    RegistrationService --> CatalogUI : Rejected("course full")
+    CatalogUI --> Student : "course full"
+    note right of RegistrationService : R2, R5 – AC-05:\nenrollment count unchanged
+  else not enrolled and places left
+    RegistrationService -> EnrollmentStore : create Enrollment(studentId, INF-210-A)
+    EnrollmentStore --> RegistrationService : new Enrollment(enrollmentId)
+    RegistrationService -> EnrollmentStore : commit
+    RegistrationService --> CatalogUI : Confirmation(student, offering)
+    CatalogUI --> Student : registration confirmed
+    note right of RegistrationService
+      R2, R3, R4 – AC-03 / AC-04:
+      enrollmentCount is derived from the
+      Enrollments (not a stored counter); it now
+      includes the new Enrollment, so
+      availablePlaces drops by 1.
+    end note
+  end
+end
+
+note over RegistrationService, EnrollmentStore
+  AC-04: a competing request for the same last place
+  waits for this lock. It then sees enrollmentCount = capacity
+  and gets "course full" (guard "not enrolled and places left" is false).
+end note
+@enduml
