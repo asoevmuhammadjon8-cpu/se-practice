@@ -1,0 +1,15 @@
+$ node --test tests/risks.test.js   # the R2 test, written first, run BEFORE the fix in src/logic.js
+not ok 1 - R2 'İsa' then 'isa' is one person: the second booking is rejected
+  error: |-
+  expected: 'REJECTED | İsa already has a booking. | left 4'
+  actual: 'BOOKED | Booked 1 spot for isa. 3 spots left. | left 3'
+not ok 2 - R2 'isa' then 'İSA' is one person too
+  error: |-
+  expected: 'REJECTED | isa already has a booking. | left 4'
+  actual: 'BOOKED | Booked 2 spots for İSA. 2 spots left. | left 2'
+ok 3 - R2 the fix does not merge different names: 'Żaneta' and 'Zaneta' both book
+ok 4 - R2 plain case-insensitive matching still holds: 'ASEL' after 'Asel' is rejected
+# tests 4
+# pass 2
+# fail 2
+exit code: 1

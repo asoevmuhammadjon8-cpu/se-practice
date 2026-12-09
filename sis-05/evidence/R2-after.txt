@@ -1,0 +1,14 @@
+$ node --test tests/risks.test.js   # AFTER the fix
+ok 1 - R2 'İsa' then 'isa' is one person: the second booking is rejected
+ok 2 - R2 'isa' then 'İSA' is one person too
+ok 3 - R2 the fix does not merge different names: 'Żaneta' and 'Zaneta' both book
+ok 4 - R2 plain case-insensitive matching still holds: 'ASEL' after 'Asel' is rejected
+# tests 4
+# pass 4
+# fail 0
+exit code: 0
+$ node probe-R2.mjs   # the same probe as evidence/probe-turkish-i-before.txt
+"İsa" -> BOOKED | Booked 1 spot for İsa. 4 spots left. | left 4
+"isa" -> REJECTED | İsa already has a booking. | left 4
+"ISA" -> REJECTED | İsa already has a booking. | left 4
+bookings: Aigerim 4, Daniyar 3, İsa 1

@@ -15,7 +15,11 @@ export function spotsLeft(state) {
   return state.capacity - state.bookings.reduce((sum, b) => sum + b.spots, 0);
 }
 
-const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+// Case-insensitive name key. "İ".toLowerCase() is "i" + U+0307 (combining dot above), so without
+// the replace "İsa" and "isa" count as two people (risk R2). Only a dot after "i" is dropped, so
+// "Żaneta" (Z + U+0307 in NFD) and "Zaneta" stay different names.
+const nameKey = (s) => s.trim().toLowerCase().replace(/i\u0307/g, "i");
+const sameName = (a, b) => nameKey(a) === nameKey(b);
 
 // Returns { status, rule, message, left, name, spots }. Mutates state only on BOOKED.
 export function book(state, rawName, rawSpots) {
