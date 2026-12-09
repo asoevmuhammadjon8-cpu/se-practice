@@ -1,0 +1,46 @@
+@startuml
+title Course registration – domain model (R1–R4; R5 is shown in the sequence diagram)
+hide circle
+skinparam classAttributeIconSize 0
+
+class Student {
+  studentId : String {unique}
+}
+
+class Course {
+  code : String {unique}
+  title : String
+}
+
+class CourseOffering {
+  offeringId : String {unique}
+  semester : String
+  capacity : Integer {capacity > 0}
+  /enrollmentCount : Integer
+  /availablePlaces : Integer
+}
+
+class Enrollment {
+  enrollmentId : String {unique}
+}
+
+Course "1" -- "0..*" CourseOffering : is scheduled as >
+Student "1" -- "0..*" Enrollment : holds >
+CourseOffering "1" -- "0..*" Enrollment : contains >
+
+note right of CourseOffering
+  Derived:
+  /enrollmentCount = number of Enrollments
+  linked to this CourseOffering
+  /availablePlaces = capacity - enrollmentCount
+  Capacity constraint (R2):
+  {enrollmentCount <= capacity}
+end note
+
+note bottom of Enrollment
+  Uniqueness constraint (R3):
+  {unique (Student, CourseOffering)}
+  i.e. at most one Enrollment per
+  student per offering.
+end note
+@enduml

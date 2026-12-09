@@ -1,0 +1,57 @@
+@startuml
+title Course registration – catalog browsing and atomic registration (R1–R5)
+
+actor "Student\n(signed in)" as S
+boundary "Catalog / Registration UI" as UI
+control "RegistrationService" as RS
+database "Enrollment Store\n(transactional)" as DB
+
+== US-01: Browse offerings (R1) ==
+S -> UI : open catalog(semester = "Fall 2026")
+UI -> RS : listOfferings("Fall 2026")
+RS -> DB : read offerings with capacity\nand current enrollment counts
+DB --> RS : INF-210-A: capacity 2, count 0
+RS --> UI : code INF-210, title "Data Structures",\noffering INF-210-A, availablePlaces = 2
+UI --> S : show catalog entry
+note right of UI
+  AC-01. availablePlaces = capacity - count.
+  It is a snapshot only: viewing reserves
+  no place (AC-02, R2).
+end note
+
+== US-02 / US-03: Request registration (R2–R5) ==
+S -> UI : register(offeringId = INF-210-A)
+UI -> RS : requestRegistration(studentId, INF-210-A)
+
+group atomic operation [one transaction: final checks + creation]
+  RS -> DB : begin / lock offering INF-210-A
+  RS -> DB : exists Enrollment(studentId, INF-210-A)?
+  DB --> RS : yes / no
+  RS -> DB : current count of INF-210-A
+  DB --> RS : count
+
+  alt already enrolled (R3, R5) – AC-06
+    RS -> DB : rollback (nothing written)
+    RS --> UI : Rejected("already enrolled")
+    UI --> S : "already enrolled"
+    note right of RS : count unchanged (stays 1)
+  else count >= capacity (R2, R5) – AC-05
+    RS -> DB : rollback (nothing written)
+    RS --> UI : Rejected("course full")
+    UI --> S : "course full"
+    note right of RS : count unchanged (stays 2)
+  else not enrolled and count < capacity (R2, R3, R4) – AC-03 / AC-04
+    RS -> DB : create Enrollment(studentId, INF-210-A)
+    RS -> DB : commit
+    DB --> RS : Enrollment created, count = count + 1
+    RS --> UI : Confirmation(student, offering)
+    UI --> S : registration confirmed
+  end
+end
+
+note over RS, DB
+  AC-04: a competing request for the same last place
+  waits for this lock. It then sees count = capacity
+  and gets "course full" (guard: count < capacity).
+end note
+@enduml
